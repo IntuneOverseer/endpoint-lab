@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Endpoint Lab v1.9.1 — simulador de gestão de endpoints</title>
+<title>Endpoint Lab v2.4.0 — simulador de gestão de endpoints</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -88,7 +88,7 @@ tr:last-child td{border-bottom:0}tr.click{cursor:pointer}tr.click:hover td{backg
 .chip{min-height:34px;padding:4px 12px;border-radius:999px;border:1px solid #c9ced8;background:#fff;cursor:pointer}.chip.on{background:var(--pri);border-color:var(--pri);color:#fff}
 .tabs{display:flex;flex-wrap:wrap;gap:2px;border-bottom:1px solid var(--line);margin:8px 0 16px}
 .tab{padding:9px 14px;border:0;background:none;cursor:pointer;border-bottom:2px solid transparent;color:var(--muted);font-weight:500;min-height:40px}.tab.on{color:var(--pri);border-bottom-color:var(--pri)}
-.kv{display:grid;grid-template-columns:minmax(130px,210px) minmax(0,1fr);gap:7px 16px;margin:0}.kv dt{color:var(--muted)}.kv dd{margin:0;word-break:break-word}
+.kv{display:grid;grid-template-columns:minmax(96px,34%) minmax(0,1fr);gap:7px 16px;margin:0}.kv dt{color:var(--muted);overflow-wrap:break-word;min-width:0}.kv dd{margin:0;overflow-wrap:anywhere;min-width:0}.kv dd .pill{white-space:normal}
 .field{display:flex;flex-direction:column;gap:4px;margin-bottom:14px}.field>label,.field>.lb{font-weight:600;font-size:13px}.field small{color:var(--muted)}
 .row2{display:grid;gap:0 14px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
 input[type=text],input[type=search],input[type=number],select,textarea{border:1px solid #b9bfca;border-radius:6px;padding:7px 10px;background:#fff;min-height:36px;width:100%}
@@ -2284,5 +2284,922 @@ render();
 })();
 </script>
 
+<style>
+/* ===== v2.0 · Cabeçalho global, seletor de portais, tema "Portal", Entra ===== */
+#gh{position:sticky;top:0;z-index:10;height:48px;background:#1f1f1f;color:#fff;display:flex;align-items:center;gap:10px;padding:0 10px}
+#gh button,#gh a{color:#fff}
+#gh .wf{width:40px;height:40px;border:0;background:transparent;border-radius:6px;cursor:pointer;display:grid;place-items:center;flex:none}
+#gh .wf:hover,#gh .wf[aria-expanded=true]{background:#3a3a3a}
+#gh .wf svg{width:20px;height:20px}
+#gh .ttl{font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-decoration:none}
+#gh .ttl small{font-weight:400;color:#c8c8c8;margin-left:8px;font-size:12px}
+#gh .gs{position:relative;flex:1;max-width:520px;margin:0 auto}
+#gh .gs input{width:100%;height:32px;border:1px solid #5a5a5a;border-radius:4px;background:#3b3b3b;color:#fff;padding:0 10px;font-size:13.5px}
+#gh .gs input::placeholder{color:#cfcfcf}
+#gh .gs input:focus{background:#fff;color:#1b1d23;outline:2px solid #ffb900}
+#gsr{position:absolute;left:0;right:0;top:36px;background:#fff;color:#1b1d23;border:1px solid var(--line);border-radius:6px;box-shadow:0 8px 24px rgba(0,0,0,.25);max-height:60vh;overflow:auto;padding:6px}
+#gsr h4{margin:8px 8px 2px;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+#gsr a{display:block;padding:7px 10px;border-radius:5px;text-decoration:none;color:#1b1d23;font-size:13.5px;cursor:pointer}
+#gsr a:hover,#gsr a.hl{background:var(--pri-soft)}#gsr a small{display:block;color:var(--muted);font-size:12px}
+#gh .who{display:flex;align-items:center;gap:8px;font-size:12px;color:#d6d6d6;white-space:nowrap}
+#gh .av{width:30px;height:30px;border-radius:50%;background:#0f6cbd;color:#fff;display:grid;place-items:center;font-weight:700;font-size:12px}
+#swm{position:fixed;left:6px;top:50px;z-index:40;width:290px;background:#fff;color:#1b1d23;border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.28);padding:8px}
+#swm h4{margin:6px 8px;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+#swm a{display:flex;gap:12px;align-items:center;padding:10px;border-radius:6px;text-decoration:none;color:#1b1d23;cursor:pointer}
+#swm a:hover{background:var(--pri-soft)}#swm a.on{background:var(--pri-soft);box-shadow:inset 3px 0 0 var(--pri)}
+#swm a b{display:block;font-size:14px}#swm a span{display:block;font-size:12px;color:var(--muted)}
+#swm .ic{width:36px;height:36px;border-radius:8px;display:grid;place-items:center;color:#fff;font-weight:700;flex:none}
+.app{min-height:calc(100vh - 48px)}
+.side{top:48px;height:calc(100vh - 48px)}
+.top{top:48px;z-index:5}
+.brand{display:none}
+@media (max-width:760px){#gh .who span,#gh .ttl small{display:none}#gh .gs{max-width:none}}
+@media (max-width:520px){#gh .ttl{display:none}}
+
+/* Tema Portal (fiel): menu lateral cinza claro, texto escuro, destaque azul */
+html[data-theme=portal]{--bg:#faf9f8;--pri:#0f6cbd;--pri-soft:#e6f0fa;--side:#f3f2f1}
+html[data-theme=portal] .side{background:#f3f2f1;border-right:1px solid #e1dfdd;color:#201f1e}
+html[data-theme=portal] .side .nav a{color:#201f1e}
+html[data-theme=portal] .side .nav a:hover{background:#e8e6e4}
+html[data-theme=portal] .side .nav a.on{background:#fff;color:#0f548c;font-weight:600;box-shadow:inset 3px 0 0 #0f6cbd}
+html[data-theme=portal] .side .side-foot{color:#4b4a49;border-color:#e1dfdd}
+html[data-theme=portal] .side .favbtn{color:#605e5c}html[data-theme=portal] .side .favbtn:hover{background:#e8e6e4}
+html[data-theme=portal] .side .favbtn[aria-pressed=true]{color:#b07400}
+html[data-theme=portal] .side .themesel{color:#1b1d23;background:#fff;border:1px solid #c8c6c4}
+html[data-theme=portal] .side a:focus-visible,html[data-theme=portal] .side button:focus-visible,html[data-theme=portal] .side select:focus-visible{outline:2px solid #0f6cbd;outline-offset:-2px}
+html[data-theme=portal] .top{background:#fff;border-bottom:1px solid #e1dfdd}
+html[data-theme=portal] .sub{background:#fff;border-right-color:#e1dfdd}
+
+/* Entra */
+.eu-head{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.eu-av{width:56px;height:56px;border-radius:50%;background:#0f6cbd;color:#fff;display:grid;place-items:center;font-weight:700;font-size:20px;flex:none}
+.eu-bar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.bulk{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px;margin-bottom:10px;background:var(--pri-soft);border:1px solid #b9d5ef;border-radius:6px}
+.bulk b{margin-right:4px}
+td.ck,th.ck{width:36px;text-align:center}
+td.ck input{width:18px;height:18px}
+.dx{display:flex;flex-wrap:wrap;gap:8px}
+.dx .btn{min-height:34px}
+.tmp{font-family:var(--mono);font-size:18px;letter-spacing:.04em;background:#f3f2f1;border:1px dashed #8a8886;border-radius:6px;padding:10px 12px;word-break:break-all;margin:8px 0}
+.soon{max-width:640px}
+@media (max-width:760px){.eu-av{width:44px;height:44px;font-size:16px}.dx .btn{flex:1 1 46%}}
+@media (max-width:560px){.kv{grid-template-columns:1fr;gap:2px 0}.kv dd{margin-bottom:10px}.eu-bar .btn{flex:1 1 100%}}
+</style>
+<script>
+/* ===== v2.0 · Portais Intune + Entra ID, usuários/MFA, ações e histórico de dispositivos, busca global ===== */
+(function(){
+const dt=t=>new Date(t).toLocaleString(lang==='en'?'en-US':'pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+const ME='admin@labcorp.example';
+const STRONG=['auth','phone','oath','passkey'];
+const guid=s=>{const h=n=>Math.floor(H(s+n)*4294967296).toString(16).padStart(8,'0');return h(1)+'-'+h(2).slice(0,4)+'-'+h(3).slice(0,4)+'-'+h(4).slice(0,4)+'-'+h(5)+h(6).slice(0,4)};
+const ini=n=>String(n||'?').split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase();
+const inEntra=()=>/^#entra(\/|$)/.test(location.hash||'');
+
+/* ---------- estado / migração ---------- */
+function seedAuth(u){
+  if(!u.mfa)return[];
+  const h=H(u.id+'auth'),m=[];
+  m.push({id:uid('m'),type:'auth',detail:['iPhone 15','Pixel 8','Galaxy S24','iPhone 14'][Math.floor(h*4)%4],at:NOW-Math.floor(30+h*300)*DAY,def:true});
+  if(h>.55){const n=String(Math.floor(H(u.id+'ph')*1e8)).padStart(8,'0');m.push({id:uid('m'),type:'phone',detail:'+55 11 9'+n.slice(0,4)+'-'+n.slice(4),at:NOW-Math.floor(60+h*200)*DAY})}
+  return m;
+}
+function ens(){
+  if(!S.entra)S.entra={auth:{},revoked:{},logs:{},pwd:{}};
+  const E=S.entra;E.auth=E.auth||{};E.revoked=E.revoked||{};E.logs=E.logs||{};E.pwd=E.pwd||{};
+  if(!S.devAct)S.devAct=[];
+  S.users.forEach(u=>{if(!E.auth[u.id])E.auth[u.id]=seedAuth(u)});
+  S.devAct.forEach(a=>{if(a.st==='pending'&&Date.now()-a.at>6000)a.st='done'});
+}
+const meth=id=>{ens();return S.entra.auth[id]||(S.entra.auth[id]=[])};
+const hasStrong=id=>meth(id).some(m=>STRONG.includes(m.type));
+function syncMfa(u){u.mfa=hasStrong(u.id);const l=meth(u.id).filter(m=>STRONG.includes(m.type));if(l.length&&!l.some(m=>m.def))l[0].def=true}
+const MN={auth:()=>'Microsoft Authenticator',phone:()=>L('Telefone (SMS/chamada)','Phone (SMS/call)'),email:()=>L('E-mail alternativo','Alternate email'),tap:()=>'Temporary Access Pass',oath:()=>L('Token de hardware (OATH)','Hardware token (OATH)'),passkey:()=>L('Chave de acesso (FIDO2)','Passkey (FIDO2)')};
+
+/* ---------- logs de entrada fictícios ---------- */
+const APPS=['Exchange Online','Microsoft Teams','SharePoint Online',L('Portal da Empresa (Intune)','Company Portal (Intune)'),'Azure Portal','OneDrive'];
+const CITY=['São Paulo, BR','Campinas, BR','Curitiba, BR','Rio de Janeiro, BR'];
+function genLogs(u){
+  const out=[];
+  for(let i=0;i<8;i++){
+    const h=H(u.id+'lg'+i),at=NOW-Math.floor((i*5+h*4)*3600000)-i*MIN;
+    let st='ok',code=0,mfa=L('MFA satisfeita por declaração no token','MFA satisfied by claim in token'),res='';
+    if(!u.enabled){st='fail';code=50057;res=L('A conta de usuário está desabilitada','User account is disabled');mfa='—'}
+    else if(h>.93){st='fail';code=50126;res=L('Nome de usuário ou senha inválidos','Invalid username or password');mfa='—'}
+    else if(h>.88&&u.mfa){st='int';code=50074;res=L('Autenticação forte exigida (MFA)','Strong authentication required (MFA)');mfa=L('Notificação do Authenticator enviada','Authenticator notification sent')}
+    else if(h<.25&&u.mfa)mfa=L('Authenticator — notificação aprovada','Authenticator — notification approved');
+    else if(!u.mfa){mfa=L('Sem MFA registrado','No MFA registered')}
+    out.push({at,app:APPS[Math.floor(H(u.id+'ap'+i)*APPS.length)],st,code,res,ip:'187.'+Math.floor(H(u.id+'i1'+i)*200+20)+'.'+Math.floor(H(u.id+'i2'+i)*250)+'.'+Math.floor(H(u.id+'i3'+i)*250+2),loc:CITY[Math.floor(H(u.id+'c'+i)*CITY.length)],mfa});
+  }
+  return out;
+}
+const logsOf=u=>genLogs(u).concat((S.entra.logs[u.id]||[])).sort((a,b)=>b.at-a.at);
+const stPill=l=>l.st==='ok'?pill('ok',L('Sucesso','Success')):l.st==='int'?pill('warn',L('Interrompido','Interrupted')+' · '+l.code):pill('bad',L('Falha','Failure')+' · '+l.code);
+function logTable(rows,withUser){
+  return table([L('Data','Date'),withUser?L('Usuário','User'):null,L('Aplicativo','Application'),L('Status','Status'),L('IP','IP'),L('Local','Location'),L('Autenticação','Authentication')].filter(Boolean),rows.map(l=>'<tr>'+'<td>'+dt(l.at)+'</td>'+(withUser?'<td>'+esc(l.upn)+'</td>':'')+'<td>'+esc(l.app)+'</td><td>'+stPill(l)+(l.res?'<div class="muted" style="font-size:12px">'+esc(l.res)+'</div>':'')+'</td><td>'+esc(l.ip)+'</td><td>'+esc(l.loc)+'</td><td>'+esc(l.mfa)+'</td></tr>'),L('Nenhum registro.','No records.'));
+}
+
+/* ---------- histórico de ações de dispositivo ---------- */
+const DXL={sync:['Sincronizar','Sync'],restart:['Reiniciar','Restart'],lock:['Bloqueio remoto','Remote lock'],passcode:['Redefinir código de acesso','Reset passcode'],rename:['Renomear','Rename'],fresh:['Fresh Start','Fresh Start'],apreset:['Redefinição do Autopilot','Autopilot reset'],qscan:['Verificação rápida (Defender)','Quick scan (Defender)'],fscan:['Verificação completa (Defender)','Full scan (Defender)'],sig:['Atualizar assinaturas do Defender','Update Defender signatures'],bl:['Girar chaves do BitLocker','Rotate BitLocker keys'],diag:['Coletar diagnóstico','Collect diagnostics'],rem:['Executar remediação','Run remediation'],ra:['Nova sessão de assistência remota','New remote assistance session'],retire:['Desativar (Retire)','Retire'],wipe:['Apagar (Wipe)','Wipe'],delete:['Excluir','Delete']};
+const dxName=k=>L(DXL[k][0],DXL[k][1]);
+const DXOS={sync:0,restart:['Windows','macOS'],lock:['iOS','Android','macOS'],passcode:['iOS','Android'],rename:['Windows','iOS','macOS'],fresh:['Windows'],apreset:['Windows'],qscan:['Windows'],fscan:['Windows'],sig:['Windows'],bl:['Windows'],diag:['Windows','macOS'],rem:['Windows'],ra:['Windows'],retire:0,wipe:0,delete:0};
+const DXDANGER={retire:1,wipe:1,delete:1,fresh:1,apreset:1};
+const DXMSG={
+  fresh:['Remove apps instalados pelo fabricante e reinstala o Windows mantendo o registro no Intune. Dados do usuário podem ser mantidos ou removidos conforme a política.','Removes OEM apps and reinstalls Windows while keeping Intune enrollment. User data may be kept or removed per policy.'],
+  apreset:['Remove arquivos, apps e configurações pessoais e devolve o dispositivo ao estado pronto para o próximo usuário, mantendo o vínculo com o Entra ID e o Intune.','Removes personal files, apps and settings and returns the device to a ready-for-next-user state, keeping Entra ID and Intune enrollment.'],
+  delete:['Remove o registro do dispositivo do Intune. Não apaga os dados do dispositivo e ele pode se registrar de novo na próxima sincronização.','Removes the device record from Intune. It does not erase device data and the device can re-enroll at next sync.'],
+  bl:['Gera uma nova chave de recuperação do BitLocker e a salva no Entra ID. A chave anterior deixa de valer.','Generates a new BitLocker recovery key and stores it in Entra ID. The previous key stops working.'],
+  lock:['Bloqueia o dispositivo imediatamente. O usuário precisa do código de acesso para desbloquear.','Locks the device immediately. The user needs the passcode to unlock.'],
+  passcode:['Gera um novo código de acesso temporário para o dispositivo.','Generates a new temporary passcode for the device.'],
+  qscan:['Inicia uma verificação rápida do Microsoft Defender Antivirus.','Starts a Microsoft Defender Antivirus quick scan.'],
+  fscan:['Inicia uma verificação completa do Microsoft Defender Antivirus (pode demorar).','Starts a full Microsoft Defender Antivirus scan (can take a while).'],
+  sig:['Força o download das assinaturas mais recentes do Defender.','Forces download of the latest Defender signatures.'],
+  ra:['Cria uma sessão de assistência remota para o usuário aceitar.','Creates a remote assistance session for the user to accept.']
+};
+function logAct(d,key,label){
+  ens();
+  const a={id:uid('x'),dev:d.id,name:d.name,key,label:label||dxName(key),at:Date.now(),st:'pending',by:ME};
+  S.devAct.unshift(a);S.devAct=S.devAct.slice(0,200);save();
+  setTimeout(()=>{a.st=H(a.id)>.96?'fail':'done';save();render()},2400);
+  return a;
+}
+function dropDevices(ids){S.devices=S.devices.filter(x=>!ids.includes(x.id));S.groups.forEach(g=>{if(g.members)g.members=g.members.filter(m=>!ids.some(i=>m==='d:'+i))})}
+function effect(d,key){
+  if(key==='sync'||key==='fresh'||key==='apreset'){d.lastSync=Date.now();d.issues=(d.issues||[]).filter(i=>i!=='sync')}
+}
+const ACTST={pending:()=>pill('info',L('Pendente','Pending')),done:()=>pill('ok',L('Concluída','Complete')),fail:()=>pill('bad',L('Falhou','Failed'))};
+function actTable(list,withDev){
+  return table([L('Ação','Action'),withDev?L('Dispositivo','Device'):null,L('Status','Status'),L('Iniciada por','Initiated by'),L('Data','Date')].filter(Boolean),list.map(a=>'<tr><td>'+esc(a.label)+'</td>'+(withDev?'<td>'+(devOf(a.dev)?'<a href="#device/'+a.dev+'">'+esc(a.name)+'</a>':esc(a.name)+' <span class="muted">('+L('removido','removed')+')</span>')+'</td>':'')+'<td>'+ACTST[a.st]()+'</td><td>'+esc(a.by)+'</td><td>'+dt(a.at)+'</td></tr>'),L('Nenhuma ação registrada ainda.','No actions recorded yet.'));
+}
+
+/* ---------- ações de dispositivo (única e em lote) ---------- */
+const ORIG={sync:'devSync',restart:'devRestart',rename:'devRename',diag:'devDiag',rem:'devRunRem',retire:'devRetire',wipe:'devWipe'};
+['devSync','devRestartOk','devDiag','devRunRemOk'].forEach(k=>{
+  const o=A[k],key={devSync:'sync',devRestartOk:'restart',devDiag:'diag',devRunRemOk:'rem'}[k];
+  A[k]=function(id){const d=devOf(id);const r=o.apply(this,arguments);if(d)logAct(d,key);return r};
+});
+{const o=A.devRenameOk;A.devRenameOk=function(id){const d=devOf(id);const old=d?d.name:'';const n=val('rnName');const r=o.apply(this,arguments);if(d&&n)logAct(d,'rename',dxName('rename')+': '+old+' → '+n);return r}}
+{const o=A.devRemoveOk;A.devRemoveOk=function(arg){const [id,k]=String(arg).split(':');const d=devOf(id);if(d)logAct(d,k==='wipe'?'wipe':'retire');return o.apply(this,arguments)}}
+A.dx=arg=>{
+  const [id,key]=String(arg).split(':');const d=devOf(id);if(!d)return;
+  if(ORIG[key]&&A[ORIG[key]])return A[ORIG[key]](id);
+  const m=DXMSG[key];
+  confirmBox(dxName(key),(m?L(m[0],m[1]):L('Enviar esta ação ao dispositivo?','Send this action to the device?'))+'<div class="muted" style="margin-top:8px;font-size:13px">'+esc(d.name)+' · '+L('Simulação: nada é enviado a um dispositivo real.','Simulation: nothing is sent to a real device.')+'</div>',dxName(key),'dxOk',id+':'+key,!!DXDANGER[key]);
+};
+A.dxOk=arg=>{
+  const [id,key]=String(arg).split(':');const d=devOf(id);if(!d)return;closeModal();
+  logAct(d,key);audit(dxName(key),d.name);
+  if(key==='delete'){dropDevices([id]);save();location.hash='#devices/all';toast(d.name+' — '+L('registro excluído do Intune.','record deleted from Intune.'));return}
+  effect(d,key);save();render();
+  if(key==='passcode')openModal(dxName(key),'<p style="margin:0">'+L('Código temporário gerado (fictício):','Temporary passcode generated (fictitious):')+'</p><div class="tmp">'+String(Math.floor(100000+Math.random()*899999))+'</div>','<button class="btn pri" type="button" data-act="closeModal">'+L('Fechar','Close')+'</button>');
+  else toast(dxName(key)+' — '+d.name+': '+L('ação enviada.','action sent.'));
+};
+function devPanel(d){
+  const keys=Object.keys(DXL).filter(k=>!DXOS[k]||DXOS[k].includes(d.os));
+  const u=userOf(d.user);
+  return '<div class="sec"><h2>'+L('Ações do dispositivo','Device actions')+'</h2><div class="card"><div class="dx">'+keys.map(k=>'<button class="btn sm'+(DXDANGER[k]&&k!=='fresh'&&k!=='apreset'?' danger':'')+'" type="button" data-act="dx" data-arg="'+d.id+':'+k+'">'+esc(dxName(k))+'</button>').join('')+'</div>'+
+    '<p class="muted" style="margin:10px 0 0;font-size:13px">'+L('As ações disponíveis variam conforme a plataforma, como no portal real. Cada ação aparece no histórico abaixo e no log de auditoria.','Available actions vary by platform, as in the real portal. Each action shows in the history below and in the audit log.')+(u?' · <a href="#entra/user/'+u.id+'">'+L('Abrir o usuário primário no Entra ID','Open the primary user in Entra ID')+' ('+esc(u.upn)+')</a>':'')+'</p></div></div>'+
+    '<div class="sec"><h2>'+L('Histórico de ações do dispositivo','Device actions history')+'</h2>'+actTable(S.devAct.filter(a=>a.dev===d.id).slice(0,15),false)+'</div>';
+}
+{const o=V.device;V.device=function(id){const h=o.apply(this,arguments);const d=devOf(id);if(!d||typeof h!=='string'||(UI.devTab||'overview')!=='overview')return h;ens();return h+devPanel(d)}}
+
+/* tabela de dispositivos com seleção + lote */
+UI.sel=UI.sel||[];
+const visDev=p=>{const q=(UI.devQ||'').toLowerCase();return S.devices.filter(d=>(!p||d.os===p)&&(!q||[d.name,d.model,d.serial,(userOf(d.user)||{}).name,(userOf(d.user)||{}).upn].join(' ').toLowerCase().includes(q)))};
+devTable=function(p){
+  const sel=new Set(UI.sel||[]);const list=visDev(p);
+  const rows=list.map(d=>{const u=userOf(d.user);return '<tr class="click" data-act="go" data-arg="device/'+d.id+'"><td class="ck"><input type="checkbox" aria-label="'+esc(L('Selecionar ','Select ')+d.name)+'" data-act="dxSel" data-arg="'+d.id+'"'+(sel.has(d.id)?' checked':'')+'></td><td><b>'+esc(d.name)+'</b></td><td>'+compPill(d)+'</td><td>'+esc(PLAT[d.os])+'</td><td>'+esc(d.ver)+'</td><td>'+esc(d.own==='Corporate'?L('Corporativo','Corporate'):L('Pessoal','Personal'))+'</td><td>'+esc(u?u.upn:'—')+'</td><td>'+ago(d.lastSync)+'</td></tr>'});
+  const all=list.length&&list.every(d=>sel.has(d.id));
+  return table(['<input type="checkbox" aria-label="'+esc(L('Selecionar todos','Select all'))+'" data-act="dxSelAll" data-arg="'+(p||'')+'"'+(all?' checked':'')+'>',L('Nome do dispositivo','Device name'),L('Conformidade','Compliance'),L('SO','OS'),L('Versão','Version'),L('Propriedade','Ownership'),L('Usuário primário (UPN)','Primary user UPN'),L('Último check-in','Last check-in')],rows,L('Nenhum dispositivo encontrado.','No devices found.'));
+};
+A.dxSel=id=>{const s=new Set(UI.sel);s.has(id)?s.delete(id):s.add(id);UI.sel=[...s];render()};
+A.dxSelAll=p=>{const ids=visDev(p||null).map(d=>d.id);const s=new Set(UI.sel);const all=ids.length&&ids.every(i=>s.has(i));ids.forEach(i=>all?s.delete(i):s.add(i));UI.sel=[...s].slice(0,100);render()};
+A.dxClear=()=>{UI.sel=[];render()};
+const BULK=['sync','restart','retire','wipe','delete'];
+function bulkBar(){
+  UI.sel=(UI.sel||[]).filter(i=>devOf(i));const n=UI.sel.length;
+  if(!n)return '<p class="muted" style="margin:0 0 10px;font-size:13px">'+L('Marque dispositivos na lista para executar ações em massa (até 100 por vez).','Tick devices in the list to run bulk actions (up to 100 at a time).')+'</p>';
+  return '<div class="bulk" role="region" aria-label="'+esc(L('Ações em massa','Bulk actions'))+'"><b>'+n+' '+L('selecionado(s)','selected')+'</b>'+BULK.map(k=>'<button class="btn sm'+(DXDANGER[k]?' danger':'')+'" type="button" data-act="dxBulk" data-arg="'+k+'">'+esc(dxName(k))+'</button>').join('')+'<button class="btn sm" type="button" data-act="dxClear">'+L('Limpar seleção','Clear selection')+'</button></div>';
+}
+A.dxBulk=key=>{const n=UI.sel.length;if(!n)return;confirmBox(dxName(key)+' · '+n+' '+L('dispositivo(s)','device(s)'),(DXMSG[key]?L(DXMSG[key][0],DXMSG[key][1]):L('A ação será enviada a todos os dispositivos selecionados.','The action will be sent to all selected devices.'))+'<div class="muted" style="margin-top:8px;font-size:13px">'+L('Simulação: nada é enviado a dispositivos reais.','Simulation: nothing is sent to real devices.')+'</div>',dxName(key),'dxBulkOk',key,!!DXDANGER[key])};
+A.dxBulkOk=key=>{
+  closeModal();const ids=UI.sel.slice(0,100);const ds=ids.map(devOf).filter(Boolean);
+  ds.forEach(d=>{logAct(d,key);effect(d,key)});
+  audit(dxName(key)+' ('+L('em lote','bulk')+')',ds.length+' '+L('dispositivo(s)','device(s)'));
+  if(['retire','wipe','delete'].includes(key))dropDevices(ids);
+  UI.sel=[];save();render();toast(dxName(key)+': '+ds.length+' '+L('dispositivo(s) — ação enviada.','device(s) — action sent.'));
+};
+{const o=V.devices;V.devices=function(sub){
+  if(sub==='actions'){ens();return ph(L('Dispositivos','Devices')+' <span class="muted" style="font-weight:400">| '+L('Ações do dispositivo','Device actions')+'</span>',L('Histórico de todas as ações enviadas aos dispositivos (sincronizar, reiniciar, apagar, verificar…).','History of every action sent to devices (sync, restart, wipe, scan…).'))+actTable(S.devAct.slice(0,100),true)}
+  let h=o.apply(this,arguments);
+  if(typeof h==='string'&&(sub==='all'||PLATKEY[sub]))h=h.replace('<div id="devTable">',bulkBar()+'<div id="devTable">');
+  return h;
+}}
+{const o=subNav;subNav=function(sec,cur){let h=o.apply(this,arguments);if(sec==='devices'&&typeof h==='string'&&h)h+='<a href="#devices/actions" class="'+(cur==='devices/actions'?'on':'')+'">'+IC.audit+'<span>'+L('Ações do dispositivo','Device actions')+'</span></a>';return h}}
+
+/* ---------- Entra ID ---------- */
+const ENAV=[['entra','home',()=>L('Visão geral','Overview')],['entra/users','user',()=>L('Usuários','Users')],['entra/groups','group',()=>L('Grupos','Groups')],['entra/devices','dev',()=>L('Dispositivos','Devices')],['entra/soon/apps','apps',()=>L('Aplicativos empresariais','Enterprise apps')+' ·'+L(' em breve',' soon')],['entra/soon/roles','tenant',()=>L('Funções e administradores','Roles and admins')+' ·'+L(' em breve',' soon')],['entra/soon/ca','def',()=>L('Acesso condicional','Conditional Access')+' ·'+L(' em breve',' soon')],['entra/signins','key',()=>L('Logs de entrada','Sign-in logs')],['entra/audit','audit',()=>L('Logs de auditoria','Audit logs')]];
+function entraNav(){
+  const h=(location.hash||'#entra').slice(1);
+  return ENAV.map(n=>{const on=n[0]==='entra'?h==='entra':(h===n[0]||h.indexOf(n[0]+'/')===0||(n[0]==='entra/users'&&h.indexOf('entra/user/')===0));return '<a href="#'+n[0]+'" class="'+(on?'on':'')+'" title="'+esc(n[2]())+'">'+IC[n[1]]+'<span>'+n[2]()+'</span></a>'}).join('');
+}
+const mfaPill=u=>hasStrong(u.id)?pill('ok',L('MFA registrado','MFA registered')):pill('warn',L('Sem MFA','No MFA'));
+const enPill=u=>u.enabled?pill('ok',L('Habilitada','Enabled')):pill('bad',L('Bloqueada','Blocked'));
+function eUsersTable(){
+  const q=(UI.eq||'').toLowerCase(),f=UI.ef||'all';ens();
+  const list=S.users.filter(u=>(!q||[u.name,u.upn,u.dept,u.title].join(' ').toLowerCase().includes(q))&&(f==='all'||(f==='nomfa'&&!hasStrong(u.id))||(f==='blocked'&&!u.enabled)));
+  return '<p class="muted" style="margin:0 0 8px;font-size:13px">'+list.length+' '+L('usuário(s) encontrado(s)','user(s) found')+'</p>'+table([L('Nome de exibição','Display name'),L('Nome principal (UPN)','User principal name'),L('Departamento','Department'),L('Cargo','Job title'),L('MFA','MFA'),L('Conta','Account')],list.map(u=>'<tr class="click" data-act="go" data-arg="entra/user/'+u.id+'"><td><b>'+esc(u.name)+'</b></td><td>'+esc(u.upn)+'</td><td>'+esc(u.dept)+'</td><td>'+esc(u.title)+'</td><td>'+mfaPill(u)+'</td><td>'+enPill(u)+'</td></tr>'),L('Nenhum usuário encontrado.','No users found.'));
+}
+IN.eUsers=v=>{UI.eq=v;$('eUsers').innerHTML=eUsersTable()};
+CH.eUF=v=>{UI.ef=v;$('eUsers').innerHTML=eUsersTable()};
+IN.eLog=v=>{UI.elq=v;$('eLogT').innerHTML=eLogRows()};
+function eLogRows(){
+  ens();const q=(UI.elq||'').toLowerCase();let all=[];
+  S.users.forEach(u=>logsOf(u).forEach(l=>all.push(Object.assign({upn:u.upn,uname:u.name},l))));
+  all=all.filter(l=>!q||[l.upn,l.uname,l.app,l.ip].join(' ').toLowerCase().includes(q)).sort((a,b)=>b.at-a.at).slice(0,80);
+  return logTable(all,true);
+}
+const kpi=(l,v,h)=>'<'+(h?'a href="#'+h+'"':'div')+' class="card kpi"><div class="l">'+l+'</div><div class="v">'+v+'</div></'+(h?'a':'div')+'>';
+function eOverview(){
+  ens();const n=S.users.length,m=S.users.filter(u=>hasStrong(u.id)).length,b=S.users.filter(u=>!u.enabled).length;
+  const nomfa=S.users.filter(u=>!hasStrong(u.id));
+  return ph(L('Visão geral','Overview'),L('Entra ID simulado — diretório fictício do locatário "labcorp.example". Serve para estudar os fluxos de usuários, MFA e sessões sem precisar de ambiente real.','Simulated Entra ID — fictitious directory for the "labcorp.example" tenant. Use it to study user, MFA and session flows without a real environment.'))+
+  '<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">'+kpi(L('Usuários','Users'),n,'entra/users')+kpi(L('Com MFA registrado','With MFA registered'),m+' <span class="muted" style="font-size:14px;font-weight:400">('+Math.round(m*100/Math.max(n,1))+'%)</span>','entra/users')+kpi(L('Contas bloqueadas','Blocked accounts'),b,'entra/users')+kpi(L('Grupos','Groups'),S.groups.length,'entra/groups')+kpi(L('Dispositivos','Devices'),S.devices.length,'entra/devices')+'</div>'+
+  '<div class="sec"><h2>'+L('Usuários sem MFA registrado','Users without MFA registered')+'</h2>'+table([L('Nome','Name'),L('UPN','UPN'),L('Departamento','Department')],nomfa.map(u=>'<tr class="click" data-act="go" data-arg="entra/user/'+u.id+'"><td><b>'+esc(u.name)+'</b></td><td>'+esc(u.upn)+'</td><td>'+esc(u.dept)+'</td></tr>'),L('Todos os usuários têm MFA registrado.','All users have MFA registered.'))+'</div>'+
+  '<div class="sec"><h2>'+L('Atividade recente (auditoria)','Recent activity (audit)')+'</h2>'+auditTable(S.audit.slice(0,6))+'</div>';
+}
+const auditTable=l=>table([L('Data','Date'),L('Atividade','Activity'),L('Alvo','Target'),L('Iniciada por','Initiated by')],l.map(a=>'<tr><td>'+dt(a.at)+'</td><td>'+esc(a.act)+'</td><td>'+esc(a.target)+'</td><td>'+esc(a.who)+'</td></tr>'),L('Nenhum registro.','No records.'));
+function eUsers(){
+  return ph(L('Usuários','Users')+' <span class="muted" style="font-weight:400">| '+L('Todos os usuários','All users')+'</span>',L('Pesquise por nome, UPN, departamento ou cargo. Clique em um usuário para abrir métodos de autenticação, sessões e logs.','Search by name, UPN, department or job title. Click a user to open authentication methods, sessions and logs.'),'<button class="btn pri" type="button" data-act="newUser">'+IC.plus+L('Novo usuário','New user')+'</button>')+
+  '<div class="btns" style="margin-bottom:12px;gap:10px;flex-wrap:wrap"><input type="search" placeholder="'+esc(L('Pesquisar usuários…','Search users…'))+'" style="max-width:380px" data-input="eUsers" value="'+esc(UI.eq||'')+'" aria-label="'+esc(L('Pesquisar usuários','Search users'))+'"><select data-change="eUF" aria-label="'+esc(L('Filtro','Filter'))+'" style="max-width:240px"><option value="all"'+((UI.ef||'all')==='all'?' selected':'')+'>'+L('Todos','All')+'</option><option value="nomfa"'+(UI.ef==='nomfa'?' selected':'')+'>'+L('Sem MFA registrado','No MFA registered')+'</option><option value="blocked"'+(UI.ef==='blocked'?' selected':'')+'>'+L('Contas bloqueadas','Blocked accounts')+'</option></select></div><div id="eUsers">'+eUsersTable()+'</div>';
+}
+A.entraTab=t=>{UI.eTab=t;render()};
+function methTable(u){
+  if(window.V2METH)return window.V2METH(u);
+  const l=meth(u.id);
+  const rows=['<tr><td>—</td><td>'+L('Senha','Password')+'</td><td>'+(S.entra.pwd[u.id]?L('Redefinida por administrador em ','Reset by admin on ')+dt(S.entra.pwd[u.id].at)+(S.entra.pwd[u.id].must?' · '+L('troca obrigatória no próximo login','must change at next sign-in'):''):L('Senha de nuvem/sincronizada','Cloud/synced password'))+'</td><td>—</td><td></td></tr>'].concat(l.map(m=>'<tr><td>'+(m.def?pill('info',L('Padrão','Default')):'')+'</td><td><b>'+esc(MN[m.type]())+'</b></td><td>'+esc(m.detail||'')+'</td><td>'+dt(m.at)+'</td><td><button class="btn sm danger" type="button" data-act="entraDelM" data-arg="'+u.id+':'+m.id+'" aria-label="'+esc(L('Excluir método ','Delete method ')+MN[m.type]())+'">'+L('Excluir','Delete')+'</button></td></tr>'));
+  return table([L('Padrão','Default'),L('Método de autenticação','Authentication method'),L('Detalhe','Detail'),L('Registrado em','Registered on'),L('Ações','Actions')],rows);
+}
+function eUser(id){
+  ens();const u=userOf(id);
+  if(!u)return ph(L('Usuário não encontrado','User not found'),'')+'<p><a href="#entra/users">'+L('Voltar à lista de usuários','Back to users')+'</a></p>';
+  if(UI.eLast!==id){UI.eTab='overview';UI.eLast=id}
+  const tab=UI.eTab||'overview',E=S.entra;
+  const tabs=[['overview',L('Visão geral','Overview')],['auth',L('Métodos de autenticação','Authentication methods')],['groups',L('Grupos','Groups')],['lic',L('Licenças','Licenses')],['devices',L('Dispositivos','Devices')],['signins',L('Logs de entrada','Sign-in logs')],['audit',L('Auditoria','Audit logs')]];
+  let body='';
+  if(tab==='overview'){
+    body='<div class="card"><dl class="kv"><dt>'+L('Nome de exibição','Display name')+'</dt><dd>'+esc(u.name)+'</dd><dt>'+L('Nome principal (UPN)','User principal name')+'</dt><dd>'+esc(u.upn)+'</dd><dt>'+L('ID do objeto','Object ID')+'</dt><dd><code>'+guid(u.id)+'</code></dd><dt>'+L('Tipo de usuário','User type')+'</dt><dd>'+L('Membro','Member')+'</dd><dt>'+L('Cargo','Job title')+'</dt><dd>'+esc(u.title)+'</dd><dt>'+L('Departamento','Department')+'</dt><dd>'+esc(u.dept)+'</dd><dt>'+L('Cidade','City')+'</dt><dd>'+esc(u.city)+'</dd><dt>'+L('Conta','Account')+'</dt><dd>'+enPill(u)+'</dd><dt>MFA</dt><dd>'+mfaPill(u)+'</dd><dt>'+L('Licenças','Licenses')+'</dt><dd>'+esc((u.lic||[]).join(', ')||'—')+'</dd><dt>'+L('Sessões revogadas em','Sessions revoked on')+'</dt><dd>'+(E.revoked[u.id]?dt(E.revoked[u.id]):'—')+'</dd></dl></div>';
+  }else if(tab==='auth'){
+    body='<div class="eu-bar"><button class="btn pri" type="button" data-act="entraAdd" data-arg="'+u.id+'">'+IC.plus+L('Adicionar método de autenticação','Add authentication method')+'</button><button class="btn" type="button" data-act="entraUserReg" data-arg="'+u.id+'">'+L('Simular: usuário registra o Authenticator','Simulate: user registers Authenticator')+'</button></div>'+
+    '<p class="muted" style="font-size:13px;margin:4px 0 12px">'+L('No portal real, o administrador adiciona telefone, e-mail, Temporary Access Pass e token de hardware; o Authenticator e a chave de acesso são registrados pelo próprio usuário em aka.ms/mysecurityinfo.','In the real portal, the admin adds phone, email, Temporary Access Pass and hardware token; Authenticator and passkeys are registered by the user at aka.ms/mysecurityinfo.')+'</p>'+
+    (hasStrong(u.id)?'':'<div class="card" style="border-color:#e6c27a;background:var(--warn-soft);margin-bottom:12px">'+L('Este usuário não tem método de MFA registrado. No próximo login será solicitado o registro (código 50072).','This user has no MFA method registered. At next sign-in they will be asked to register (code 50072).')+'</div>')+methTable(u);
+  }else if(tab==='lic'){
+    body=window.V2LIC?window.V2LIC(u):'';
+  }else if(tab==='groups'){
+    const gs=S.groups.filter(g=>groupMembers(g).includes('u:'+u.id));
+    body=table([L('Grupo','Group'),L('Associação','Membership')],gs.map(g=>'<tr class="click" data-act="eGrp" data-arg="'+g.id+'"><td><b>'+esc(g.name)+'</b></td><td>'+(g.mem==='assigned'?L('Atribuída','Assigned'):L('Dinâmica','Dynamic'))+'</td></tr>'),L('Este usuário não pertence a grupos.','This user is not in any group.'));
+  }else if(tab==='devices'){
+    const ds=S.devices.filter(d=>d.user===u.id);
+    body=table([L('Dispositivo','Device'),L('SO','OS'),L('Conformidade','Compliance'),L('Último check-in','Last check-in')],ds.map(d=>'<tr class="click" data-act="go" data-arg="device/'+d.id+'"><td><b>'+esc(d.name)+'</b></td><td>'+esc(PLAT[d.os])+'</td><td>'+compPill(d)+'</td><td>'+ago(d.lastSync)+'</td></tr>'),L('Nenhum dispositivo registrado para este usuário.','No devices registered for this user.'))+'<p class="muted" style="font-size:13px">'+L('Clique para abrir o dispositivo no Intune (ações, conformidade, apps).','Click to open the device in Intune (actions, compliance, apps).')+'</p>';
+  }else if(tab==='signins'){
+    body='<div class="eu-bar"><button class="btn pri" type="button" data-act="entraSim" data-arg="'+u.id+'">'+L('Simular um login deste usuário','Simulate a sign-in for this user')+'</button></div>'+logTable(logsOf(u).slice(0,15),false);
+  }else{
+    body=auditTable(S.audit.filter(a=>String(a.target).indexOf(u.upn)>=0||String(a.target).indexOf(u.name)>=0).slice(0,30));
+  }
+  return '<div class="eu-head"><div class="eu-av" aria-hidden="true">'+esc(ini(u.name))+'</div><div style="flex:1;min-width:200px"><h1 style="margin:0;font-size:22px">'+esc(u.name)+'</h1><div class="muted">'+esc(u.upn)+' · '+esc(u.title)+' · '+esc(u.dept)+'</div></div></div>'+
+  '<div class="eu-bar"><button class="btn" type="button" data-act="entraPwd" data-arg="'+u.id+'">'+L('Redefinir senha','Reset password')+'</button><button class="btn" type="button" data-act="entraRevoke" data-arg="'+u.id+'">'+L('Revogar sessões','Revoke sessions')+'</button><button class="btn" type="button" data-act="entraRereg" data-arg="'+u.id+'">'+L('Exigir novo registro de MFA','Require re-register MFA')+'</button><button class="btn '+(u.enabled?'danger':'')+'" type="button" data-act="entraBlock" data-arg="'+u.id+'">'+(u.enabled?L('Bloquear login','Block sign-in'):L('Desbloquear login','Unblock sign-in'))+'</button></div>'+
+  '<div class="tabs" role="tablist">'+tabs.map(t=>'<button class="tab '+(tab===t[0]?'on':'')+'" type="button" role="tab" data-act="entraTab" data-arg="'+t[0]+'">'+t[1]+'</button>').join('')+'</div>'+body;
+}
+A.eGrp=id=>openDrawer('group',id);
+A.entraPwd=id=>{const u=userOf(id);confirmBox(L('Redefinir senha','Reset password'),L('Será gerada uma senha temporária para ','A temporary password will be generated for ')+'<b>'+esc(u.name)+'</b>. '+L('O usuário terá que trocá-la no próximo login.','The user must change it at next sign-in.'),L('Redefinir senha','Reset password'),'entraPwdOk',id)};
+A.entraPwdOk=id=>{
+  const u=userOf(id);closeModal();ens();
+  const pw='Tmp-'+Math.random().toString(36).slice(2,7)+Math.random().toString(36).slice(2,5).toUpperCase()+'!7';
+  S.entra.pwd[id]={at:Date.now(),must:true};save();audit(L('Redefinir senha (administrador)','Reset password (admin)'),u.upn);render();
+  openModal(L('Senha temporária','Temporary password'),'<p style="margin:0">'+L('Senha temporária (fictícia) de ','Temporary (fictitious) password for ')+'<b>'+esc(u.upn)+'</b>:</p><div class="tmp">'+esc(pw)+'</div><p class="muted" style="margin:0;font-size:13px">'+L('No portal real ela aparece uma única vez. Entregue ao usuário por um canal seguro.','In the real portal it appears only once. Hand it to the user through a secure channel.')+'</p>','<button class="btn pri" type="button" data-act="closeModal">'+L('Fechar','Close')+'</button>');
+};
+A.entraRevoke=id=>{const u=userOf(id);confirmBox(L('Revogar sessões','Revoke sessions'),L('Invalida os tokens de atualização e as sessões do navegador de ','Invalidates the refresh tokens and browser sessions of ')+'<b>'+esc(u.name)+'</b>. '+L('O usuário terá que entrar novamente em todos os aplicativos (o token de acesso atual ainda pode valer por até cerca de uma hora).','The user must sign in again in every app (the current access token may remain valid for up to about an hour).'),L('Revogar sessões','Revoke sessions'),'entraRevokeOk',id,true)};
+A.entraRevokeOk=id=>{const u=userOf(id);closeModal();ens();S.entra.revoked[id]=Date.now();save();audit(L('Revogar sessões','Revoke sessions'),u.upn);render();toast(L('Sessões revogadas: ','Sessions revoked: ')+u.name)};
+A.entraRereg=id=>{const u=userOf(id);confirmBox(L('Exigir novo registro de MFA','Require re-register MFA'),L('Exclui os métodos de MFA registrados de ','Deletes the MFA methods registered for ')+'<b>'+esc(u.name)+'</b> '+L('(Authenticator, telefone, token de hardware e chave de acesso). No próximo login o usuário registrará novos métodos.','(Authenticator, phone, hardware token and passkey). At next sign-in the user will register new methods.'),L('Exigir novo registro','Require re-register'),'entraReregOk',id,true)};
+A.entraReregOk=id=>{const u=userOf(id);closeModal();ens();S.entra.auth[id]=meth(id).filter(m=>!STRONG.includes(m.type));syncMfa(u);save();audit(L('Exigido novo registro de MFA','Required MFA re-registration'),u.upn);render();toast(L('MFA redefinido: ','MFA reset: ')+u.name)};
+A.userMfa=id=>A.entraRereg(id);
+A.entraBlock=id=>{const u=userOf(id);confirmBox(u.enabled?L('Bloquear login','Block sign-in'):L('Desbloquear login','Unblock sign-in'),(u.enabled?L('O usuário não conseguirá entrar (erro 50057). Combine com “Revogar sessões” para encerrar sessões já abertas.','The user will not be able to sign in (error 50057). Combine with “Revoke sessions” to end open sessions.'):L('O usuário poderá entrar novamente.','The user will be able to sign in again.'))+'<div style="margin-top:8px"><b>'+esc(u.name)+'</b></div>',u.enabled?L('Bloquear','Block'):L('Desbloquear','Unblock'),'entraBlockOk',id,u.enabled)};
+A.entraBlockOk=id=>{const u=userOf(id);closeModal();u.enabled=!u.enabled;save();audit(u.enabled?L('Login desbloqueado','Sign-in unblocked'):L('Login bloqueado','Sign-in blocked'),u.upn);render();toast(u.name+': '+(u.enabled?L('login desbloqueado.','sign-in unblocked.'):L('login bloqueado.','sign-in blocked.')))};
+A.entraAdd=id=>openModal(L('Adicionar método de autenticação','Add authentication method'),'<div class="field"><label for="amType">'+L('Método','Method')+'</label><select id="amType" data-change="amType"><option value="tap">Temporary Access Pass</option><option value="phone">'+esc(MN.phone())+'</option><option value="email">'+esc(MN.email())+'</option><option value="oath">'+esc(MN.oath())+'</option></select></div><div class="field" id="amVal" hidden><label for="amInput" id="amLb"></label><input type="text" id="amInput"></div><p class="muted" id="amHelp" style="font-size:13px;margin:0"></p>','<button class="btn" type="button" data-act="closeModal">'+L('Cancelar','Cancel')+'</button><button class="btn pri" type="button" data-act="entraAddOk" data-arg="'+id+'">'+L('Adicionar','Add')+'</button>');
+CH.amType=v=>{const w=$('amVal');w.hidden=v==='tap';$('amLb').textContent=v==='phone'?L('Número de telefone','Phone number'):v==='email'?L('E-mail alternativo','Alternate email'):L('Número de série do token','Token serial number');$('amInput').placeholder=v==='phone'?'+55 11 99999-0000':v==='email'?'nome@exemplo.com':'1234567';$('amHelp').textContent=v==='tap'?L('Gera um código de uso único válido por 60 minutos, útil para o primeiro registro ou recuperação de acesso.','Generates a one-time code valid for 60 minutes, useful for first registration or access recovery.'):''};
+A.entraAddOk=id=>{
+  const u=userOf(id);const t=val('amType');const v=val('amInput');ens();
+  if(t==='phone'&&v.replace(/\D/g,'').length<10)return toast(L('Informe um telefone válido (com DDD).','Enter a valid phone number (with area code).'));
+  if(t==='email'&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v))return toast(L('Informe um e-mail válido.','Enter a valid email.'));
+  if(t==='oath'&&!v)return toast(L('Informe o número de série do token.','Enter the token serial number.'));
+  closeModal();
+  const m={id:uid('m'),type:t,at:Date.now()};
+  if(t==='tap'){const c=Math.random().toString(36).slice(2,6).toUpperCase()+Math.random().toString(36).slice(2,6).toUpperCase();m.detail=L('Uso único · válido por 60 min (até ','One-time use · valid for 60 min (until ')+new Date(Date.now()+3600000).toLocaleTimeString(lang==='en'?'en-US':'pt-BR',{hour:'2-digit',minute:'2-digit'})+')';meth(id).push(m);save();audit(L('Criar Temporary Access Pass','Create Temporary Access Pass'),u.upn);render();
+    return openModal('Temporary Access Pass','<p style="margin:0">'+L('Código (fictício) para ','Code (fictitious) for ')+'<b>'+esc(u.upn)+'</b>:</p><div class="tmp">'+c+'</div><p class="muted" style="margin:0;font-size:13px">'+L('No portal real ele aparece uma única vez.','In the real portal it appears only once.')+'</p>','<button class="btn pri" type="button" data-act="closeModal">'+L('Fechar','Close')+'</button>')}
+  m.detail=v;meth(id).push(m);syncMfa(u);save();audit(L('Adicionar método de autenticação: ','Add authentication method: ')+MN[t](),u.upn);render();toast(MN[t]()+': '+L('método adicionado.','method added.'));
+};
+A.entraDelM=arg=>{const [uid_,mid]=String(arg).split(':');const m=meth(uid_).find(x=>x.id===mid);if(!m)return;confirmBox(L('Excluir método de autenticação','Delete authentication method'),esc(MN[m.type]())+(m.detail?' — '+esc(m.detail):'')+'<div class="muted" style="margin-top:8px;font-size:13px">'+L('O usuário deixa de poder usar este método.','The user can no longer use this method.')+'</div>',L('Excluir','Delete'),'entraDelMOk',arg,true)};
+A.entraDelMOk=arg=>{const [i,mid]=String(arg).split(':');const u=userOf(i);const m=meth(i).find(x=>x.id===mid);closeModal();S.entra.auth[i]=meth(i).filter(x=>x.id!==mid);syncMfa(u);save();audit(L('Excluir método de autenticação: ','Delete authentication method: ')+(m?MN[m.type]():''),u.upn);render();toast(L('Método excluído.','Method deleted.'))};
+A.entraUserReg=id=>{const u=userOf(id);ens();const dv=['iPhone 15','Pixel 8','Galaxy S24','iPhone 14'][Math.floor(Math.random()*4)];meth(id).push({id:uid('m'),type:'auth',detail:dv,at:Date.now()});syncMfa(u);save();audit(L('Usuário registrou informações de segurança: Authenticator','User registered security info: Authenticator'),u.upn);render();toast(u.name+': '+L('Authenticator registrado em ','Authenticator registered on ')+dv)};
+A.entraSim=id=>{
+  const u=userOf(id);ens();const E=S.entra;const ex=E.logs[id]=E.logs[id]||[];
+  const last=ex.length?ex[ex.length-1]:null;const app=APPS[Math.floor(Math.random()*APPS.length)];
+  const base={at:Date.now(),app,ip:'187.'+(20+Math.floor(Math.random()*180))+'.10.'+(2+Math.floor(Math.random()*200)),loc:CITY[0]};
+  let l;
+  if(!u.enabled)l=Object.assign(base,{st:'fail',code:50057,res:L('A conta de usuário está desabilitada','User account is disabled'),mfa:'—'});
+  else if(E.revoked[id]&&!(last&&last.at>E.revoked[id]))l=Object.assign(base,{st:'int',code:50173,res:L('O token de atualização foi revogado; entre novamente','The refresh token was revoked; sign in again'),mfa:L('Reautenticação necessária','Re-authentication required')});
+  else if(!hasStrong(id))l=Object.assign(base,{st:'int',code:50072,res:L('O usuário precisa registrar informações de segurança (MFA)','The user must register security info (MFA)'),mfa:L('Registro de MFA solicitado','MFA registration requested')});
+  else l=Object.assign(base,{st:'ok',code:0,res:'',mfa:L('Authenticator — notificação aprovada','Authenticator — notification approved')});
+  ex.push(l);save();render();toast(L('Login simulado: ','Simulated sign-in: ')+(l.st==='ok'?L('sucesso','success'):l.res));
+};
+function eGroups(){ens();return ph(L('Grupos','Groups')+' <span class="muted" style="font-weight:400">| '+L('Todos os grupos','All groups')+'</span>',L('Clique em um grupo para ver membros e regra de associação.','Click a group to see members and membership rule.'))+table([L('Nome','Name'),L('Associação','Membership'),L('Membros','Members')],S.groups.map(g=>'<tr class="click" data-act="eGrp" data-arg="'+g.id+'"><td><b>'+esc(g.name)+'</b></td><td>'+(g.mem==='assigned'?L('Atribuída','Assigned'):L('Dinâmica','Dynamic'))+'</td><td>'+groupMembers(g).length+'</td></tr>'),L('Nenhum grupo.','No groups.'))}
+function eDevices(){return ph(L('Dispositivos','Devices')+' <span class="muted" style="font-weight:400">| '+L('Todos os dispositivos','All devices')+'</span>',L('Visão do diretório (Entra ID). O gerenciamento — conformidade, apps e ações — fica no Intune: clique para abrir.','Directory view (Entra ID). Management — compliance, apps and actions — lives in Intune: click to open.'))+table([L('Nome','Name'),L('SO','OS'),L('Tipo de ingresso','Join type'),L('Proprietário','Owner'),L('Conforme (Intune)','Compliant (Intune)')],S.devices.map(d=>{const u=userOf(d.user);return '<tr class="click" data-act="go" data-arg="device/'+d.id+'"><td><b>'+esc(d.name)+'</b></td><td>'+esc(PLAT[d.os])+'</td><td>'+esc(d.join||'—')+'</td><td>'+esc(u?u.upn:'—')+'</td><td>'+compPill(d)+'</td></tr>'}),L('Nenhum dispositivo.','No devices.'))}
+const SOON={apps:['Aplicativos empresariais e registros de aplicativos','Enterprise apps and app registrations','Consentimento de administrador, permissões de API, segredos/certificados e usuários atribuídos.','Admin consent, API permissions, secrets/certificates and assigned users.'],roles:['Funções e administradores','Roles and administrators','Funções internas (Global Admin, Help Desk, Intune Administrator…), atribuições e PIM.','Built-in roles (Global Admin, Help Desk, Intune Administrator…), assignments and PIM.'],ca:['Acesso condicional','Conditional Access','Políticas por usuário/grupo, aplicativo, condição e controle (exigir MFA, dispositivo conforme), modo somente relatório.','Policies by user/group, app, condition and control (require MFA, compliant device), report-only mode.']};
+function eSoon(k){const s=SOON[k]||SOON.apps;return '<div class="soon">'+ph(L(s[0],s[1]),'')+'<div class="card"><p style="margin:0 0 8px"><b>'+L('Chega na Fase 3 do Endpoint Lab.','Coming in Phase 3 of Endpoint Lab.')+'</b></p><p class="muted" style="margin:0">'+L(s[2],s[3])+'</p></div></div>'}
+V.entra=function(){
+  ens();const p=(location.hash||'#entra').slice(1).split('/');const sec=p[1]||'';
+  if(!sec)return eOverview();
+  if(sec==='users')return eUsers();
+  if(sec==='user')return eUser(p[2]);
+  if(sec==='groups')return eGroups();
+  if(sec==='devices')return eDevices();
+  {const X=(window.V2X||{})[sec];if(X)return X(p)}
+  if(sec==='soon')return eSoon(p[2]);
+  if(sec==='signins')return ph(L('Logs de entrada','Sign-in logs'),L('Entradas fictícias dos usuários (últimas 80). Use “Simular um login” na página do usuário para gerar novos eventos.','Fictitious user sign-ins (last 80). Use “Simulate a sign-in” on the user page to create new events.'))+'<div class="btns" style="margin-bottom:12px"><input type="search" placeholder="'+esc(L('Filtrar por usuário, aplicativo ou IP…','Filter by user, app or IP…'))+'" style="max-width:380px" data-input="eLog" value="'+esc(UI.elq||'')+'" aria-label="'+esc(L('Filtrar logs','Filter logs'))+'"></div><div id="eLogT">'+eLogRows()+'</div>';
+  if(sec==='audit')return ph(L('Logs de auditoria','Audit logs'),L('Todas as alterações feitas neste simulador (Intune e Entra).','Every change made in this simulator (Intune and Entra).'))+auditTable(S.audit.slice(0,100));
+  return '<p>'+L('Página não encontrada.','Page not found.')+'</p>';
+};
+
+/* ---------- cabeçalho global, seletor de portais e busca global ---------- */
+const gh=document.createElement('header');gh.id='gh';
+gh.innerHTML='<button class="wf" type="button" id="wfBtn" data-act="swToggle" aria-haspopup="true" aria-expanded="false" aria-label="Trocar de portal"><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><circle cx="4" cy="4" r="1.7"/><circle cx="10" cy="4" r="1.7"/><circle cx="16" cy="4" r="1.7"/><circle cx="4" cy="10" r="1.7"/><circle cx="10" cy="10" r="1.7"/><circle cx="16" cy="10" r="1.7"/><circle cx="4" cy="16" r="1.7"/><circle cx="10" cy="16" r="1.7"/><circle cx="16" cy="16" r="1.7"/></svg></button><a class="ttl" id="ghTtl" href="#home">Endpoint Lab</a><div class="gs"><input type="search" id="gsIn" placeholder="" data-input="gs" autocomplete="off" aria-label="Pesquisa global"><div id="gsr" hidden></div></div><div class="who"><span id="ghWho"></span><div class="av" aria-hidden="true">KL</div></div>';
+document.body.insertBefore(gh,document.body.firstChild);
+const sw=document.createElement('div');sw.id='swm';sw.hidden=true;document.body.appendChild(sw);
+function swHtml(){const e=inEntra();return '<h4>'+L('Portais (simulados)','Portals (simulated)')+'</h4><a data-act="swGo" data-arg="home" class="'+(e?'':'on')+'" role="link" tabindex="0"><div class="ic" style="background:#0f6cbd">In</div><div><b>Intune</b><span>'+L('Dispositivos, apps, scripts, remediações, relatórios','Devices, apps, scripts, remediations, reports')+'</span></div></a><a data-act="swGo" data-arg="entra" class="'+(e?'on':'')+'" role="link" tabindex="0"><div class="ic" style="background:#5c2d91">En</div><div><b>Entra ID</b><span>'+L('Usuários, MFA, sessões, grupos, logs','Users, MFA, sessions, groups, logs')+'</span></div></a><a style="opacity:.55;cursor:default"><div class="ic" style="background:#107c10">Az</div><div><b>Azure</b><span>'+L('Fase 3 · em breve','Phase 3 · coming soon')+'</span></div></a>'}
+A.swToggle=()=>{const open=sw.hidden;sw.hidden=!open;if(open)sw.innerHTML=swHtml();$('wfBtn').setAttribute('aria-expanded',String(open))};
+A.swGo=h=>{sw.hidden=true;$('wfBtn').setAttribute('aria-expanded','false');location.hash='#'+h};
+document.addEventListener('click',e=>{if(!e.target.closest('#swm,#wfBtn')){sw.hidden=true;$('wfBtn').setAttribute('aria-expanded','false')}if(!e.target.closest('.gs'))$('gsr').hidden=true});
+sw.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset.act){e.preventDefault();A[e.target.dataset.act](e.target.dataset.arg)}});
+function gsRender(){
+  const q=(UI.gq||'').trim().toLowerCase(),box=$('gsr');
+  if(q.length<2){box.hidden=true;box.innerHTML='';return}
+  const us=S.users.filter(u=>[u.name,u.upn,u.dept].join(' ').toLowerCase().includes(q)).slice(0,6);
+  const ds=S.devices.filter(d=>[d.name,d.serial,d.model,(userOf(d.user)||{}).name,(userOf(d.user)||{}).upn].join(' ').toLowerCase().includes(q)).slice(0,6);
+  const U='<h4>'+L('Usuários (Entra ID)','Users (Entra ID)')+'</h4>'+(us.length?us.map(u=>'<a data-act="gsGo" data-arg="entra/user/'+u.id+'" tabindex="0"><b>'+esc(u.name)+'</b><small>'+esc(u.upn)+' · '+mfaPill(u).replace(/<[^>]+>/g,'')+'</small></a>').join(''):'<a style="cursor:default" class="muted">'+L('Nenhum usuário','No users')+'</a>');
+  const D='<h4>'+L('Dispositivos (Intune)','Devices (Intune)')+'</h4>'+(ds.length?ds.map(d=>'<a data-act="gsGo" data-arg="device/'+d.id+'" tabindex="0"><b>'+esc(d.name)+'</b><small>'+esc(PLAT[d.os])+' · '+esc(d.serial||'')+' · '+esc((userOf(d.user)||{}).upn||'—')+'</small></a>').join(''):'<a style="cursor:default" class="muted">'+L('Nenhum dispositivo','No devices')+'</a>');
+  box.innerHTML=inEntra()?U+D:D+U;box.hidden=false;
+}
+IN.gs=v=>{UI.gq=v;gsRender()};
+A.gsGo=h=>{$('gsr').hidden=true;$('gsIn').value='';UI.gq='';location.hash='#'+h};
+$('gsIn').addEventListener('keydown',e=>{if(e.key==='Enter'){const a=$('gsr').querySelector('a[data-act]');if(a)A.gsGo(a.dataset.arg)}else if(e.key==='Escape'){$('gsr').hidden=true}});
+
+/* ---------- render: migração + modo portal ---------- */
+const _r=render;
+render=function(){
+  ens();_r.apply(this,arguments);
+  const e=inEntra();
+  if(e){$('nav').innerHTML=entraNav();$('sub').innerHTML='';$('sub').hidden=true;
+    const h=(location.hash||'#entra').slice(1).split('/');const cur=ENAV.find(n=>n[0]==='entra/'+(h[1]==='user'?'users':h[1]));
+    let c=[['entra','Entra ID']];if(cur&&h[1])c.push([cur[0],cur[2]().replace(/ ·.*$/,'')]);if(h[1]==='user'){const u=userOf(h[2]);if(u)c.push([location.hash.slice(1),u.name])}
+    $('crumb').innerHTML=crumbs(c)}
+  $('ghTtl').innerHTML='Endpoint Lab <small>'+(e?'Entra ID':'Intune')+' · '+L('simulação','simulation')+' · v2.4.0</small>';
+  $('ghTtl').setAttribute('href',e?'#entra':'#home');
+  $('ghWho').textContent=ME;
+  $('gsIn').placeholder=L('Pesquisar usuários, dispositivos…','Search users, devices…');
+  $('wfBtn').setAttribute('aria-label',L('Trocar de portal','Switch portal'));
+  document.title='Endpoint Lab v2.4.0 — '+(e?'Entra ID':'Intune')+' · '+L('simulador de gestão de endpoints','endpoint management simulator');
+};
+
+/* ---------- tema Portal (padrão na primeira abertura da v2) ---------- */
+(function(){
+  const sel=document.querySelector('.themesel');if(!sel)return;
+  const o=document.createElement('option');o.value='portal';o.textContent=L('Portal · cinza claro (fiel)','Portal · light gray (faithful)');sel.insertBefore(o,sel.firstChild);
+  let seen=null;try{seen=localStorage.getItem('endpointlab.v2theme')}catch(e){}
+  if(!seen){try{localStorage.setItem('endpointlab.v2theme','1');localStorage.setItem('endpointlab.theme','portal')}catch(e){}document.documentElement.setAttribute('data-theme','portal')}
+  sel.value=document.documentElement.getAttribute('data-theme')||'portal';
+})();
+render();
+})();
+</script>
+<style>
+.lint{margin:8px 0 10px;padding-left:18px;line-height:1.55;font-size:13.5px}.lint li.bad{color:var(--bad)}.lint li.warn{color:var(--warn)}.lint li.ok{color:var(--ok)}.lint li.info{color:var(--muted)}
+</style>
+<script>
+/* ===== v2.1 · Fase 2: assistentes de Script de plataforma e Remediação, exemplos e verificador de script ===== */
+(function(){
+const TPL_S=[
+ ['Criar marcador de configuração','Create setup marker','# Script de plataforma (executa uma vez)\n$dir = "C:\\ProgramData\\LabCorp"\nNew-Item -Path $dir -ItemType Directory -Force | Out-Null\nSet-Content -Path "$dir\\setup.txt" -Value (Get-Date -Format s)\nWrite-Output "Marcador criado em $dir"\nexit 0'],
+ ['Ajustar fuso horário','Set time zone','# Executa uma vez como SYSTEM\nSet-TimeZone -Id "E. South America Standard Time"\nWrite-Output "Fuso horário ajustado"\nexit 0'],
+ ['Desativar dicas de consumidor (registro)','Disable consumer tips (registry)','$k = "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent"\nif (-not (Test-Path $k)) { New-Item -Path $k -Force | Out-Null }\nSet-ItemProperty -Path $k -Name DisableWindowsConsumerFeatures -Value 1 -Type DWord\nWrite-Output "Consumer features desativado"\nexit 0']
+];
+const TPL_R=[
+ ['Serviço de spooler parado','Print Spooler stopped',
+  '# DETECÇÃO: exit 1 = problema encontrado\n$s = Get-Service -Name Spooler -ErrorAction SilentlyContinue\nif ($s -and $s.Status -ne "Running") { Write-Output "Spooler parado"; exit 1 }\nWrite-Output "Spooler em execução"\nexit 0',
+  '# REMEDIAÇÃO: corrige o problema\nSet-Service -Name Spooler -StartupType Automatic\nStart-Service -Name Spooler\nWrite-Output "Spooler iniciado"\nexit 0'],
+ ['Pouco espaço em disco (< 10 GB)','Low disk space (< 10 GB)',
+  '$free = (Get-PSDrive -Name C).Free / 1GB\nif ($free -lt 10) { Write-Output ("Livre: {0:N1} GB" -f $free); exit 1 }\nWrite-Output ("Livre: {0:N1} GB" -f $free)\nexit 0',
+  '# Limpa temporários do Windows\nRemove-Item -Path "$env:windir\\Temp\\*" -Recurse -Force -ErrorAction SilentlyContinue\nWrite-Output "Temporários removidos"\nexit 0'],
+ ['Notificação de reinício do Windows Update desligada','Windows Update restart notification off',
+  '$k = "HKLM:\\SOFTWARE\\Microsoft\\WindowsUpdate\\UX\\Settings"\n$v = (Get-ItemProperty -Path $k -Name RestartNotificationsAllowed2 -ErrorAction SilentlyContinue).RestartNotificationsAllowed2\nif ($v -ne 1) { Write-Output "RestartNotificationsAllowed2 <> 1"; exit 1 }\nWrite-Output "Conforme"\nexit 0',
+  '$k = "HKLM:\\SOFTWARE\\Microsoft\\WindowsUpdate\\UX\\Settings"\nif (-not (Test-Path $k)) { New-Item -Path $k -Force | Out-Null }\nSet-ItemProperty -Path $k -Name RestartNotificationsAllowed2 -Value 1 -Type DWord\nWrite-Output "Valor ajustado para 1"\nexit 0']
+];
+const base=k=>k==='script'?{name:'',desc:'',body:TPL_S[0][2],asUser:false,sig:false,x64:true,inc:[],exc:[],tag:'Default'}:{name:'',desc:'',publisher:'admin@labcorp.example',version:'1.0',det:TPL_R[0][2],rem:TPL_R[0][3],asUser:false,sig:false,x64:true,inc:[],exc:[],sched:'daily',every:1,at:'08:00',tag:'Default'};
+const STEPS=k=>k==='script'?[L('Básico','Basics'),L('Configurações do script','Script settings'),L('Marcas de escopo','Scope tags'),L('Atribuições','Assignments'),L('Revisar + adicionar','Review + add')]:[L('Básico','Basics'),L('Configurações','Settings'),L('Marcas de escopo','Scope tags'),L('Atribuições','Assignments'),L('Revisar + criar','Review + create')];
+
+/* ---------- verificador estático de script (didático) ---------- */
+function lint(code,d,role){
+  const out=[];const add=(lv,pt,en)=>out.push([lv,L(pt,en)]);
+  if(!code.trim())return[['bad',L('Script vazio.','Empty script.')]];
+  if(!/\bexit\s+\d+/i.test(code))add('warn','Sem "exit" explícito: o código de saída do PowerShell pode não refletir o resultado. '+(role==='det'?'Na detecção, exit 0 = sem problema e exit 1 = problema encontrado.':''),'No explicit "exit": the PowerShell exit code may not reflect the outcome. '+(role==='det'?'In detection, exit 0 = no issue and exit 1 = issue found.':''));
+  if(role==='det'&&!/Write-Output/i.test(code))add('warn','A detecção deveria escrever uma linha com Write-Output: ela aparece como "saída pré-remediação" no relatório.','Detection should write a line with Write-Output: it shows as "pre-remediation output" in the report.');
+  if(/Write-Host/i.test(code))add('warn','Write-Host não vai para a saída capturada; use Write-Output para o resultado aparecer no portal.','Write-Host is not captured; use Write-Output so the result shows in the portal.');
+  if(/Read-Host|\bpause\b|Out-GridView|Get-Credential/i.test(code))add('bad','O script pede interação (Read-Host/pause/Get-Credential). Ele roda sem janela e ficará travado até o tempo limite.','The script prompts for input (Read-Host/pause/Get-Credential). It runs without a window and will hang until timeout.');
+  if(!d.asUser&&/HKCU:|\$env:(USERPROFILE|APPDATA|LOCALAPPDATA)|\$HOME/i.test(code))add('warn','Usa HKCU/perfil do usuário, mas está configurado para rodar como SYSTEM: esses caminhos apontam para o perfil do SYSTEM, não do usuário. Marque "credenciais do usuário conectado" se precisar do perfil dele.','Uses HKCU/user profile but is set to run as SYSTEM: those paths point at the SYSTEM profile, not the user. Enable "logged-on credentials" if you need the user profile.');
+  if(d.asUser&&/HKLM:|\bNew-Item\b.*Program ?Files|Set-Service|Start-Service|Stop-Service/i.test(code))add('warn','Roda no contexto do usuário, mas altera HKLM/serviços/Program Files: usuário padrão não tem permissão para isso.','Runs in user context but changes HKLM/services/Program Files: a standard user lacks permission.');
+  if(/Invoke-WebRequest|Invoke-RestMethod|Install-Module|\bcurl\b|\bwget\b/i.test(code))add('info','Depende de rede/Internet. Garanta que o dispositivo alcança o destino (proxy/firewall) e trate falhas com try/catch.','Depends on network/Internet. Ensure the device can reach the target (proxy/firewall) and handle failures with try/catch.');
+  if(d.sig&&!/# SIG # Begin signature block/.test(code))add('bad','"Exigir verificação de assinatura" está ligado, mas o script não está assinado: a execução vai falhar em todos os dispositivos.','"Enforce signature check" is on but the script is not signed: it will fail on every device.');
+  if(code.length>200000)add('bad','Script maior que 200 KB (limite do Intune).','Script larger than 200 KB (Intune limit).');
+  if(!out.length)add('ok','Nenhum problema óbvio encontrado pelo verificador.','No obvious problems found by the checker.');
+  return out;
+}
+const lintHtml=(code,d,role)=>'<ul class="lint">'+lint(code,d,role).map(x=>'<li class="'+x[0]+'">'+esc(x[1])+'</li>').join('')+'</ul>';
+
+/* ---------- estado e navegação do assistente ---------- */
+function start(kind){UI.w2={kind,step:0,err:'',d:base(kind)};location.hash==='#devices/wizard'?render():(location.hash='#devices/wizard')}
+const origS=A.newScript,origR=A.newRem;
+A.newScript=function(id){if(id)return origS(id);start('script')};
+A.newRem=function(id){if(id)return origR(id);start('rem')};
+function read(){
+  const w=UI.w2;if(!w)return;const d=w.d,s=w.step;
+  if(s===0){d.name=val('w2Name');d.desc=val('w2Desc');if(w.kind==='rem'){d.publisher=val('w2Pub');d.version=val('w2Ver')}}
+  if(s===1){
+    if(w.kind==='script'){d.body=$('w2Body').value}else{d.det=$('w2Det').value;d.rem=$('w2Rem').value}
+    d.asUser=chk('w2User');d.sig=chk('w2Sig');d.x64=chk('w264');
+  }
+  if(s===3){d.inc=picked('w2Inc');d.exc=picked('w2Exc');if(w.kind==='rem'){d.sched=val('w2Sch')||d.sched;d.every=Math.max(1,+val('w2Every')||1);d.at=val('w2At')||d.at}}
+}
+function valid(){const w=UI.w2,d=w.d,s=w.step;
+  if(s===0&&!d.name)return L('Informe o nome.','Enter the name.');
+  if(s===1){if(w.kind==='script'&&!d.body.trim())return L('Informe o script (ou carregue um .ps1).','Provide the script (or load a .ps1).');if(w.kind==='rem'&&!d.det.trim())return L('O script de detecção é obrigatório (a remediação é opcional).','The detection script is required (remediation is optional).')}
+  return ''}
+A.w2Next=()=>{read();const e=valid();UI.w2.err=e;if(!e)UI.w2.step++;render();window.scrollTo(0,0)};
+A.w2Prev=()=>{read();UI.w2.err='';UI.w2.step--;render()};
+A.w2Cancel=()=>{const k=UI.w2&&UI.w2.kind;UI.w2=null;location.hash=k==='rem'?'#devices/remediations':'#devices/scripts'};
+CH.w2Tpl=v=>{const w=UI.w2;if(v===''||!w)return;read();if(w.kind==='script'){w.d.body=TPL_S[+v][2];if(!w.d.name)w.d.name=L(TPL_S[+v][0],TPL_S[+v][1])}else{const t=TPL_R[+v];w.d.det=t[2];w.d.rem=t[3];if(!w.d.name)w.d.name=L(t[0],t[1])}render()};
+IN.w2Lint=()=>{const w=UI.w2;if(!w)return;const d=Object.assign({},w.d,{asUser:chk('w2User'),sig:chk('w2Sig')});const o=$('w2LintOut');if(!o)return;o.innerHTML=w.kind==='script'?lintHtml($('w2Body').value,d,'s'):'<b>'+L('Detecção','Detection')+'</b>'+lintHtml($('w2Det').value,d,'det')+'<b>'+L('Remediação','Remediation')+'</b>'+($('w2Rem').value.trim()?lintHtml($('w2Rem').value,d,'rem'):'<ul class="lint"><li class="info">'+L('Sem script de remediação: o pacote apenas detecta (útil para relatórios).','No remediation script: the package only detects (useful for reporting).')+'</li></ul>')};
+CH.w2Lint2=()=>IN.w2Lint();
+
+/* ---------- passos ---------- */
+const field=(id,lb,v,ph)=>'<div class="field"><label for="'+id+'">'+lb+'</label><input type="text" id="'+id+'" value="'+esc(v)+'"'+(ph?' placeholder="'+esc(ph)+'"':'')+'></div>';
+function stepBody(w){
+  const d=w.d,s=w.step,rem=w.kind==='rem';
+  if(s===0)return '<h2 style="font-size:16px;margin:0 0 12px">'+L('Básico','Basics')+'</h2>'+(rem?'<div class="row2">'+field('w2Name',L('Nome *','Name *'),d.name)+field('w2Pub',L('Editor','Publisher'),d.publisher)+'</div><div class="row2">'+field('w2Ver',L('Versão','Version'),d.version)+field('w2Desc',L('Descrição','Description'),d.desc)+'</div>':'<div class="row2">'+field('w2Name',L('Nome *','Name *'),d.name)+field('w2Desc',L('Descrição','Description'),d.desc)+'</div>')+'<p class="muted" style="font-size:13px">'+(rem?L('Remediações ficam em Dispositivos › Scripts e remediações. Exigem licença Windows Enterprise E3/E5 (ou equivalente) e o agente de gerenciamento do Intune (IME) no dispositivo.','Remediations live under Devices › Scripts and remediations. They require Windows Enterprise E3/E5 (or equivalent) licensing and the Intune Management Extension (IME) on the device.'):L('Scripts de plataforma rodam uma vez por dispositivo/usuário pelo agente de gerenciamento do Intune (IME).','Platform scripts run once per device/user through the Intune Management Extension (IME).'))+'</p>';
+  if(s===1){
+    const tpls=(rem?TPL_R:TPL_S).map((t,i)=>'<option value="'+i+'">'+esc(L(t[0],t[1]))+'</option>').join('');
+    const sel='<div class="field" style="max-width:420px"><label for="w2Tpl">'+L('Carregar exemplo (opcional)','Load an example (optional)')+'</label><select id="w2Tpl" data-change="w2Tpl"><option value="">— '+L('escolher','choose')+' —</option>'+tpls+'</select></div>';
+    const ta=(id,lb,v)=>'<div class="field"><label for="'+id+'">'+lb+'</label><textarea id="'+id+'" data-input="w2Lint" style="min-height:150px;font-family:var(--mono);font-size:13px">'+esc(v)+'</textarea><small>'+L('Cole o script ou carregue um arquivo:','Paste the script or load a file:')+' <input type="file" accept=".ps1,.txt" data-change="loadFile" data-arg="'+id+'"></small></div>';
+    const ck=(id,lb,v)=>'<label class="ck"><input type="checkbox" id="'+id+'"'+(v?' checked':'')+' data-change="w2Lint2"> '+lb+'</label>';
+    return '<h2 style="font-size:16px;margin:0 0 12px">'+(rem?L('Configurações','Settings'):L('Configurações do script','Script settings'))+'</h2>'+sel+(rem?ta('w2Det',L('Arquivo de script de detecção *','Detection script file *'),d.det)+ta('w2Rem',L('Arquivo de script de remediação','Remediation script file'),d.rem):ta('w2Body',L('Local do script (.ps1) *','Script location (.ps1) *'),d.body))+
+      ck('w2User',L('Executar este script usando as credenciais do usuário conectado','Run this script using the logged-on credentials'),d.asUser)+ck('w2Sig',L('Impor verificação de assinatura do script','Enforce script signature check'),d.sig)+ck('w264',L('Executar script no host do PowerShell de 64 bits','Run script in 64-bit PowerShell host'),d.x64)+
+      '<div class="card" style="margin-top:14px;background:#faf9f8"><b>'+L('Verificador de script (didático)','Script checker (educational)')+'</b><div id="w2LintOut"></div></div>';
+  }
+  if(s===2)return '<h2 style="font-size:16px;margin:0 0 12px">'+L('Marcas de escopo','Scope tags')+'</h2><p>'+L('Marcas de escopo limitam quais administradores enxergam este objeto (RBAC). Neste simulador existe apenas a marca padrão.','Scope tags limit which admins can see this object (RBAC). This simulator only has the Default tag.')+'</p><label class="ck"><input type="checkbox" checked disabled> <b>Default</b></label>';
+  if(s===3){
+    const sch=rem?'<div class="sec"><h2 style="font-size:15px">'+L('Agenda da remediação','Remediation schedule')+'</h2><div class="row2"><div class="field"><label for="w2Sch">'+L('Frequência','Frequency')+'</label><select id="w2Sch"><option value="once"'+(d.sched==='once'?' selected':'')+'>'+L('Uma vez','Once')+'</option><option value="hourly"'+(d.sched==='hourly'?' selected':'')+'>'+L('A cada hora','Hourly')+'</option><option value="daily"'+(d.sched==='daily'?' selected':'')+'>'+L('Diária','Daily')+'</option></select></div><div class="field"><label for="w2Every">'+L('Repetir a cada (horas/dias)','Repeat every (hours/days)')+'</label><input type="number" id="w2Every" min="1" max="23" value="'+d.every+'"></div><div class="field"><label for="w2At">'+L('Horário (diária/uma vez)','Time (daily/once)')+'</label><input type="text" id="w2At" value="'+esc(d.at)+'" placeholder="08:00"></div></div></div>':'';
+    return '<h2 style="font-size:16px;margin:0 0 12px">'+L('Atribuições','Assignments')+'</h2><div class="row2"><div class="field"><span class="lb">'+L('Grupos incluídos','Included groups')+'</span>'+groupPick('w2Inc',d.inc,true)+'</div><div class="field"><span class="lb">'+L('Grupos excluídos','Excluded groups')+'</span>'+groupPick('w2Exc',d.exc,false)+'</div></div><p class="muted" style="font-size:13px">'+L('A exclusão prevalece sobre a inclusão para grupos de mesmo tipo (dispositivo com dispositivo).','Exclusion wins over inclusion for groups of the same type (device with device).')+'</p>'+sch;
+  }
+  const code=rem?d.det+'\n'+d.rem:d.body;
+  const names=ids=>ids.length?ids.map(i=>'<span class="pill info">'+esc(gName(i))+'</span>').join(' '):'<span class="muted">—</span>';
+  return '<h2 style="font-size:16px;margin:0 0 12px">'+(rem?L('Revisar + criar','Review + create'):L('Revisar + adicionar','Review + add'))+'</h2><dl class="kv"><dt>'+L('Nome','Name')+'</dt><dd>'+esc(d.name)+'</dd><dt>'+L('Descrição','Description')+'</dt><dd>'+esc(d.desc||'—')+'</dd>'+(rem?'<dt>'+L('Editor / versão','Publisher / version')+'</dt><dd>'+esc(d.publisher)+' · '+esc(d.version)+'</dd>':'')+'<dt>'+L('Contexto de execução','Run context')+'</dt><dd>'+(d.asUser?L('Usuário conectado','Logged-on user'):'SYSTEM')+'</dd><dt>'+L('Assinatura exigida','Signature enforced')+'</dt><dd>'+(d.sig?L('Sim','Yes'):L('Não','No'))+'</dd><dt>PowerShell 64-bit</dt><dd>'+(d.x64?L('Sim','Yes'):L('Não','No'))+'</dd>'+(rem?'<dt>'+L('Agenda','Schedule')+'</dt><dd>'+({once:L('Uma vez às ','Once at '),hourly:L('A cada '+d.every+' hora(s)','Every '+d.every+' hour(s)'),daily:L('A cada '+d.every+' dia(s) às ','Every '+d.every+' day(s) at ')}[d.sched])+(d.sched==='hourly'?'':esc(d.at))+'</dd>':'')+'<dt>'+L('Incluídos','Included')+'</dt><dd>'+names(d.inc)+'</dd><dt>'+L('Excluídos','Excluded')+'</dt><dd>'+names(d.exc)+'</dd></dl>'+
+    '<div class="card" style="margin-top:14px;background:#faf9f8"><b>'+L('Verificador de script','Script checker')+'</b>'+(rem?'<div>'+L('Detecção','Detection')+'</div>'+lintHtml(d.det,d,'det')+(d.rem.trim()?'<div>'+L('Remediação','Remediation')+'</div>'+lintHtml(d.rem,d,'rem'):''):lintHtml(d.body,d,'s'))+'</div>'+
+    '<div class="card" style="margin-top:14px"><b>'+L('Onde olhar se der errado (no dispositivo real)','Where to look when it fails (on the real device)')+'</b><ul style="margin:8px 0 0;padding-left:18px;line-height:1.6;font-size:13.5px"><li><code>C:\\ProgramData\\Microsoft\\IntuneManagementExtension\\Logs\\IntuneManagementExtension.log</code></li><li><code>...\\Logs\\AgentExecutor.log</code> — '+L('execução do script e código de saída','script execution and exit code')+'</li>'+(rem?'<li><code>...\\Logs\\*HealthScripts.log</code> — '+L('ciclo de detecção e remediação','detection and remediation cycle')+'</li>':'')+'<li>'+L('Relatório no portal: Dispositivos › Scripts e remediações › seu pacote › Status do dispositivo.','Portal report: Devices › Scripts and remediations › your package › Device status.')+'</li></ul></div>';
+}
+function wizPage(){
+  const w=UI.w2;if(!w)return '<p>'+L('Nenhum assistente aberto.','No wizard open.')+' <a href="#devices/scripts">'+L('Voltar','Back')+'</a></p>';
+  const st=STEPS(w.kind),last=st.length-1;
+  return ph(w.kind==='script'?L('Criar script (Windows 10 e posterior)','Create script (Windows 10 and later)'):L('Criar pacote de scripts personalizado','Create custom script package'),'')+'<div class="steps">'+st.map((t,i)=>'<span class="step '+(i===w.step?'on':i<w.step?'done':'')+'">'+(i+1)+'. '+t+'</span>').join('')+'</div><div class="card" style="max-width:900px">'+stepBody(w)+(w.err?'<div class="err" role="alert">'+esc(w.err)+'</div>':'')+'<div class="btns" style="margin-top:18px;justify-content:space-between"><button class="btn" type="button" data-act="w2Cancel">'+L('Cancelar','Cancel')+'</button><div class="btns">'+(w.step>0?'<button class="btn" type="button" data-act="w2Prev">'+L('Anterior','Previous')+'</button>':'')+(w.step<last?'<button class="btn pri" type="button" data-act="w2Next">'+L('Próximo','Next')+'</button>':'<button class="btn pri" type="button" data-act="w2Create">'+(w.kind==='script'?L('Adicionar','Add'):L('Criar','Create'))+'</button>')+'</div></div></div>';
+}
+function dropExcluded(x,d){
+  if(!d.exc.length)return;
+  const ex=new Set(targets(d.exc,'Windows',S));Object.keys(x.status).forEach(i=>{if(ex.has(i))delete x.status[i]});
+}
+A.w2Create=()=>{
+  const w=UI.w2;if(!w)return;read();const d=w.d;let x;
+  if(w.kind==='script'){
+    x={id:uid('s'),created:Date.now(),status:{},name:d.name,desc:d.desc,body:d.body,asUser:d.asUser,sig:d.sig,x64:d.x64,assign:d.inc.slice(),excl:d.exc.slice()};
+    S.scripts.push(x);
+    if(x.sig&&!/# SIG # Begin signature block/.test(x.body)){simScript(S,x);Object.keys(x.status).forEach(i=>x.status[i]={s:'fail',out:L('Falha: verificação de assinatura exigida e o script não está assinado','Failed: signature check enforced and the script is not signed'),at:Date.now()})}else simScript(S,x);
+    dropExcluded(x,d);audit(L('Script criado (assistente)','Script created (wizard)'),x.name);
+  }else{
+    x={id:uid('r'),author:'admin@labcorp.example',created:Date.now(),status:{},name:d.name,desc:d.desc,publisher:d.publisher,version:d.version,det:d.det,rem:d.rem,asUser:d.asUser,sig:d.sig,x64:d.x64,sched:d.sched,every:d.every,at:d.at,assign:d.inc.slice(),excl:d.exc.slice()};
+    S.rems.push(x);simRem(S,x);dropExcluded(x,d);audit(L('Remediação criada (assistente)','Remediation created (wizard)'),x.name);
+  }
+  save();UI.w2=null;location.hash=w.kind==='rem'?'#devices/remediations':'#devices/scripts';
+  setTimeout(()=>{w.kind==='rem'?A.openRem(x.id):A.openScript(x.id)},80);
+  toast((w.kind==='rem'?L('Remediação criada e atribuída.','Remediation created and assigned.'):L('Script adicionado e atribuído.','Script added and assigned.')));
+};
+const _vd=V.devices;
+V.devices=function(sub){if(sub==='wizard')return wizPage();return _vd.apply(this,arguments)};
+/* ao abrir o passo de configurações, mostra o verificador já preenchido */
+const _r=render;
+render=function(){_r.apply(this,arguments);if(UI.w2&&UI.w2.step===1&&(location.hash||'')==='#devices/wizard'&&$('w2LintOut'))IN.w2Lint()};
+})();
+</script>
+<script>
+/* ===== v2.2 · Fase 3: Acesso Condicional (+ What If), Funções, Registros de aplicativos, Aplicativos empresariais e Azure básico ===== */
+(function(){
+const dt=t=>new Date(t).toLocaleString(lang==='en'?'en-US':'pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+const dd=t=>new Date(t).toLocaleDateString(lang==='en'?'en-US':'pt-BR');
+const guid=s=>{const h=n=>Math.floor(H(s+n)*4294967296).toString(16).padStart(8,'0');return h(1)+'-'+h(2).slice(0,4)+'-'+h(3).slice(0,4)+'-'+h(4).slice(0,4)+'-'+h(5)+h(6).slice(0,4)};
+const TENANT='00000000-demo-4c11-8a5b-000000000000';
+const STRONG=['auth','phone','oath','passkey'];
+const hasMfa=id=>((S.entra&&S.entra.auth&&S.entra.auth[id])||[]).some(m=>STRONG.includes(m.type));
+const inEntra=()=>/^#entra(\/|$)/.test(location.hash||'');
+const inAzure=()=>/^#azure(\/|$)/.test(location.hash||'');
+
+/* ---------- semente / migração ---------- */
+function seed3(){
+  const mk=(id,name,state,inc,exc,apps,loc,grant,mfa,comp,op)=>({id,name,state,users:{inc,exc},apps,loc,grant,mfa,comp,op});
+  return {
+    ca:[
+      mk('ca1','CA001 · Exigir MFA para todos os usuários','on',['ALL'],[],'all','any','grant',true,false,'AND'),
+      mk('ca2','CA002 · Exigir MFA para funções de administrador','on',['ADMINS'],[],'azure','any','grant',true,false,'AND'),
+      mk('ca3','CA003 · Exigir dispositivo conforme para o Microsoft 365','on',['ALL'],[],'o365','any','grant',false,true,'AND'),
+      mk('ca4','CA004 · Bloquear acesso de locais não confiáveis (piloto)','report',['ALL'],[],'all','untrusted','block',false,false,'AND')
+    ],
+    roles:[
+      {id:'r1',name:'Global Administrator',pt:'Administrador global',priv:true,desc:'Acesso total a todos os recursos e a todos os serviços Microsoft 365. Use no mínimo possível (2 a 4 contas) e com PIM.',can:['Gerenciar tudo no locatário','Atribuir qualquer função','Redefinir senha de qualquer usuário'],m:['u2']},
+      {id:'r2',name:'Intune Administrator',pt:'Administrador do Intune',priv:false,desc:'Gerencia todos os recursos do Intune: dispositivos, apps, políticas, scripts e remediações.',can:['Gerenciar dispositivos e apps','Criar políticas de conformidade','Executar ações de dispositivo (wipe, retire)'],m:['u1']},
+      {id:'r3',name:'Helpdesk Administrator',pt:'Administrador do suporte técnico',priv:false,desc:'Redefine senhas e revoga sessões de usuários não administradores.',can:['Redefinir senha de não administradores','Revogar sessões','Ler logs de entrada'],m:['u3','u4']},
+      {id:'r4',name:'Authentication Administrator',pt:'Administrador de autenticação',priv:true,desc:'Vê, define e redefine métodos de autenticação (inclui exigir novo registro de MFA) de usuários não administradores.',can:['Exigir novo registro de MFA','Criar Temporary Access Pass','Redefinir senha de não administradores'],m:[]},
+      {id:'r5',name:'User Administrator',pt:'Administrador de usuários',priv:false,desc:'Cria e gerencia usuários e grupos, redefine senhas de não administradores.',can:['Criar e excluir usuários','Gerenciar grupos','Gerenciar licenças'],m:['u5']},
+      {id:'r6',name:'Exchange Administrator',pt:'Administrador do Exchange',priv:false,desc:'Gerencia o Exchange Online: caixas de correio, grupos de e-mail e fluxo de e-mail.',can:['Gerenciar caixas postais','Gerenciar grupos de distribuição','Regras de transporte'],m:[]},
+      {id:'r7',name:'Security Reader',pt:'Leitor de segurança',priv:false,desc:'Leitura de informações e relatórios de segurança. Não altera nada.',can:['Ler alertas e incidentes','Ler logs de entrada e auditoria'],m:['u6']}
+    ],
+    apps:[
+      {id:'ap1',name:'Portal RH Interno',aud:'single',created:NOW-120*DAY,redirects:['https://rh.labcorp.example/auth/callback'],secrets:[{id:'sc1',desc:'Produção',hint:'k8Q',exp:NOW+200*DAY}],perms:[{api:'Microsoft Graph',name:'User.Read',type:'Delegated',consent:true},{api:'Microsoft Graph',name:'User.Read.All',type:'Application',consent:true}]},
+      {id:'ap2',name:'Automação PowerShell (Graph)',aud:'single',created:NOW-60*DAY,redirects:[],secrets:[{id:'sc2',desc:'Runbook',hint:'p2X',exp:NOW-5*DAY}],perms:[{api:'Microsoft Graph',name:'DeviceManagementManagedDevices.Read.All',type:'Application',consent:false}]}
+    ],
+    ent:[
+      {id:'en1',name:'Exchange Online',req:false,users:[]},{id:'en2',name:'Microsoft Teams',req:false,users:[]},{id:'en3',name:'SharePoint Online',req:false,users:[]},{id:'en4',name:'Portal da Empresa (Intune)',req:false,users:[]},
+      {id:'en5',name:'Portal RH Interno',req:true,users:['u3','u4','u7']}
+    ],
+    az:{
+      rgs:[{id:'rg1',name:'rg-labcorp-prod',region:'brazilsouth'},{id:'rg2',name:'rg-labcorp-lab',region:'brazilsouth'}],
+      vms:[{id:'vm1',name:'vm-ad-lab01',rg:'rg-labcorp-lab',size:'Standard_B2s',os:'Windows Server 2022',region:'brazilsouth',st:'running'},{id:'vm2',name:'vm-app-prod01',rg:'rg-labcorp-prod',size:'Standard_D2s_v5',os:'Ubuntu 24.04',region:'brazilsouth',st:'running'},{id:'vm3',name:'vm-test-w11',rg:'rg-labcorp-lab',size:'Standard_B2s',os:'Windows 11',region:'brazilsouth',st:'deallocated'}]
+    }
+  };
+}
+function ens3(){if(!S.p3||!S.p3.ca)S.p3=seed3();const P=S.p3;P.roles=P.roles||[];P.apps=P.apps||[];P.ent=P.ent||[];P.az=P.az||{rgs:[],vms:[]}}
+const isAdmin=id=>S.p3.roles.some(r=>r.m.includes(id));
+
+/* ---------- Acesso Condicional ---------- */
+const APPN={all:()=>L('Todos os recursos (na nuvem)','All cloud apps'),o365:()=>'Microsoft 365 (Office 365)',azure:()=>L('Gerenciamento do Azure','Azure management')};
+const LOCN={any:()=>L('Qualquer local','Any location'),untrusted:()=>L('Locais não confiáveis','Untrusted locations')};
+const STN={on:['ok',()=>L('Ativada','On')],report:['info',()=>L('Somente relatório','Report-only')],off:['mute',()=>L('Desativada','Off')]};
+const stPill=s=>pill(STN[s][0],STN[s][1]());
+function scope(p,u){
+  const inc=p.users.inc;let hit=inc.includes('ALL')||(inc.includes('ADMINS')&&isAdmin(u.id));
+  inc.forEach(g=>{if(g!=='ALL'&&g!=='ADMINS'){const G=S.groups.find(x=>x.id===g);if(G&&groupMembers(G).includes('u:'+u.id))hit=true}});
+  if(!hit)return 'inc';
+  for(const g of p.users.exc){const G=S.groups.find(x=>x.id===g);if(G&&groupMembers(G).includes('u:'+u.id))return 'exc'}
+  return 'yes';
+}
+function evalCA(ctx){
+  const rows=[];
+  S.p3.ca.forEach(p=>{
+    const r={p,applies:false,why:'',res:'',ok:true,enforced:p.state==='on'};
+    if(p.state==='off'){r.why=L('Política desativada','Policy is off');rows.push(r);return}
+    const sc=scope(p,ctx.user);
+    if(sc==='inc'){r.why=L('Usuário não incluído nas atribuições','User not included in assignments');rows.push(r);return}
+    if(sc==='exc'){r.why=L('Usuário excluído da política','User excluded from the policy');rows.push(r);return}
+    if(p.apps!=='all'&&p.apps!==ctx.app){r.why=L('Aplicativo de destino diferente','Different target app');rows.push(r);return}
+    if(p.loc==='untrusted'&&ctx.loc!=='untrusted'){r.why=L('Local confiável: condição não atendida','Trusted location: condition not met');rows.push(r);return}
+    r.applies=true;
+    if(p.grant==='block'){r.ok=false;r.res=L('Bloqueia o acesso','Blocks access');r.code=53003}
+    else{
+      const c=[];if(p.mfa)c.push({k:'mfa',ok:hasMfa(ctx.user.id),t:L('Exigir MFA','Require MFA')});if(p.comp)c.push({k:'comp',ok:ctx.dev==='compliant',t:L('Exigir dispositivo conforme','Require compliant device')});
+      const okAll=p.op==='OR'?c.some(x=>x.ok):c.every(x=>x.ok);r.ok=okAll;r.ctrls=c;
+      r.res=c.map(x=>x.t+(x.ok?' ✓':' ✗')).join(p.op==='OR'?' '+L('OU','OR')+' ':' '+L('E','AND')+' ');
+      if(!okAll){const bad=c.find(x=>!x.ok);r.code=bad.k==='mfa'?50072:53000}
+    }
+    rows.push(r);
+  });
+  let out={st:'ok',code:0,res:'',mfa:null};
+  const blk=rows.find(r=>r.applies&&r.enforced&&r.p.grant==='block');
+  const uns=rows.find(r=>r.applies&&r.enforced&&r.p.grant!=='block'&&!r.ok);
+  if(blk)out={st:'fail',code:53003,res:L('Bloqueado pelo Acesso Condicional: ','Blocked by Conditional Access: ')+blk.p.name};
+  else if(uns)out=uns.code===50072?{st:'int',code:50072,res:L('Acesso Condicional exige MFA e o usuário não tem método registrado: ','Conditional Access requires MFA and the user has no method registered: ')+uns.p.name}:{st:'fail',code:53000,res:L('Dispositivo fora do estado exigido (não conforme/não gerenciado): ','Device not in required state (non-compliant/unmanaged): ')+uns.p.name};
+  else if(rows.some(r=>r.applies&&r.enforced&&r.p.mfa))out.mfa=true;
+  return {rows,out};
+}
+function caList(){
+  const P=S.p3;
+  return table([L('Nome da política','Policy name'),L('Estado','State'),L('Usuários','Users'),L('Aplicativos','Apps'),L('Concessão','Grant')],P.ca.map(p=>'<tr class="click" data-act="caEdit" data-arg="'+p.id+'"><td><b>'+esc(p.name)+'</b></td><td>'+stPill(p.state)+'</td><td>'+esc(p.users.inc.map(i=>i==='ALL'?L('Todos','All'):i==='ADMINS'?L('Funções de admin','Admin roles'):gName(i)).join(', ')||'—')+(p.users.exc.length?'<div class="muted" style="font-size:12px">'+L('Exceto: ','Except: ')+esc(p.users.exc.map(gName).join(', '))+'</div>':'')+'</td><td>'+esc(APPN[p.apps]())+(p.loc!=='any'?'<div class="muted" style="font-size:12px">'+esc(LOCN[p.loc]())+'</div>':'')+'</td><td>'+(p.grant==='block'?pill('bad',L('Bloquear','Block')):esc([p.mfa?'MFA':'',p.comp?L('Dispositivo conforme','Compliant device'):''].filter(Boolean).join(p.op==='OR'?' '+L('ou','or')+' ':' + ')||'—'))+'</td></tr>'),L('Nenhuma política.','No policies.'));
+}
+function whatIf(){
+  const w=UI.wi||(UI.wi={u:'',app:'o365',loc:'any',dev:'compliant'});
+  const u=userOf(w.u||S.users[0].id)||S.users[0];
+  const opt=(v,t,cur)=>'<option value="'+v+'"'+(cur===v?' selected':'')+'>'+t+'</option>';
+  const res=evalCA({user:u,app:w.app,loc:w.loc,dev:w.dev});
+  const verdict=res.out.st==='ok'?pill('ok',L('Acesso permitido','Access allowed')):res.out.st==='int'?pill('warn',L('Interrompido · ','Interrupted · ')+res.out.code):pill('bad',L('Negado · ','Denied · ')+res.out.code);
+  return '<div class="sec"><h2>What If — '+L('simulador de política','policy simulator')+'</h2><div class="card"><div class="row2"><div class="field"><label for="wiU">'+L('Usuário','User')+'</label><select id="wiU" data-change="wiSet" data-arg="u">'+S.users.map(x=>opt(x.id,esc(x.name),u.id)).join('')+'</select></div><div class="field"><label for="wiA">'+L('Aplicativo','App')+'</label><select id="wiA" data-change="wiSet" data-arg="app">'+opt('o365','Microsoft 365',w.app)+opt('azure',L('Gerenciamento do Azure','Azure management'),w.app)+opt('other',L('Outro aplicativo','Other app'),w.app)+'</select></div><div class="field"><label for="wiL">'+L('Local','Location')+'</label><select id="wiL" data-change="wiSet" data-arg="loc">'+opt('any',L('Confiável (rede da empresa)','Trusted (corporate network)'),w.loc)+opt('untrusted',L('Não confiável (Internet pública)','Untrusted (public Internet)'),w.loc)+'</select></div><div class="field"><label for="wiD">'+L('Dispositivo','Device')+'</label><select id="wiD" data-change="wiSet" data-arg="dev">'+opt('compliant',L('Gerenciado e conforme','Managed and compliant'),w.dev)+opt('noncompliant',L('Gerenciado e não conforme','Managed, non-compliant'),w.dev)+opt('unmanaged',L('Não gerenciado','Unmanaged'),w.dev)+'</select></div></div>'+
+    '<p style="margin:6px 0 10px"><b>'+L('Resultado: ','Result: ')+'</b>'+verdict+' <span class="muted">'+(hasMfa(u.id)?L('(usuário com MFA registrado)','(user has MFA registered)'):L('(usuário sem MFA registrado)','(user has no MFA registered)'))+'</span></p>'+
+    table([L('Política','Policy'),L('Aplica?','Applies?'),L('Efeito','Effect')],res.rows.map(r=>'<tr><td>'+esc(r.p.name)+' '+stPill(r.p.state)+'</td><td>'+(r.applies?pill('info',L('Sim','Yes')):'<span class="muted">'+L('Não','No')+'</span>')+'</td><td>'+(r.applies?(esc(r.res)+(r.enforced?'':' <span class="muted">('+L('só relatório: não é imposta','report-only: not enforced')+')</span>')+(r.ok?'':' '+pill('bad',L('não atendido','not met')))):'<span class="muted">'+esc(r.why)+'</span>')+'</td></tr>'))+'</div></div>';
+}
+CH.wiSet=(v,arg)=>{UI.wi=UI.wi||{u:'',app:'o365',loc:'any',dev:'compliant'};UI.wi[arg]=v;render()};
+function caPage(){
+  return ph(L('Acesso condicional','Conditional Access')+' <span class="muted" style="font-weight:400">| '+L('Políticas','Policies')+'</span>',L('Regras “se isto, então aquilo”: quando o usuário, o aplicativo e o contexto batem, o acesso é bloqueado ou exige controles (MFA, dispositivo conforme). Avaliadas depois do primeiro fator de autenticação.','“If this, then that” rules: when user, app and context match, access is blocked or requires controls (MFA, compliant device). Evaluated after first-factor authentication.'),'<button class="btn pri" type="button" data-act="caNew">'+IC.plus+L('Nova política','New policy')+'</button>')+
+    '<div class="card" style="border-color:#e6c27a;background:var(--warn-soft);margin-bottom:12px">'+L('Boa prática: sempre exclua uma conta de emergência (break-glass) e teste em “Somente relatório” antes de ativar. Uma política que bloqueia todos os usuários e todos os aplicativos pode trancar você para fora.','Best practice: always exclude an emergency (break-glass) account and test in “Report-only” before turning on. A policy that blocks all users and all apps can lock you out.')+'</div>'+caList()+whatIf();
+}
+function caModal(id){
+  const p=id?S.p3.ca.find(x=>x.id===id):{name:'',state:'report',users:{inc:['ALL'],exc:[]},apps:'all',loc:'any',grant:'grant',mfa:true,comp:false,op:'AND'};
+  const sel=p.users.inc.includes('ALL')?'ALL':p.users.inc.includes('ADMINS')?'ADMINS':'GROUPS';
+  const o=(v,t,c)=>'<option value="'+v+'"'+(c===v?' selected':'')+'>'+t+'</option>';
+  openModal(id?L('Editar política','Edit policy'):L('Nova política de acesso condicional','New conditional access policy'),
+   '<div class="field"><label for="caName">'+L('Nome *','Name *')+'</label><input type="text" id="caName" value="'+esc(p.name)+'"></div><div class="row2"><div class="field"><label for="caUsers">'+L('Incluir usuários','Include users')+'</label><select id="caUsers">'+o('ALL',L('Todos os usuários','All users'),sel)+o('ADMINS',L('Funções de diretório (administradores)','Directory roles (admins)'),sel)+o('GROUPS',L('Grupos selecionados','Selected groups'),sel)+'</select></div><div class="field"><label for="caApps">'+L('Recursos de destino','Target resources')+'</label><select id="caApps">'+Object.keys(APPN).map(k=>o(k,esc(APPN[k]()),p.apps)).join('')+'</select></div></div>'+
+   '<div class="row2"><div class="field"><span class="lb">'+L('Grupos (se “Grupos selecionados”)','Groups (if “Selected groups”)')+'</span>'+groupPick('caGrp',p.users.inc.filter(x=>x!=='ALL'&&x!=='ADMINS'),false)+'</div><div class="field"><span class="lb">'+L('Excluir grupos','Exclude groups')+'</span>'+groupPick('caExc',p.users.exc,false)+'</div></div>'+
+   '<div class="row2"><div class="field"><label for="caLoc">'+L('Condição: local','Condition: location')+'</label><select id="caLoc">'+Object.keys(LOCN).map(k=>o(k,esc(LOCN[k]()),p.loc)).join('')+'</select></div><div class="field"><label for="caState">'+L('Habilitar política','Enable policy')+'</label><select id="caState">'+o('report',L('Somente relatório','Report-only'),p.state)+o('on',L('Ativada','On'),p.state)+o('off',L('Desativada','Off'),p.state)+'</select></div></div>'+
+   '<div class="field"><span class="lb">'+L('Conceder','Grant')+'</span><label class="ck"><input type="radio" name="caG" value="block"'+(p.grant==='block'?' checked':'')+'> '+L('Bloquear acesso','Block access')+'</label><label class="ck"><input type="radio" name="caG" value="grant"'+(p.grant==='grant'?' checked':'')+'> '+L('Conceder acesso, exigindo:','Grant access, requiring:')+'</label><label class="ck" style="margin-left:22px"><input type="checkbox" id="caMfa"'+(p.mfa?' checked':'')+'> '+L('Autenticação multifator','Multifactor authentication')+'</label><label class="ck" style="margin-left:22px"><input type="checkbox" id="caComp"'+(p.comp?' checked':'')+'> '+L('Dispositivo marcado como conforme (Intune)','Device marked as compliant (Intune)')+'</label><div style="margin-left:22px;max-width:320px"><label for="caOp" class="muted" style="font-size:12px">'+L('Para múltiplos controles','For multiple controls')+'</label><select id="caOp">'+o('AND',L('Exigir todos os controles selecionados','Require all selected controls'),p.op)+o('OR',L('Exigir um dos controles selecionados','Require one of the selected controls'),p.op)+'</select></div></div><div id="mErr" class="err" role="alert"></div>',
+   (id?'<button class="btn danger" type="button" data-act="caDel" data-arg="'+id+'">'+L('Excluir','Delete')+'</button>':'')+'<button class="btn" type="button" data-act="closeModal">'+L('Cancelar','Cancel')+'</button><button class="btn pri" type="button" data-act="caSave" data-arg="'+(id||'')+'">'+L('Salvar','Save')+'</button>');
+}
+A.caNew=()=>caModal('');A.caEdit=id=>caModal(id);
+A.caSave=id=>{
+  const name=val('caName');if(!name){$('mErr').textContent=L('Informe o nome.','Enter the name.');return}
+  const u=val('caUsers');const grp=picked('caGrp'),exc=picked('caExc');
+  const inc=u==='ALL'?['ALL']:u==='ADMINS'?['ADMINS']:grp;
+  if(!inc.length){$('mErr').textContent=L('Selecione ao menos um grupo.','Select at least one group.');return}
+  const g=(document.querySelector('input[name=caG]:checked')||{}).value||'grant';const mfa=chk('caMfa'),comp=chk('caComp'),state=val('caState');
+  if(g==='grant'&&!mfa&&!comp){$('mErr').textContent=L('Marque ao menos um controle de concessão (ou escolha Bloquear).','Check at least one grant control (or choose Block).');return}
+  if(g==='block'&&state==='on'&&u==='ALL'&&val('caApps')==='all'&&val('caLoc')==='any'&&!exc.length){$('mErr').textContent=L('Bloquear todos os usuários em todos os recursos sem exclusões trancaria você para fora. Exclua um grupo de emergência ou use “Somente relatório”.','Blocking all users on all resources without exclusions would lock you out. Exclude an emergency group or use “Report-only”.');return}
+  let p=id?S.p3.ca.find(x=>x.id===id):null;if(!p){p={id:uid('ca')};S.p3.ca.push(p)}
+  Object.assign(p,{name,state,users:{inc,exc},apps:val('caApps'),loc:val('caLoc'),grant:g,mfa:g==='grant'&&mfa,comp:g==='grant'&&comp,op:val('caOp')});
+  save();audit(id?L('Política de acesso condicional editada','Conditional Access policy edited'):L('Política de acesso condicional criada','Conditional Access policy created'),name);closeModal();render();toast(L('Política salva.','Policy saved.'));
+};
+A.caDel=id=>{const p=S.p3.ca.find(x=>x.id===id);closeModal();S.p3.ca=S.p3.ca.filter(x=>x.id!==id);save();audit(L('Política de acesso condicional excluída','Conditional Access policy deleted'),p.name);render();toast(L('Política excluída.','Policy deleted.'))};
+
+/* login simulado agora passa pelo Acesso Condicional */
+A.entraSim=id=>{
+  const u=userOf(id);const o=(v,t)=>'<option value="'+v+'">'+t+'</option>';
+  openModal(L('Simular login de ','Simulate sign-in for ')+esc(u.name),'<div class="row2"><div class="field"><label for="sgA">'+L('Aplicativo','App')+'</label><select id="sgA">'+o('o365','Microsoft 365')+o('azure',L('Gerenciamento do Azure','Azure management'))+o('other',L('Outro aplicativo','Other app'))+'</select></div><div class="field"><label for="sgL">'+L('Local','Location')+'</label><select id="sgL">'+o('any',L('Confiável','Trusted'))+o('untrusted',L('Não confiável','Untrusted'))+'</select></div><div class="field"><label for="sgD">'+L('Dispositivo','Device')+'</label><select id="sgD">'+o('compliant',L('Conforme','Compliant'))+o('noncompliant',L('Não conforme','Non-compliant'))+o('unmanaged',L('Não gerenciado','Unmanaged'))+'</select></div></div><p class="muted" style="font-size:13px;margin:0">'+L('O resultado considera conta bloqueada, sessões revogadas, MFA registrado e as políticas de Acesso Condicional ativas.','The result considers blocked account, revoked sessions, registered MFA and the active Conditional Access policies.')+'</p>','<button class="btn" type="button" data-act="closeModal">'+L('Cancelar','Cancel')+'</button><button class="btn pri" type="button" data-act="entraSimOk" data-arg="'+id+'">'+L('Entrar','Sign in')+'</button>');
+};
+A.entraSimOk=id=>{
+  const u=userOf(id);const E=S.entra;const ex=E.logs[id]=E.logs[id]||[];const last=ex.length?ex[ex.length-1]:null;
+  const app=val('sgA'),loc=val('sgL'),dev=val('sgD');
+  const an={o365:'Microsoft 365',azure:'Azure Portal',other:L('Portal da Empresa (Intune)','Company Portal (Intune)')}[app];
+  const l={at:Date.now(),app:an,ip:'187.'+(20+Math.floor(Math.random()*180))+'.10.'+(2+Math.floor(Math.random()*200)),loc:loc==='untrusted'?'Moscou, RU':'São Paulo, BR'};
+  closeModal();
+  if(!u.enabled)Object.assign(l,{st:'fail',code:50057,res:L('A conta de usuário está desabilitada','User account is disabled'),mfa:'—'});
+  else if(E.revoked[id]&&!(last&&last.at>E.revoked[id]))Object.assign(l,{st:'int',code:50173,res:L('O token de atualização foi revogado; entre novamente','The refresh token was revoked; sign in again'),mfa:L('Reautenticação necessária','Re-authentication required')});
+  else{const r=evalCA({user:u,app,loc,dev});
+    const rep=r.rows.filter(x=>x.applies&&!x.enforced&&!x.ok).map(x=>x.p.name);
+    if(r.out.st==='ok')Object.assign(l,{st:'ok',code:0,res:rep.length?L('Somente relatório teria falhado: ','Report-only would have failed: ')+rep.join('; '):'',mfa:r.out.mfa?L('Authenticator — notificação aprovada','Authenticator — notification approved'):L('MFA satisfeita por declaração no token','MFA satisfied by claim in token')});
+    else Object.assign(l,r.out,{mfa:r.out.code===50072?L('Registro de MFA solicitado','MFA registration requested'):'—'});
+  }
+  ex.push(l);save();audit(L('Login simulado','Simulated sign-in'),u.upn);render();toast(L('Login simulado: ','Simulated sign-in: ')+(l.st==='ok'?L('sucesso','success'):l.res));
+};
+
+/* ---------- Funções e administradores ---------- */
+function rolesPage(p){
+  const R=S.p3.roles;
+  if(p){const r=R.find(x=>x.id===p);if(!r)return '<p>'+L('Função não encontrada.','Role not found.')+'</p>';
+    const cand=S.users.filter(u=>!r.m.includes(u.id));
+    return '<p><a href="#entra/roles">‹ '+L('Todas as funções','All roles')+'</a></p>'+ph(esc(r.name)+(r.priv?' '+pill('bad',L('Privilegiada','Privileged')):''),esc(r.desc))+
+      '<div class="card" style="margin-bottom:14px"><b>'+L('O que esta função pode fazer (resumo)','What this role can do (summary)')+'</b><ul style="margin:8px 0 0;padding-left:18px;line-height:1.6">'+r.can.map(c=>'<li>'+esc(c)+'</li>').join('')+'</ul></div>'+
+      '<div class="btns" style="margin-bottom:10px;gap:8px;flex-wrap:wrap"><select id="rlU" style="max-width:300px" aria-label="'+esc(L('Usuário','User'))+'">'+cand.map(u=>'<option value="'+u.id+'">'+esc(u.name)+'</option>').join('')+'</select><button class="btn pri" type="button" data-act="roleAdd" data-arg="'+r.id+'">'+IC.plus+L('Adicionar atribuição','Add assignment')+'</button></div>'+
+      table([L('Nome','Name'),L('UPN','UPN'),L('Tipo','Type'),L('Ações','Actions')],r.m.map(i=>{const u=userOf(i);return u?'<tr><td><b>'+esc(u.name)+'</b></td><td>'+esc(u.upn)+'</td><td>'+L('Permanente (ativa)','Permanent (active)')+'</td><td><button class="btn sm danger" type="button" data-act="roleDel" data-arg="'+r.id+':'+i+'">'+L('Remover','Remove')+'</button></td></tr>':''}),L('Nenhuma atribuição.','No assignments.'))+
+      '<p class="muted" style="font-size:13px;margin-top:10px">'+L('No ambiente real, use PIM (Privileged Identity Management) para atribuições elegíveis com aprovação e prazo, em vez de permanentes.','In a real environment, use PIM (Privileged Identity Management) for eligible, time-boxed assignments with approval instead of permanent ones.')+'</p>';
+  }
+  return ph(L('Funções e administradores','Roles and administrators'),L('Funções de diretório definem o que cada administrador pode fazer. Princípio do menor privilégio: dê a menor função que resolve a tarefa.','Directory roles define what each admin can do. Least privilege: give the smallest role that does the job.'))+table([L('Função','Role'),L('Descrição','Description'),L('Privilegiada','Privileged'),L('Atribuições','Assignments')],R.map(r=>'<tr class="click" data-act="go" data-arg="entra/roles/'+r.id+'"><td><b>'+esc(r.name)+'</b></td><td>'+esc(r.desc)+'</td><td>'+(r.priv?pill('bad',L('Sim','Yes')):'—')+'</td><td>'+r.m.length+'</td></tr>'));
+}
+A.roleAdd=id=>{const r=S.p3.roles.find(x=>x.id===id);const u=userOf(val('rlU'));if(!u)return;r.m.push(u.id);save();audit(L('Atribuição de função adicionada: ','Role assignment added: ')+r.name,u.upn);render();toast(u.name+' → '+r.name)};
+A.roleDel=arg=>{const [id,uid_]=arg.split(':');const r=S.p3.roles.find(x=>x.id===id);const u=userOf(uid_);confirmBox(L('Remover atribuição','Remove assignment'),esc(u.name)+' — '+esc(r.name),L('Remover','Remove'),'roleDelOk',arg,true)};
+A.roleDelOk=arg=>{const [id,uid_]=arg.split(':');const r=S.p3.roles.find(x=>x.id===id);closeModal();r.m=r.m.filter(x=>x!==uid_);save();audit(L('Atribuição de função removida: ','Role assignment removed: ')+r.name,(userOf(uid_)||{}).upn||uid_);render()};
+
+/* ---------- Aplicativos: registros + empresariais ---------- */
+const PERMS=[['User.Read','Delegated'],['User.Read.All','Application'],['User.ReadWrite.All','Application'],['Group.Read.All','Application'],['Directory.Read.All','Application'],['DeviceManagementManagedDevices.Read.All','Application'],['DeviceManagementManagedDevices.PrivilegedOperations.All','Application'],['Mail.Send','Delegated']];
+function appsPage(){
+  const tab=UI.apTab||'reg';const P=S.p3;
+  const tabs='<div class="tabs" role="tablist">'+[['reg',L('Registros de aplicativos','App registrations')],['ent',L('Aplicativos empresariais','Enterprise applications')]].map(t=>'<button class="tab '+(tab===t[0]?'on':'')+'" type="button" role="tab" data-act="apTab" data-arg="'+t[0]+'">'+t[1]+'</button>').join('')+'</div>';
+  if(tab==='reg')return ph(L('Aplicativos','Applications'),L('Um registro de aplicativo é a identidade de um programa/script que usa o Entra ID (por exemplo, um script que chama o Microsoft Graph).','An app registration is the identity of a program/script that uses Entra ID (for example, a script calling Microsoft Graph).'),'<button class="btn pri" type="button" data-act="apNew">'+IC.plus+L('Novo registro','New registration')+'</button>')+tabs+
+    table([L('Nome','Name'),L('ID do aplicativo (cliente)','Application (client) ID'),L('Criado em','Created'),L('Segredos','Secrets'),L('Permissões','Permissions')],P.apps.map(a=>{const exp=a.secrets.some(s=>s.exp<Date.now());const nc=a.perms.filter(x=>!x.consent).length;return '<tr class="click" data-act="go" data-arg="entra/app/'+a.id+'"><td><b>'+esc(a.name)+'</b></td><td><code>'+guid(a.id)+'</code></td><td>'+dd(a.created)+'</td><td>'+(exp?pill('bad',L('Segredo expirado','Secret expired')):a.secrets.length?pill('ok',a.secrets.length+' '+L('ativo(s)','active')):'—')+'</td><td>'+a.perms.length+(nc?' '+pill('warn',nc+' '+L('sem consentimento','no consent')):'')+'</td></tr>'}),L('Nenhum registro.','No registrations.'));
+  return ph(L('Aplicativos','Applications'),L('Aplicativos empresariais (principais de serviço): quem pode usar cada aplicativo no seu locatário.','Enterprise applications (service principals): who can use each app in your tenant.'))+tabs+
+    table([L('Nome','Name'),L('Atribuição obrigatória','Assignment required'),L('Usuários atribuídos','Assigned users'),L('Ações','Actions')],P.ent.map(e=>'<tr><td><b>'+esc(e.name)+'</b></td><td>'+(e.req?pill('info',L('Sim','Yes')):L('Não','No'))+'</td><td>'+(e.req?e.users.length:'<span class="muted">'+L('Todos podem acessar','Everyone can access')+'</span>')+'</td><td><button class="btn sm" type="button" data-act="entReq" data-arg="'+e.id+'">'+(e.req?L('Não exigir atribuição','Do not require assignment'):L('Exigir atribuição','Require assignment'))+'</button> <button class="btn sm" type="button" data-act="entUsers" data-arg="'+e.id+'">'+L('Usuários e grupos','Users and groups')+'</button></td></tr>'));
+}
+A.apTab=t=>{UI.apTab=t;render()};
+A.entReq=id=>{const e=S.p3.ent.find(x=>x.id===id);e.req=!e.req;save();audit(L('Atribuição obrigatória alterada: ','Assignment required changed: ')+e.name,e.req?'ON':'OFF');render()};
+A.entUsers=id=>{const e=S.p3.ent.find(x=>x.id===id);openModal(L('Usuários e grupos — ','Users and groups — ')+esc(e.name),'<div class="pick">'+S.users.map(u=>'<label class="ck"><input type="checkbox" name="enU" value="'+u.id+'"'+(e.users.includes(u.id)?' checked':'')+'> <span><b>'+esc(u.name)+'</b> <small class="muted">'+esc(u.upn)+'</small></span></label>').join('')+'</div><p class="muted" style="font-size:13px">'+L('Só tem efeito quando “Atribuição obrigatória” está ligada.','Only effective when “Assignment required” is on.')+'</p>','<button class="btn" type="button" data-act="closeModal">'+L('Cancelar','Cancel')+'</button><button class="btn pri" type="button" data-act="entUsersOk" data-arg="'+id+'">'+L('Salvar','Save')+'</button>')};
+A.entUsersOk=id=>{const e=S.p3.ent.find(x=>x.id===id);e.users=picked('enU');closeModal();save();audit(L('Usuários atribuídos ao aplicativo: ','Users assigned to app: ')+e.name,e.users.length+' '+L('usuário(s)','user(s)'));render()};
+A.apNew=()=>openModal(L('Registrar um aplicativo','Register an application'),'<div class="field"><label for="apName">'+L('Nome *','Name *')+'</label><input type="text" id="apName"></div><div class="field"><label for="apAud">'+L('Tipos de conta com suporte','Supported account types')+'</label><select id="apAud"><option value="single">'+L('Somente neste diretório (locatário único)','This directory only (single tenant)')+'</option><option value="multi">'+L('Qualquer diretório do Entra ID (multilocatário)','Any Entra ID directory (multitenant)')+'</option></select></div><div class="field"><label for="apRed">'+L('URI de redirecionamento (opcional)','Redirect URI (optional)')+'</label><input type="text" id="apRed" placeholder="https://localhost/callback"></div><div id="mErr" class="err" role="alert"></div>','<button class="btn" type="button" data-act="closeModal">'+L('Cancelar','Cancel')+'</button><button class="btn pri" type="button" data-act="apNewOk">'+L('Registrar','Register')+'</button>');
+A.apNewOk=()=>{const name=val('apName');if(!name){$('mErr').textContent=L('Informe o nome.','Enter the name.');return}const r=val('apRed');const a={id:uid('ap'),name,aud:val('apAud'),created:Date.now(),redirects:r?[r]:[],secrets:[],perms:[{api:'Microsoft Graph',name:'User.Read',type:'Delegated',consent:true}]};S.p3.apps.push(a);S.p3.ent.push({id:uid('en'),name,req:false,users:[]});save();audit(L('Aplicativo registrado','Application registered'),name);closeModal();location.hash='#entra/app/'+a.id;toast(L('Aplicativo registrado.','Application registered.'))};
+function appPage(id){
+  const a=S.p3.apps.find(x=>x.id===id);if(!a)return '<p>'+L('Registro não encontrado.','Registration not found.')+' <a href="#entra/apps">'+L('Voltar','Back')+'</a></p>';
+  const tab=UI.apDet||'ov';const tabs=[['ov',L('Visão geral','Overview')],['auth',L('Autenticação','Authentication')],['sec',L('Certificados e segredos','Certificates and secrets')],['api',L('Permissões de API','API permissions')]];
+  let b='';
+  if(tab==='ov')b='<div class="card"><dl class="kv"><dt>'+L('Nome de exibição','Display name')+'</dt><dd>'+esc(a.name)+'</dd><dt>'+L('ID do aplicativo (cliente)','Application (client) ID')+'</dt><dd><code>'+guid(a.id)+'</code></dd><dt>'+L('ID do objeto','Object ID')+'</dt><dd><code>'+guid(a.id+'o')+'</code></dd><dt>'+L('ID do diretório (locatário)','Directory (tenant) ID')+'</dt><dd><code>'+TENANT+'</code></dd><dt>'+L('Tipos de conta','Account types')+'</dt><dd>'+(a.aud==='single'?L('Locatário único','Single tenant'):L('Multilocatário','Multitenant'))+'</dd><dt>'+L('Criado em','Created')+'</dt><dd>'+dd(a.created)+'</dd></dl></div><p class="muted" style="font-size:13px">'+L('Estes três valores (cliente, locatário e segredo) são o que um script usa em Connect-MgGraph -ClientSecretCredential.','These three values (client, tenant and secret) are what a script uses in Connect-MgGraph -ClientSecretCredential.')+'</p>';
+  else if(tab==='auth')b='<div class="eu-bar"><button class="btn pri" type="button" data-act="apRedAdd" data-arg="'+a.id+'">'+IC.plus+L('Adicionar URI de redirecionamento','Add redirect URI')+'</button></div>'+table([L('URI de redirecionamento','Redirect URI'),L('Ações','Actions')],a.redirects.map((r,i)=>'<tr><td>'+esc(r)+'</td><td><button class="btn sm danger" type="button" data-act="apRedDel" data-arg="'+a.id+':'+i+'">'+L('Remover','Remove')+'</button></td></tr>'),L('Nenhum URI (aplicativos de daemon/script não precisam).','No URIs (daemon/script apps do not need one).'));
+  else if(tab==='sec')b='<div class="eu-bar"><button class="btn pri" type="button" data-act="apSecAdd" data-arg="'+a.id+'">'+IC.plus+L('Novo segredo do cliente','New client secret')+'</button></div>'+table([L('Descrição','Description'),L('Expira em','Expires'),L('Valor','Value'),L('Ações','Actions')],a.secrets.map(s=>'<tr><td>'+esc(s.desc)+'</td><td>'+dd(s.exp)+' '+(s.exp<Date.now()?pill('bad',L('Expirado','Expired')):'')+'</td><td><code>'+esc(s.hint)+'••••••••</code></td><td><button class="btn sm danger" type="button" data-act="apSecDel" data-arg="'+a.id+':'+s.id+'">'+L('Excluir','Delete')+'</button></td></tr>'),L('Nenhum segredo.','No secrets.'))+'<p class="muted" style="font-size:13px">'+L('O valor completo aparece uma única vez, ao criar. Segredo expirado derruba o script em produção: monitore a validade.','The full value appears only once, at creation. An expired secret breaks the production script: monitor expiry.')+'</p>';
+  else b='<div class="eu-bar"><button class="btn pri" type="button" data-act="apPermAdd" data-arg="'+a.id+'">'+IC.plus+L('Adicionar permissão','Add a permission')+'</button><button class="btn" type="button" data-act="apConsent" data-arg="'+a.id+'">'+L('Conceder consentimento do administrador para Lab Corp','Grant admin consent for Lab Corp')+'</button></div>'+table([L('API','API'),L('Permissão','Permission'),L('Tipo','Type'),L('Status','Status'),L('Ações','Actions')],a.perms.map((x,i)=>'<tr><td>'+esc(x.api)+'</td><td><b>'+esc(x.name)+'</b></td><td>'+(x.type==='Delegated'?L('Delegada','Delegated'):L('Aplicativo','Application'))+'</td><td>'+(x.consent?pill('ok',L('Concedido para Lab Corp','Granted for Lab Corp')):pill('warn',L('Não concedido','Not granted')))+'</td><td><button class="btn sm danger" type="button" data-act="apPermDel" data-arg="'+a.id+':'+i+'">'+L('Remover','Remove')+'</button></td></tr>'),L('Nenhuma permissão.','No permissions.'))+'<p class="muted" style="font-size:13px">'+L('Permissões de aplicativo exigem consentimento de administrador (Global Admin ou Privileged Role Administrator). Sem ele, o script recebe 403 Forbidden.','Application permissions require admin consent (Global Admin or Privileged Role Administrator). Without it, the script gets 403 Forbidden.')+'</p>';
+  return '<p><a href="#entra/apps">‹ '+L('Registros de aplicativos','App registrations')+'</a></p>'+ph(esc(a.name),'','<button class="btn danger" type="button" data-act="apDel" data-arg="'+a.id+'">'+L('Excluir','Delete')+'</button>')+'<div class="tabs" role="tablist">'+tabs.map(t=>'<button class="tab '+(tab===t[0]?'on':'')+'" type="button" role="tab" data-act="apDet" data-arg="'+t[0]+'">'+t[1]+'</button>').join('')+'</div>'+b;
+}
+A.apDet=t=>{UI.apDet=t;render()};
+A.apRedAdd=id=>openModal(L('Adicionar URI de redirecionamento','Add redirect URI'),'<div class="field"><label for="apRU">URI</label><input type="text" id="apRU" placeholder="https://localhost/callback"></div>','<button class="btn" type="button" data-act="closeModal">'+L('Cancelar','Cancel')+'</button><button class="btn pri" type="button" data-act="apRedAddOk" data-arg="'+id+'">'+L('Adicionar','Add')+'</button>');
+A.apRedAddOk=id=>{const v=val('apRU');if(!/^https?:\/\//.test(v))return toast(L('Informe um URI começando com http(s)://','Enter a URI starting with http(s)://'));const a=S.p3.apps.find(x=>x.id===id);a.redirects.push(v);closeModal();save();audit(L('URI de redirecionamento adicionado','Redirect URI added'),a.name);render()};
+A.apRedDel=arg=>{const [id,i]=arg.split(':');const a=S.p3.apps.find(x=>x.id===id);a.redirects.splice(+i,1);save();render()};
+A.apSecAdd=id=>openModal(L('Adicionar segredo do cliente','Add a client secret'),'<div class="field"><label for="scD">'+L('Descrição','Description')+'</label><input type="text" id="scD" value="Segredo"></div><div class="field"><label for="scE">'+L('Expira em','Expires')+'</label><select id="scE"><option value="6">6 '+L('meses','months')+'</option><option value="12" selected>12 '+L('meses','months')+'</option><option value="24">24 '+L('meses (máximo)','months (maximum)')+'</option></select></div>','<button class="btn" type="button" data-act="closeModal">'+L('Cancelar','Cancel')+'</button><button class="btn pri" type="button" data-act="apSecOk" data-arg="'+id+'">'+L('Adicionar','Add')+'</button>');
+A.apSecOk=id=>{const a=S.p3.apps.find(x=>x.id===id);const v=Math.random().toString(36).slice(2,5)+'~'+Math.random().toString(36).slice(2,12)+Math.random().toString(36).slice(2,12);a.secrets.push({id:uid('sc'),desc:val('scD')||'Segredo',hint:v.slice(0,3),exp:Date.now()+(+val('scE'))*30*DAY});closeModal();save();audit(L('Segredo do cliente criado','Client secret created'),a.name);render();openModal(L('Segredo criado','Secret created'),'<p style="margin:0">'+L('Copie agora o valor (fictício); depois ele não aparece mais:','Copy the (fictitious) value now; it will not be shown again:')+'</p><div class="tmp">'+esc(v)+'</div>','<button class="btn pri" type="button" data-act="closeModal">'+L('Fechar','Close')+'</button>')};
+A.apSecDel=arg=>{const [id,s]=arg.split(':');const a=S.p3.apps.find(x=>x.id===id);a.secrets=a.secrets.filter(x=>x.id!==s);save();audit(L('Segredo do cliente excluído','Client secret deleted'),a.name);render()};
+A.apPermAdd=id=>openModal(L('Solicitar permissões de API — Microsoft Graph','Request API permissions — Microsoft Graph'),'<div class="field"><label for="pmS">'+L('Permissão','Permission')+'</label><select id="pmS">'+PERMS.map((p,i)=>'<option value="'+i+'">'+p[0]+' ('+(p[1]==='Delegated'?L('delegada','delegated'):L('aplicativo','application'))+')</option>').join('')+'</select></div>','<button class="btn" type="button" data-act="closeModal">'+L('Cancelar','Cancel')+'</button><button class="btn pri" type="button" data-act="apPermOk" data-arg="'+id+'">'+L('Adicionar','Add')+'</button>');
+A.apPermOk=id=>{const a=S.p3.apps.find(x=>x.id===id);const p=PERMS[+val('pmS')];if(a.perms.some(x=>x.name===p[0])){closeModal();return toast(L('Permissão já adicionada.','Permission already added.'))}a.perms.push({api:'Microsoft Graph',name:p[0],type:p[1],consent:p[1]==='Delegated'&&!/All|Send/.test(p[0])});closeModal();save();audit(L('Permissão de API adicionada: ','API permission added: ')+p[0],a.name);render()};
+A.apPermDel=arg=>{const [id,i]=arg.split(':');const a=S.p3.apps.find(x=>x.id===id);a.perms.splice(+i,1);save();render()};
+A.apConsent=id=>{const a=S.p3.apps.find(x=>x.id===id);confirmBox(L('Conceder consentimento do administrador','Grant admin consent'),L('Conceder todas as permissões solicitadas para toda a organização?','Grant all requested permissions for the whole organization?')+'<div class="muted" style="margin-top:8px;font-size:13px">'+esc(a.perms.map(p=>p.name).join(', '))+'</div>',L('Sim','Yes'),'apConsentOk',id)};
+A.apConsentOk=id=>{const a=S.p3.apps.find(x=>x.id===id);closeModal();a.perms.forEach(p=>p.consent=true);save();audit(L('Consentimento do administrador concedido','Admin consent granted'),a.name);render();toast(L('Consentimento concedido.','Consent granted.'))};
+A.apDel=id=>{const a=S.p3.apps.find(x=>x.id===id);confirmBox(L('Excluir registro','Delete registration'),esc(a.name),L('Excluir','Delete'),'apDelOk',id,true)};
+A.apDelOk=id=>{const a=S.p3.apps.find(x=>x.id===id);closeModal();S.p3.apps=S.p3.apps.filter(x=>x.id!==id);S.p3.ent=S.p3.ent.filter(e=>e.name!==a.name);save();audit(L('Registro de aplicativo excluído','App registration deleted'),a.name);location.hash='#entra/apps'};
+
+window.V2X={ca:()=>caPage(),roles:p=>rolesPage(p[2]),apps:()=>appsPage(),app:p=>appPage(p[2])};
+
+/* ---------- Azure (básico) ---------- */
+const SIZES={Standard_B2s:[0.05,'2 vCPU · 4 GiB'],Standard_D2s_v5:[0.11,'2 vCPU · 8 GiB'],Standard_D4s_v5:[0.22,'4 vCPU · 16 GiB']};
+const VST={running:['ok',()=>L('Em execução','Running')],stopped:['warn',()=>L('Parada (cobrando)','Stopped (still billed)')],deallocated:['mute',()=>L('Desalocada','Deallocated')],creating:['info',()=>L('Criando…','Creating…')]};
+const vmP=s=>pill(VST[s][0],VST[s][1]());
+const ANAV=[['azure','home',()=>L('Início','Home')],['azure/rgs','tenant',()=>L('Grupos de recursos','Resource groups')],['azure/vms','dev',()=>L('Máquinas virtuais','Virtual machines')],['azure/cost','dash',()=>L('Custos (estimativa)','Costs (estimate)')],['entra','user',()=>'Entra ID']];
+const monthly=v=>v.st==='running'||v.st==='stopped'?(SIZES[v.size]||[0.05])[0]*730:0;
+function azure(p){
+  const Z=S.p3.az,sec=p[1]||'';
+  if(!sec){const run=Z.vms.filter(v=>v.st==='running').length;return ph(L('Início do Azure','Azure home'),L('Assinatura fictícia “Lab Corp — Visual Studio” para estudo. Nada aqui cria recursos reais.','Fictitious “Lab Corp — Visual Studio” subscription for study. Nothing here creates real resources.'))+'<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))"><a class="card kpi" href="#azure/rgs"><div class="l">'+L('Grupos de recursos','Resource groups')+'</div><div class="v">'+Z.rgs.length+'</div></a><a class="card kpi" href="#azure/vms"><div class="l">'+L('Máquinas virtuais','Virtual machines')+'</div><div class="v">'+Z.vms.length+' <span class="muted" style="font-size:14px;font-weight:400">('+run+' '+L('ligadas','running')+')</span></div></a><a class="card kpi" href="#azure/cost"><div class="l">'+L('Custo estimado/mês','Estimated cost/month')+'</div><div class="v">US$ '+Z.vms.reduce((a,v)=>a+monthly(v),0).toFixed(0)+'</div></a><a class="card kpi" href="#entra"><div class="l">Microsoft Entra ID</div><div class="v">'+S.users.length+' <span class="muted" style="font-size:14px;font-weight:400">'+L('usuários','users')+'</span></div></a></div><div class="card" style="margin-top:14px"><dl class="kv"><dt>'+L('Assinatura','Subscription')+'</dt><dd>Lab Corp — Visual Studio (fictícia)</dd><dt>'+L('ID da assinatura','Subscription ID')+'</dt><dd><code>'+guid('sub')+'</code></dd><dt>'+L('Diretório','Directory')+'</dt><dd>labcorp.example ('+TENANT+')</dd></dl></div>'}
+  if(sec==='rgs')return ph(L('Grupos de recursos','Resource groups'),L('Um grupo de recursos é o contêiner lógico de recursos que compartilham ciclo de vida. Excluir o grupo exclui tudo dentro dele.','A resource group is the logical container for resources sharing a lifecycle. Deleting the group deletes everything inside.'),'<button class="btn pri" type="button" data-act="azRgNew">'+IC.plus+L('Criar','Create')+'</button>')+table([L('Nome','Name'),L('Região','Location'),L('Recursos','Resources'),L('Ações','Actions')],Z.rgs.map(r=>'<tr><td><b>'+esc(r.name)+'</b></td><td>'+esc(r.region)+'</td><td>'+Z.vms.filter(v=>v.rg===r.name).length+' VM(s)</td><td><button class="btn sm danger" type="button" data-act="azRgDel" data-arg="'+r.id+'">'+L('Excluir','Delete')+'</button></td></tr>'));
+  if(sec==='vms')return ph(L('Máquinas virtuais','Virtual machines'),L('Parar (Stop) mantém a cobrança de computação; Desalocar (Deallocate) libera o hardware e para a cobrança de computação.','Stop keeps compute billing; Deallocate releases the hardware and stops compute billing.'),'<button class="btn pri" type="button" data-act="azVmNew">'+IC.plus+L('Criar','Create')+'</button>')+table([L('Nome','Name'),L('Estado','Status'),L('Grupo de recursos','Resource group'),L('Tamanho','Size'),L('SO','OS'),L('Ações','Actions')],Z.vms.map(v=>'<tr><td><b>'+esc(v.name)+'</b></td><td>'+vmP(v.st)+'</td><td>'+esc(v.rg)+'</td><td>'+esc(v.size)+'<div class="muted" style="font-size:12px">'+(SIZES[v.size]||['',''])[1]+'</div></td><td>'+esc(v.os)+'</td><td><div class="dx">'+(v.st==='running'?'<button class="btn sm" type="button" data-act="azVm" data-arg="'+v.id+':restart">'+L('Reiniciar','Restart')+'</button><button class="btn sm" type="button" data-act="azVm" data-arg="'+v.id+':dealloc">'+L('Desalocar','Deallocate')+'</button><button class="btn sm" type="button" data-act="azVm" data-arg="'+v.id+':stop">'+L('Parar','Stop')+'</button>':'<button class="btn sm" type="button" data-act="azVm" data-arg="'+v.id+':start">'+L('Iniciar','Start')+'</button>')+'<button class="btn sm danger" type="button" data-act="azVm" data-arg="'+v.id+':del">'+L('Excluir','Delete')+'</button></div></td></tr>'));
+  if(sec==='cost')return ph(L('Custos (estimativa)','Costs (estimate)'),L('Valores fictícios por hora × 730 h/mês, só computação. Desalocada não cobra computação.','Fictitious hourly rates × 730 h/month, compute only. Deallocated VMs do not bill compute.'))+table([L('Recurso','Resource'),L('Estado','Status'),L('US$/hora','US$/hour'),L('US$/mês','US$/month')],Z.vms.map(v=>'<tr><td>'+esc(v.name)+'</td><td>'+vmP(v.st)+'</td><td>'+(SIZES[v.size]||[0])[0].toFixed(3)+'</td><td>'+monthly(v).toFixed(2)+'</td></tr>'))+'<p><b>'+L('Total estimado: ','Estimated total: ')+'US$ '+Z.vms.reduce((a,v)=>a+monthly(v),0).toFixed(2)+'</b></p>';
+  return '<p>'+L('Página não encontrada.','Page not found.')+'</p>';
+}
+V.azure=()=>{ens3();return azure((location.hash||'#azure').slice(1).split('/'))};
+A.azRgNew=()=>openModal(L('Criar grupo de recursos','Create a resource group'),'<div class="field"><label for="rgN">'+L('Nome *','Name *')+'</label><input type="text" id="rgN" placeholder="rg-meu-lab"></div><div id="mErr" class="err" role="alert"></div>','<button class="btn" type="button" data-act="closeModal">'+L('Cancelar','Cancel')+'</button><button class="btn pri" type="button" data-act="azRgOk">'+L('Criar','Create')+'</button>');
+A.azRgOk=()=>{const n=val('rgN');if(!/^[a-zA-Z0-9._()-]{1,90}$/.test(n)){$('mErr').textContent=L('Use letras, números, ponto, hífen, sublinhado ou parênteses.','Use letters, numbers, period, hyphen, underscore or parentheses.');return}if(S.p3.az.rgs.some(r=>r.name===n)){$('mErr').textContent=L('Nome já existe.','Name already exists.');return}S.p3.az.rgs.push({id:uid('rg'),name:n,region:'brazilsouth'});closeModal();save();audit(L('Grupo de recursos criado','Resource group created'),n);render()};
+A.azRgDel=id=>{const r=S.p3.az.rgs.find(x=>x.id===id);const n=S.p3.az.vms.filter(v=>v.rg===r.name).length;confirmBox(L('Excluir grupo de recursos','Delete resource group'),esc(r.name)+'<div style="margin-top:8px">'+L('Também serão excluídas ','Also deleted: ')+'<b>'+n+'</b> VM(s).</div>',L('Excluir','Delete'),'azRgDelOk',id,true)};
+A.azRgDelOk=id=>{const r=S.p3.az.rgs.find(x=>x.id===id);closeModal();S.p3.az.vms=S.p3.az.vms.filter(v=>v.rg!==r.name);S.p3.az.rgs=S.p3.az.rgs.filter(x=>x.id!==id);save();audit(L('Grupo de recursos excluído','Resource group deleted'),r.name);render()};
+A.azVmNew=()=>openModal(L('Criar máquina virtual','Create a virtual machine'),'<div class="row2"><div class="field"><label for="vmN">'+L('Nome *','Name *')+'</label><input type="text" id="vmN" placeholder="vm-meu-lab"></div><div class="field"><label for="vmR">'+L('Grupo de recursos','Resource group')+'</label><select id="vmR">'+S.p3.az.rgs.map(r=>'<option>'+esc(r.name)+'</option>').join('')+'</select></div></div><div class="row2"><div class="field"><label for="vmI">'+L('Imagem','Image')+'</label><select id="vmI"><option>Windows Server 2022</option><option>Windows 11</option><option>Ubuntu 24.04</option></select></div><div class="field"><label for="vmS">'+L('Tamanho','Size')+'</label><select id="vmS">'+Object.keys(SIZES).map(k=>'<option value="'+k+'">'+k+' — '+SIZES[k][1]+' (~US$ '+(SIZES[k][0]*730).toFixed(0)+'/'+L('mês','mo')+')</option>').join('')+'</select></div></div><div id="mErr" class="err" role="alert"></div>','<button class="btn" type="button" data-act="closeModal">'+L('Cancelar','Cancel')+'</button><button class="btn pri" type="button" data-act="azVmOk">'+L('Criar','Create')+'</button>');
+A.azVmOk=()=>{const n=val('vmN');if(!/^[a-zA-Z0-9-]{1,15}$/.test(n)){$('mErr').textContent=L('Nome: até 15 caracteres, letras, números e hífen.','Name: up to 15 characters, letters, numbers and hyphen.');return}if(!S.p3.az.rgs.length){$('mErr').textContent=L('Crie um grupo de recursos antes.','Create a resource group first.');return}const v={id:uid('vm'),name:n,rg:val('vmR'),size:val('vmS'),os:val('vmI'),region:'brazilsouth',st:'creating'};S.p3.az.vms.push(v);closeModal();save();audit(L('VM criada','VM created'),n);render();setTimeout(()=>{v.st='running';save();render()},1800)};
+A.azVm=arg=>{const [id,k]=arg.split(':');const v=S.p3.az.vms.find(x=>x.id===id);if(!v)return;if(k==='del')return confirmBox(L('Excluir VM','Delete VM'),esc(v.name),L('Excluir','Delete'),'azVmDel',id,true);
+  const m={start:'running',stop:'stopped',dealloc:'deallocated',restart:'running'};v.st=k==='restart'?'creating':m[k];save();audit({start:L('VM iniciada','VM started'),stop:L('VM parada','VM stopped'),dealloc:L('VM desalocada','VM deallocated'),restart:L('VM reiniciada','VM restarted')}[k],v.name);render();if(k==='restart')setTimeout(()=>{v.st='running';save();render()},1500)};
+A.azVmDel=id=>{const v=S.p3.az.vms.find(x=>x.id===id);closeModal();S.p3.az.vms=S.p3.az.vms.filter(x=>x.id!==id);save();audit(L('VM excluída','VM deleted'),v.name);render()};
+
+/* ---------- nav, seletor e render ---------- */
+(function(){
+  // atualiza o menu do Entra: itens "em breve" viram reais
+  const o=A.swToggle;
+  A.swToggle=function(){o.apply(this,arguments);const sw=$('swm');if(!sw.hidden){const az=[...sw.querySelectorAll('a')].find(a=>/Azure/.test(a.textContent));if(az){az.style.opacity='';az.style.cursor='pointer';az.setAttribute('data-act','swGo');az.setAttribute('data-arg','azure');az.setAttribute('tabindex','0');az.setAttribute('role','link');az.querySelector('span').textContent=L('Recursos, VMs, custos (básico)','Resources, VMs, costs (basic)');if(inAzure())az.classList.add('on');if(inAzure()||inEntra()){const i=sw.querySelector('a[data-arg=home]');if(i)i.classList.remove('on')}if(inAzure()){const e=sw.querySelector('a[data-arg=entra]');if(e)e.classList.remove('on')}}}};
+})();
+const _r=render;
+render=function(){
+  ens3();_r.apply(this,arguments);
+  if(inEntra()){
+    // menu do Entra com rotas reais
+    const h=(location.hash||'#entra').slice(1);
+    const items=[['entra','home',L('Visão geral','Overview')],['entra/users','user',L('Usuários','Users')],['entra/groups','group',L('Grupos','Groups')],['entra/devices','dev',L('Dispositivos','Devices')],['entra/apps','apps',L('Aplicativos','Applications')],['entra/roles','tenant',L('Funções e administradores','Roles and admins')],['entra/ca','def',L('Acesso condicional','Conditional Access')],['entra/signins','key',L('Logs de entrada','Sign-in logs')],['entra/audit','audit',L('Logs de auditoria','Audit logs')]];
+    $('nav').innerHTML=items.map(n=>{const on=n[0]==='entra'?h==='entra':(h===n[0]||h.indexOf(n[0]+'/')===0||(n[0]==='entra/users'&&h.indexOf('entra/user/')===0)||(n[0]==='entra/apps'&&h.indexOf('entra/app/')===0));return '<a href="#'+n[0]+'" class="'+(on?'on':'')+'" title="'+esc(n[2])+'">'+IC[n[1]]+'<span>'+n[2]+'</span></a>'}).join('');
+    const pp=h.split('/');const names={ca:L('Acesso condicional','Conditional Access'),roles:L('Funções e administradores','Roles and admins'),apps:L('Aplicativos','Applications'),app:L('Aplicativos','Applications')};
+    if(names[pp[1]]){const c=[['entra','Entra ID'],[pp[1]==='app'?'entra/apps':'entra/'+pp[1],names[pp[1]]]];if(pp[1]==='app'){const a=S.p3.apps.find(x=>x.id===pp[2]);if(a)c.push([h,a.name])}$('crumb').innerHTML=crumbs(c)}
+  }
+  if(inAzure()){
+    const h=(location.hash||'#azure').slice(1);
+    $('nav').innerHTML=ANAV.map(n=>{const on=n[0]==='azure'?h==='azure':h===n[0]||h.indexOf(n[0]+'/')===0;return '<a href="#'+n[0]+'" class="'+(on?'on':'')+'" title="'+esc(n[2]())+'">'+IC[n[1]]+'<span>'+n[2]()+'</span></a>'}).join('');
+    $('sub').innerHTML='';$('sub').hidden=true;
+    const nm=(ANAV.find(n=>n[0]===h)||[])[2];$('crumb').innerHTML=crumbs([['azure','Azure']].concat(nm&&h!=='azure'?[[h,nm()]]:[]));
+    $('ghTtl').innerHTML='Endpoint Lab <small>Azure · '+L('simulação','simulation')+' · v2.4.0</small>';$('ghTtl').setAttribute('href','#azure');
+    document.title='Endpoint Lab v2.4.0 — Azure · '+L('simulador de gestão de endpoints','endpoint management simulator');
+  }else{$('ghTtl').innerHTML=$('ghTtl').innerHTML.replace('v2.1.0','v2.4.0');document.title=document.title.replace('v2.1.0','v2.4.0')}
+  if(!inEntra()&&!inAzure()&&$('nav')&&!$('nav').querySelector('[data-ca]')){
+    const x=[['entra/ca','def',L('Acesso condicional','Conditional Access')],['entra','user','Entra ID'],['azure','tenant','Azure']];
+    $('nav').insertAdjacentHTML('beforeend','<div style="height:1px;background:var(--line);margin:8px 10px"></div>'+x.map(n=>'<a href="#'+n[0]+'" data-ca="1" title="'+esc(n[2])+'">'+IC[n[1]]+'<span>'+n[2]+'</span></a>').join(''));
+  }
+};
+render();
+})();
+</script>
+<style>
+/* relatório: cabeçalho próprio e sem barra global na impressão */
+.rx-head{border:1px solid var(--line);border-top:5px solid var(--pri);border-radius:10px;background:#fff;padding:16px 20px 14px;margin-bottom:18px}
+.rx-head small{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rx-head small:before{content:"EL";display:inline-grid;place-items:center;width:26px;height:26px;border-radius:6px;background:var(--pri);color:#fff;font:700 11px/1 system-ui,sans-serif;letter-spacing:0}
+.rx-head small:after{content:"Documento de demonstração · dados fictícios";margin-left:auto;font-size:10.5px;letter-spacing:.02em;text-transform:none;background:#fff4d6;color:#7a5a00;border:1px solid #e6c27a;border-radius:999px;padding:2px 9px}
+  .rx-doc .muted,.rx-doc a{overflow-wrap:anywhere}
+html[lang=en] .rx-head small:after{content:"Demo document · fictitious data"}
+.rx-meta{border-top:1px solid var(--line);padding-top:12px}
+body.rep .gs{visibility:hidden}
+@media (max-width:560px){.rx-head small:after{margin-left:0}}
+@media print{#gh,#swm,#gsr{display:none!important}.side,.top{display:none!important}.rx-head{border-radius:0;break-inside:avoid}}
+</style>
+<script>
+/* ===== v2.3 · Portais interligados + cabeçalho do relatório ===== */
+(function(){
+const inE=()=>/^#entra(\/|$)/.test(location.hash||'');
+const ctxCard=u=>{
+  const P=S.p3,roles=P.roles.filter(r=>r.m.includes(u.id));
+  const cas=P.ca.filter(p=>p.state!=='off').map(p=>({p,sc:(function(){const inc=p.users.inc;let hit=inc.includes('ALL')||(inc.includes('ADMINS')&&roles.length>0);inc.forEach(g=>{if(g!=='ALL'&&g!=='ADMINS'){const G=S.groups.find(x=>x.id===g);if(G&&groupMembers(G).includes('u:'+u.id))hit=true}});if(!hit)return false;for(const g of p.users.exc){const G=S.groups.find(x=>x.id===g);if(G&&groupMembers(G).includes('u:'+u.id))return false}return true})()})).filter(x=>x.sc).map(x=>x.p);
+  const apps=P.ent.filter(e=>e.req&&e.users.includes(u.id));
+  const ds=S.devices.filter(d=>d.user===u.id),nc=ds.filter(d=>d.issues.length).length;
+  const gs=S.groups.filter(g=>groupMembers(g).includes('u:'+u.id));
+  const li=a=>a.length?a.join(', '):'<span class="muted">—</span>';
+  return '<div class="card x4" style="margin-top:14px"><h2 style="margin-top:0">'+L('Contexto conectado (Intune · Entra ID · Azure)','Connected context (Intune · Entra ID · Azure)')+'</h2><dl class="kv">'+
+   '<dt>'+L('Funções de administrador','Admin roles')+'</dt><dd>'+li(roles.map(r=>'<a href="#entra/roles/'+r.id+'">'+esc(r.name)+'</a>'))+'</dd>'+
+   '<dt>'+L('Políticas de acesso condicional aplicáveis','Applicable Conditional Access policies')+'</dt><dd>'+li(cas.map(p=>'<a href="#entra/ca">'+esc(p.name.split(' · ')[0])+'</a>'+(p.state==='report'?' <small class="muted">('+L('relatório','report')+')</small>':'')))+'</dd>'+
+   '<dt>'+L('Dispositivos no Intune','Intune devices')+'</dt><dd>'+li(ds.map(d=>'<a href="#device/'+d.id+'">'+esc(d.name)+'</a> '+compPill(d)))+(nc?' <span class="muted">· '+L('o acesso condicional “dispositivo conforme” bloqueia este usuário nesses aparelhos','the “compliant device” CA policy blocks this user on those devices')+'</span>':'')+'</dd>'+
+   '<dt>'+L('Grupos','Groups')+'</dt><dd>'+li(gs.slice(0,6).map(g=>'<a href="#groups">'+esc(g.name)+'</a>'))+(gs.length>6?' +'+(gs.length-6):'')+'</dd>'+
+   '<dt>'+L('Aplicativos atribuídos','Assigned apps')+'</dt><dd>'+li(apps.map(a=>esc(a.name)))+'</dd></dl>'+
+   '<div class="eu-bar" style="margin-top:10px"><a class="btn" href="#entra/user/'+u.id+'">'+L('Abrir no Entra ID','Open in Entra ID')+'</a><a class="btn" href="#entra/ca" data-wi="'+u.id+'">'+L('Testar no What If','Test in What If')+'</a></div></div>';
+};
+const _r=render;
+render=function(){
+  _r.apply(this,arguments);
+  document.body.classList.toggle('rep',/^#reports\/exec-/.test(location.hash||''));
+  const h=location.hash||'',v=$('view');if(!v)return;
+  let m=h.match(/^#entra\/user\/([^\/?]+)$/);
+  if(m&&(UI.eTab||'overview')==='overview'&&!v.querySelector('.x4')){const u=userOf(m[1]);if(u)v.insertAdjacentHTML('beforeend',ctxCard(u))}
+  m=h.match(/^#device\/([^\/?]+)$/);
+  if(m&&!v.querySelector('.x4')){const d=devOf(m[1]),u=d&&userOf(d.user);if(u)v.insertAdjacentHTML('beforeend',ctxCard(u).replace(L('Contexto conectado (Intune · Entra ID · Azure)','Connected context (Intune · Entra ID · Azure)'),L('Identidade do usuário deste dispositivo (Entra ID)','Identity of this device’s user (Entra ID)')))}
+  v.querySelectorAll('a[data-wi]').forEach(a=>{a.onclick=()=>{UI.wi=Object.assign(UI.wi||{app:'o365',loc:'any',dev:'compliant'},{u:a.dataset.wi})}});
+};
+/* login simulado: dispositivo padrão = estado real do aparelho do usuário no Intune */
+const _es=A.entraSim;
+A.entraSim=function(id){_es.apply(this,arguments);const ds=S.devices.filter(d=>d.user===id);const s=$('sgD');if(s){const bad=ds.some(d=>d.issues.length);s.value=!ds.length?'unmanaged':bad?'noncompliant':'compliant'}};
+/* busca global ampliada */
+const _gs=IN.gs;
+IN.gs=function(v){_gs.apply(this,arguments);const q=(v||'').trim().toLowerCase(),box=$('gsr');if(q.length<2)return;
+  const P=S.p3;if(!P)return;const row=(h,t,s)=>'<a data-act="gsGo" data-arg="'+h+'" tabindex="0"><b>'+esc(t)+'</b><small>'+esc(s)+'</small></a>';
+  const g=S.groups.filter(x=>x.name.toLowerCase().includes(q)).slice(0,4).map(x=>row('groups',x.name,L('Grupo','Group'))),
+  c=P.ca.filter(x=>x.name.toLowerCase().includes(q)).slice(0,3).map(x=>row('entra/ca',x.name,L('Acesso condicional (Entra ID)','Conditional Access (Entra ID)'))),
+  a=P.apps.filter(x=>x.name.toLowerCase().includes(q)).slice(0,3).map(x=>row('entra/app/'+x.id,x.name,L('Registro de aplicativo','App registration'))),
+  r=P.roles.filter(x=>(x.name+x.pt).toLowerCase().includes(q)).slice(0,3).map(x=>row('entra/roles/'+x.id,x.name,L('Função de diretório','Directory role'))),
+  z=P.az.vms.filter(x=>(x.name+' '+x.rg).toLowerCase().includes(q)).slice(0,3).map(x=>row('azure/vms',x.name,'Azure VM · '+x.rg)).concat(P.az.rgs.filter(x=>x.name.toLowerCase().includes(q)).slice(0,2).map(x=>row('azure/rgs',x.name,L('Grupo de recursos (Azure)','Resource group (Azure)'))));
+  const all=[].concat(g,c,a,r,z);if(all.length){box.insertAdjacentHTML('beforeend','<h4>'+L('Outros recursos','Other resources')+'</h4>'+all.join(''));box.hidden=false}};
+addEventListener('hashchange',()=>{const b=$('gsr');if(b)b.hidden=true});
+render();
+})();
+</script>
+<script>
+/* ===== v2.4 · MFA com aparelhos (antes/depois, reset completo) + Licenças do usuário ===== */
+(function(){
+const STRONG=['auth','phone','oath','passkey'];
+const dt=t=>t?new Date(t).toLocaleString(lang==='en'?'en-US':'pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):'—';
+const ago2=t=>{const d=Math.max(0,Math.floor((Date.now()-t)/DAY));return d===0?L('hoje','today'):d+' '+L('dia(s) atrás','day(s) ago')};
+const MNm={auth:()=>'Microsoft Authenticator',phone:()=>L('Telefone (SMS/chamada)','Phone (SMS/call)'),email:()=>L('E-mail alternativo','Alternate email'),tap:()=>'Temporary Access Pass',oath:()=>L('Token de hardware (OATH)','Hardware token (OATH)'),passkey:()=>L('Chave de acesso (FIDO2)','Passkey (FIDO2)')};
+const E=()=>S.entra;
+const list=id=>(E().auth[id]=E().auth[id]||[]);
+const osOf=m=>m.type==='auth'?(/iPhone|iPad/.test(m.detail||'')?'iOS 18.2':'Android 15'):m.type==='phone'?'SMS / '+L('chamada','voice'):m.type==='passkey'?'Windows 11':m.type==='oath'?L('Hardware','Hardware'):'—';
+function enrich(u){
+  const e=E();if(!e||!e.auth[u.id])return false;e.x5=e.x5||{};const l=list(u.id);let ch=false;
+  l.forEach(m=>{if(!m.os)m.os=osOf(m);if(!m.lastUse)m.lastUse=Date.now()-Math.floor(H(m.id)*20)*DAY;if(!m.ver&&m.type==='auth')m.ver=(/iPhone/.test(m.detail||'')?'6.8.':'6.8.')+(10+Math.floor(H(m.id+'v')*9))});
+  if(!e.x5[u.id]&&l.length){
+    e.x5[u.id]=1;ch=true;const h=H(u.id+'d2');
+    if(h>.35)l.push({id:uid('m'),type:'auth',detail:['Galaxy S23','iPhone 13','Moto G84','iPad Air'][Math.floor(h*10)%4],at:Date.now()-Math.floor(20+h*150)*DAY,os:'',lastUse:Date.now()-Math.floor(h*40)*DAY});
+    if(h>.7){const d=S.devices.find(x=>x.user===u.id&&x.os==='windows');if(d)l.push({id:uid('m'),type:'passkey',detail:'Windows Hello · '+d.name,at:Date.now()-Math.floor(10+h*60)*DAY,os:'',lastUse:Date.now()-Math.floor(h*10)*DAY})}
+    l.forEach(m=>{if(!m.os)m.os=osOf(m)});
+  }
+  return ch;
+}
+const snap=id=>list(id).map(m=>MNm[m.type]()+(m.detail?' ('+m.detail+')':''));
+const logM=(id,act,b,a)=>{const e=E();e.mlog=e.mlog||{};(e.mlog[id]=e.mlog[id]||[]).unshift({at:Date.now(),act,b,a});e.mlog[id]=e.mlog[id].slice(0,30);save()};
+const sync=u=>{u.mfa=list(u.id).some(m=>STRONG.includes(m.type))};
+/* registra antes/depois nas ações existentes */
+[['entraDelMOk',a=>String(a).split(':')[0],()=>L('Aparelho/método excluído','Device/method deleted')],['entraReregOk',a=>a,()=>L('Exigido novo registro de MFA','Required MFA re-registration')],['entraAddOk',a=>a,()=>L('Método adicionado pelo administrador','Method added by admin')],['entraUserReg',a=>a,()=>L('Usuário registrou o Authenticator','User registered Authenticator')]].forEach(([n,g,t])=>{const o=A[n];if(!o)return;A[n]=function(arg){const id=g(arg),b=snap(id);const r=o.apply(this,arguments);logM(id,t(),b,snap(id));render();return r}});
+
+window.V2METH=function(u){
+  const l=list(u.id),mlog=(E().mlog||{})[u.id]||[];
+  const bar='<div class="eu-bar" style="margin-bottom:10px"><button class="btn danger" type="button" data-act="mReset" data-arg="'+u.id+'">'+L('Redefinir por completo (MFA + sessões + senha)','Full reset (MFA + sessions + password)')+'</button></div>';
+  const pw=E().pwd[u.id];
+  const rows=['<tr><td></td><td><b>'+L('Senha','Password')+'</b></td><td>'+(pw?L('Redefinida por administrador em ','Reset by admin on ')+dt(pw.at)+(pw.must?' · '+L('troca obrigatória','must change'):''):L('Senha de nuvem/sincronizada','Cloud/synced password'))+'</td><td>—</td><td>—</td><td>—</td><td></td></tr>'].concat(l.map(m=>'<tr class="click" data-act="mDet" data-arg="'+u.id+':'+m.id+'"><td>'+(m.def?pill('info',L('Padrão','Default')):'')+'</td><td><b>'+esc(MNm[m.type]())+'</b></td><td>'+esc(m.detail||'—')+'</td><td>'+esc(m.os||'')+'</td><td>'+ago2(m.lastUse||m.at)+'</td><td>'+dt(m.at)+'</td><td><button class="btn sm danger" type="button" data-act="entraDelM" data-arg="'+u.id+':'+m.id+'" aria-label="'+esc(L('Excluir ','Delete ')+MNm[m.type]())+'">'+L('Excluir','Delete')+'</button></td></tr>'));
+  const tbl=table([L('Padrão','Default'),L('Método','Method'),L('Aparelho / detalhe','Device / detail'),L('Sistema','System'),L('Último uso','Last used'),L('Registrado em','Registered'),L('Ações','Actions')],rows);
+  const nDev=l.filter(m=>m.type==='auth'||m.type==='passkey').length;
+  const hist='<h3 style="margin:18px 0 8px;font-size:15px">'+L('Histórico de alterações de MFA (antes → depois)','MFA change history (before → after)')+'</h3>'+table([L('Quando','When'),L('Ação','Action'),L('Antes','Before'),L('Depois','After')],mlog.map(x=>'<tr><td>'+dt(x.at)+'</td><td>'+esc(x.act)+'</td><td>'+(x.b.length?x.b.map(esc).join('<br>'):'<span class="muted">'+L('nenhum','none')+'</span>')+'</td><td>'+(x.a.length?x.a.map(esc).join('<br>'):'<span class="muted">'+L('nenhum','none')+'</span>')+'</td></tr>'),L('Nenhuma alteração registrada nesta sessão de demonstração.','No changes recorded in this demo session.'));
+  return '<p class="muted" style="margin:0 0 10px;font-size:13px"><b>'+l.length+'</b> '+L('método(s) registrado(s), ','method(s) registered, ')+'<b>'+nDev+'</b> '+L('aparelho(s) com Authenticator ou chave. Clique numa linha para ver o aparelho.','device(s) with Authenticator or passkey. Click a row to see the device.')+'</p>'+bar+tbl+hist;
+};
+A.mDet=arg=>{const [uid_,mid]=String(arg).split(':');const u=userOf(uid_),m=list(uid_).find(x=>x.id===mid);if(!m)return;
+  openModal(esc(MNm[m.type]())+' — '+esc(u.name),'<dl class="kv"><dt>'+L('Aparelho / detalhe','Device / detail')+'</dt><dd>'+esc(m.detail||'—')+'</dd><dt>'+L('Sistema','System')+'</dt><dd>'+esc(m.os||'—')+'</dd>'+(m.ver?'<dt>'+L('Versão do aplicativo','App version')+'</dt><dd>'+esc(m.ver)+'</dd>':'')+'<dt>'+L('Registrado em','Registered')+'</dt><dd>'+dt(m.at)+'</dd><dt>'+L('Último uso','Last used')+'</dt><dd>'+dt(m.lastUse)+'</dd><dt>'+L('Padrão','Default')+'</dt><dd>'+(m.def?L('Sim','Yes'):L('Não','No'))+'</dd><dt>'+L('Usuário','User')+'</dt><dd><a href="#entra/user/'+u.id+'" data-act="closeModal">'+esc(u.upn)+'</a></dd></dl><p class="muted" style="font-size:13px;margin:12px 0 0">'+L('Excluir só este aparelho não encerra as sessões já abertas: para isso use “Revogar sessões”. Para tirar todos os aparelhos e a senha de uma vez, use “Redefinir por completo”.','Deleting only this device does not end open sessions: use “Revoke sessions” for that. To remove all devices and the password at once, use “Full reset”.')+'</p>',
+  '<button class="btn" type="button" data-act="closeModal">'+L('Fechar','Close')+'</button>'+(m.def?'':'<button class="btn" type="button" data-act="mDef" data-arg="'+arg+'">'+L('Definir como padrão','Set as default')+'</button>')+'<button class="btn" type="button" data-act="entraRevoke" data-arg="'+uid_+'">'+L('Revogar sessões do usuário','Revoke user sessions')+'</button><button class="btn danger" type="button" data-act="entraDelM" data-arg="'+arg+'">'+L('Excluir','Delete')+'</button>')};
+A.mDef=arg=>{const [uid_,mid]=String(arg).split(':');const b=snap(uid_);list(uid_).forEach(m=>m.def=m.id===mid);const m=list(uid_).find(x=>x.id===mid);closeModal();save();audit(L('Método padrão alterado','Default method changed'),userOf(uid_).upn);logM(uid_,L('Padrão: ','Default: ')+(m?m.detail||MNm[m.type]():''),b,snap(uid_));render()};
+A.mReset=id=>{const u=userOf(id);confirmBox(L('Redefinir por completo','Full reset'),'<b>'+esc(u.name)+'</b><ul style="margin:8px 0 0;padding-left:18px;line-height:1.6"><li>'+L('Exclui todos os aparelhos e métodos de MFA','Deletes all MFA devices and methods')+'</li><li>'+L('Revoga todas as sessões','Revokes all sessions')+'</li><li>'+L('Redefine a senha (temporária, troca obrigatória)','Resets the password (temporary, must change)')+'</li></ul><div class="muted" style="margin-top:8px;font-size:13px">'+L('É o procedimento para celular perdido ou conta suspeita. O usuário precisará registrar o MFA de novo.','Procedure for a lost phone or suspected account. The user must register MFA again.')+'</div>',L('Redefinir tudo','Reset everything'),'mResetOk',id,true)};
+A.mResetOk=id=>{const u=userOf(id),b=snap(id);closeModal();E().auth[id]=[];E().revoked[id]=Date.now();const t=Math.random().toString(36).slice(2,6).toUpperCase()+'-'+Math.random().toString(36).slice(2,8)+'!9a';E().pwd[id]={at:Date.now(),must:true};sync(u);save();audit(L('Redefinição completa: MFA, sessões e senha','Full reset: MFA, sessions and password'),u.upn);logM(id,L('Redefinição completa (MFA + sessões + senha)','Full reset (MFA + sessions + password)'),b,[]);render();openModal(L('Redefinição concluída','Reset complete'),'<p style="margin:0">'+L('Senha temporária (fictícia) de ','Temporary (fictitious) password for ')+'<b>'+esc(u.name)+'</b>:</p><div class="tmp">'+esc(t)+'</div><p class="muted" style="font-size:13px;margin:0">'+L('Troca obrigatória no próximo login. Sessões revogadas e MFA a registrar de novo.','Must change at next sign-in. Sessions revoked and MFA to re-register.')+'</p>','<button class="btn pri" type="button" data-act="closeModal">'+L('Fechar','Close')+'</button>')};
+
+/* ---------- licenças ---------- */
+const SVC={E3:'Exchange Online, SharePoint, Teams, Office Apps, Intune (parte)',F3:L('Exchange, Teams, Office web, SharePoint (frontline)','Exchange, Teams, Office web, SharePoint (frontline)'),EMS:'Intune, Entra ID P1, Azure Information Protection, Defender for Identity',P1:'Acesso condicional, MFA avançado, grupos dinâmicos, autoatendimento de senha',IN1:'Intune: registro, conformidade, aplicativos, configuração',COP:'Microsoft 365 Copilot'};
+const used=k=>S.users.filter(u=>u.lic.includes(k.id)).length;
+const viaGroup=(u,k)=>{const g=S.groups.find(x=>/Licenca/i.test(x.name)&&x.name.toUpperCase().includes(k.id)&&groupMembers(x).includes('u:'+u.id));return g};
+window.V2LIC=function(u){
+  const mine=S.skus.filter(k=>u.lic.includes(k.id)),free=S.skus.filter(k=>!u.lic.includes(k.id));
+  const rows=mine.map(k=>{const g=viaGroup(u,k);return '<tr class="click" data-act="skuDet" data-arg="'+k.id+'"><td><b>'+esc(k.name)+'</b></td><td><code>'+k.id+'</code></td><td>'+(g?L('Herdada do grupo ','Inherited from group ')+esc(g.name):L('Direta','Direct'))+'</td><td>'+pill('ok',L('Ativa','Active'))+'</td><td><button class="btn sm danger" type="button" data-act="licDel" data-arg="'+u.id+':'+k.id+'">'+L('Remover','Remove')+'</button></td></tr>'});
+  const sel='<select id="licSel" style="max-width:360px" aria-label="'+esc(L('Licença','License'))+'">'+free.map(k=>{const a=k.total-used(k);return '<option value="'+k.id+'"'+(a<=0?' disabled':'')+'>'+esc(k.name)+' ('+(a>0?a+' '+L('disponíveis','available'):L('sem licenças','none left'))+')</option>'}).join('')+'</select>';
+  const warn=!u.lic.includes('IN1')&&!u.lic.includes('E3')&&!u.lic.includes('EMS')?'<div class="card" style="border-color:#e6c27a;background:var(--warn-soft);margin-bottom:12px">'+L('Sem Intune Plan 1 (ou E3/EMS) os dispositivos deste usuário não podem ser registrados no Intune.','Without Intune Plan 1 (or E3/EMS) this user’s devices cannot enroll in Intune.')+'</div>':'';
+  return warn+'<div class="eu-bar">'+(free.length?sel+'<button class="btn pri" type="button" data-act="licAdd" data-arg="'+u.id+'">'+IC.plus+L('Atribuir licença','Assign license')+'</button>':'')+'</div>'+table([L('Licença','License'),L('SKU','SKU'),L('Atribuição','Assignment'),L('Estado','Status'),L('Ações','Actions')],rows,L('Sem licenças atribuídas.','No licenses assigned.'))+'<p class="muted" style="font-size:13px">'+L('Clique no nome da licença para ver serviços e quem a usa. Licença herdada de grupo é removida no grupo, não aqui.','Click a license name to see its services and who uses it. Group-inherited licenses are removed on the group, not here.')+'</p>';
+};
+A.licAdd=id=>{const u=userOf(id),k=S.skus.find(x=>x.id===val('licSel'));if(!k)return;if(k.total-used(k)<=0)return toast(L('Sem licenças disponíveis.','No licenses available.'));u.lic.push(k.id);save();audit(L('Licença atribuída: ','License assigned: ')+k.name,u.upn);render();toast(k.name+' → '+u.name)};
+A.licDel=arg=>{const [i,k]=arg.split(':');const u=userOf(i),s=S.skus.find(x=>x.id===k);if(viaGroup(u,s))return toast(L('Licença herdada de grupo: remova o usuário do grupo.','Group-inherited license: remove the user from the group.'));confirmBox(L('Remover licença','Remove license'),esc(s.name)+' — '+esc(u.name)+'<div class="muted" style="margin-top:8px;font-size:13px">'+L('O usuário perde o acesso aos serviços desta licença; dados podem ficar retidos por 30 dias.','The user loses access to this license’s services; data may be retained for 30 days.')+'</div>',L('Remover','Remove'),'licDelOk',arg,true)};
+A.licDelOk=arg=>{const [i,k]=arg.split(':');const u=userOf(i),s=S.skus.find(x=>x.id===k);closeModal();u.lic=u.lic.filter(x=>x!==k);save();audit(L('Licença removida: ','License removed: ')+s.name,u.upn);render()};
+A.skuDet=id=>{const k=S.skus.find(x=>x.id===id),us=S.users.filter(u=>u.lic.includes(id));openModal(esc(k.name),'<dl class="kv"><dt>SKU</dt><dd><code>'+k.id+'</code></dd><dt>'+L('Total comprado','Purchased')+'</dt><dd>'+k.total+'</dd><dt>'+L('Atribuídas','Assigned')+'</dt><dd>'+us.length+'</dd><dt>'+L('Disponíveis','Available')+'</dt><dd>'+(k.total-us.length)+'</dd><dt>'+L('Serviços incluídos','Included services')+'</dt><dd>'+esc(SVC[id]||'—')+'</dd><dt>'+L('Usuários','Users')+'</dt><dd>'+(us.slice(0,12).map(u=>'<a href="#entra/user/'+u.id+'" data-act="closeModal">'+esc(u.name)+'</a>').join(', ')||'—')+(us.length>12?' +'+(us.length-12):'')+'</dd></dl>','<button class="btn pri" type="button" data-act="closeModal">'+L('Fechar','Close')+'</button>')};
+
+const _r=render;
+render=function(){_r.apply(this,arguments);if(S.users.map(enrich).some(Boolean)){save();_r.apply(this,arguments)}};
+render();
+})();
+</script>
 </body>
 </html>

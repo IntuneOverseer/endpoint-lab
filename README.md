@@ -2,45 +2,71 @@
 
 **PT-BR** · [English below](#english)
 
-Simulador de gestão de endpoints no estilo do Microsoft Intune, em **um único arquivo HTML**. Roda direto no navegador, sem instalação, sem servidor e sem conta. Todos os dados são **fictícios** e ficam salvos só no seu navegador.
+Simulador de administração de endpoints e identidade (**Intune, Microsoft Entra ID e Azure básico**), em **um único arquivo HTML**. Roda direto no navegador, sem instalação, sem servidor e sem conta. Todos os dados são **fictícios** e ficam salvos só no seu navegador.
 
-## Para que serve
+> **Projeto para estudo e demonstração.** Não é produto Microsoft e não administra nenhum ambiente real.
 
-- **Apresentar as principais funcionalidades do Intune** de forma visual e prática, sem depender de um tenant real.
-- **Treinamento**: ensinar grupos, implantação de aplicativos, anéis de atualização, KBs mensais, registro de dispositivos (Autopilot) e relatórios, sem risco para o ambiente de produção.
-- **Apresentação em ambiente corporativo**: demonstrar o fluxo de ponta a ponta (grupo, deploy, anel, relatório executivo) em reuniões, workshops e compartilhamento de tela.
-- **Portfólio e entrevistas**: mostrar o raciocínio de administração de endpoints funcionando, em cerca de 10 minutos.
+## Por que existe
+
+Montar um ambiente real de Intune, Entra ID e Azure para estudar ou ensaiar é **complexo e custa dinheiro**: licenças, tenant, dispositivos físicos ou máquinas virtuais, tempo de configuração e risco de mexer no que não deve. O Endpoint Lab nasceu dessa dificuldade: um simulador que reproduz as **principais funções de um administrador de endpoints** de forma visual e segura, sem custo e sem precisar subir nada. Ele mostra o essencial (não é uma cópia completa do produto) e serve para **estudantes e profissionais da área** treinarem, revisarem conceitos e apresentarem o raciocínio.
+
+## Para quem
+
+- **Estudantes** de infraestrutura e segurança que querem ver o fluxo antes de ter acesso a um tenant.
+- **Profissionais** que querem revisar a plataforma, ensaiar um procedimento ou preparar uma entrevista.
+- **Instrutores e equipes** que precisam de uma demonstração por compartilhamento de tela, sem risco para produção.
+
+## Funções principais de administrador de endpoints
+
+| Portal | O que você pratica |
+| --- | --- |
+| **Intune · Dispositivos** | Lista por plataforma (Windows, iOS/iPadOS, macOS, Android, Linux), conformidade, configuração, **ações de dispositivo** (sincronizar, reiniciar, renomear, retirar, apagar, Fresh Start, varredura Defender, girar chaves BitLocker, coletar diagnóstico), ações em massa e histórico de ações |
+| **Intune · Scripts e remediações** | Assistentes passo a passo (Básico, Configurações, Escopo, Atribuições, Revisão), modelos prontos, verificação do script e agenda da remediação |
+| **Intune · Atualizações do Windows** | Qualidade (B, D, OOB) x recurso, 24H2/25H2/26H2, KBs reais por mês, **anéis de atualização**, pacotes mensais (Patch Tuesday), liberação por anel |
+| **Intune · Registro** | Windows Autopilot, perfis de implantação, página de status do registro, restrições |
+| **Intune · Aplicativos, Grupos, Segurança** | Implantação de apps, grupos estáticos e dinâmicos, Defender (vulnerabilidades, exposição, recomendações) |
+| **Entra ID · Usuários** | Redefinir senha, **revogar sessões**, **exigir novo registro de MFA**, bloquear login, **aparelhos e métodos de MFA** (Authenticator, telefone, chave de acesso, Temporary Access Pass), **redefinição completa**, histórico antes/depois, **licenças atribuídas** |
+| **Entra ID · Acesso condicional** | Políticas (MFA, dispositivo conforme, bloqueio por local), estados Ativada/Somente relatório/Desativada e simulador **What If** ligado ao login simulado |
+| **Entra ID · Funções e aplicativos** | Funções de administrador (atribuir e remover), registros de aplicativo (ID do cliente, segredos, permissões de API, consentimento do administrador) e aplicativos empresariais |
+| **Entra ID · Logs** | Logs de entrada com códigos reais (50072, 50173, 53003, entre outros) e logs de auditoria |
+| **Azure (básico)** | Grupos de recursos, máquinas virtuais (iniciar, parar, desalocar, excluir) e custo estimado |
+| **Relatórios** | Executivos de Windows e Linux (PDF e CSV), gerados do estado da demonstração |
+
+Os portais são **interligados**: o mesmo usuário aparece no Entra, no Intune e na pesquisa global; o estado de conformidade do dispositivo no Intune influencia o acesso condicional, e a ficha do usuário mostra funções, políticas aplicáveis, dispositivos, grupos e licenças.
 
 ## Como usar
 
 1. Abra o site: https://intuneoverseer.github.io/endpoint-lab/
 2. Ou baixe o `index.html` (ou o arquivo da página de Releases) e abra no Chrome ou Edge. Funciona offline.
-3. O botão **Restaurar demonstração**, no rodapé do menu lateral, volta tudo ao estado inicial.
+3. Troque de portal pelo ícone de grade no canto superior esquerdo (Intune, Entra ID, Azure).
+4. **Restaurar demonstração** (rodapé do menu lateral) volta tudo ao estado inicial.
 
-## Principais áreas
+## Roteiros de demonstração
 
-| Área | O que mostra |
-| --- | --- |
-| Dispositivos | Lista por plataforma (Windows, iOS/iPadOS, macOS, Android, Linux), conformidade, configuração, scripts e remediações |
-| Atualizações do Windows | Atualizações de qualidade (B, D e OOB), diferença entre qualidade e recurso, versões 24H2, 25H2 e 26H2, KBs reais por mês, anéis de atualização |
-| KBs mensais | KBs fictícios para listar dispositivos, validar, liberar por anel e gerar relatório |
-| Registro (Enrollment) | Windows Autopilot e restrições de registro |
-| Aplicativos e Grupos | Implantação, grupos estáticos e dinâmicos |
-| Segurança (Defender) | Vulnerabilidades, exposição e recomendações |
-| Relatórios | Distribuição de atualizações e **relatórios executivos de Windows e Linux** (PDF e CSV, gerados a partir do estado da demonstração) |
-| Extras | Favoritos no menu, português e inglês, tema azul (Microsoft) e tema vermelho, tema sempre claro |
-
-## Roteiro de demonstração (cerca de 10 minutos)
-
+**Dispositivos e atualizações (cerca de 10 minutos)**
 1. Criar um **grupo** de dispositivos.
 2. Fazer um **deploy** para esse grupo.
-3. Criar o **anel de atualização** que vai receber as atualizações.
-4. Em **KBs mensais**, validar e liberar o KB de demonstração por anel.
-5. Gerar o **relatório executivo** em PDF (botão Imprimir / Salvar PDF).
+3. Criar o **anel de atualização**.
+4. Em **KBs mensais**, validar e liberar o KB por anel.
+5. Gerar o **relatório executivo** em PDF.
+
+**Identidade (cerca de 10 minutos)**
+1. No Entra ID, abrir um usuário sem MFA e **simular um login**: o acesso condicional pede o registro (50072).
+2. **Registrar o Authenticator** e entrar de novo.
+3. **Revogar sessões** e ver o erro 50173 no próximo login.
+4. Criar uma política de acesso condicional em **Somente relatório** e testar no **What If**.
+5. Usar **Redefinir por completo** num usuário (celular perdido) e conferir o antes/depois.
+
+## Limites (leia)
+
+- É um **simulador simplificado**: mostra as principais funções, não todas, e não reproduz a interface ou o comportamento completos dos serviços reais.
+- Nenhuma ação toca em ambiente real; tudo acontece no seu navegador.
+- Mensagens, códigos e fluxos foram baseados na documentação pública da Microsoft, mas **podem mudar**; confirme na documentação oficial antes de citar ou de agir em produção.
+- Os caminhos de log citados nos assistentes de script devem ser conferidos em um dispositivo real.
 
 ## Aviso
 
-Projeto independente e educacional. **Não é um produto Microsoft** e não tem afiliação, patrocínio ou endosso da Microsoft. Microsoft, Intune, Windows, Entra e Defender são marcas de seus respectivos proprietários e aparecem apenas para identificar as funções que o simulador demonstra. Todos os dispositivos, usuários, KBs de demonstração e números são fictícios. Os KBs reais da tela "Atualizações do Windows" servem de referência e vêm da documentação pública da Microsoft; confirme no site oficial antes de citar.
+Projeto independente e educacional. **Não é um produto Microsoft** e não tem afiliação, patrocínio ou endosso da Microsoft. Microsoft, Intune, Windows, Entra, Azure e Defender são marcas de seus respectivos proprietários e aparecem apenas para identificar as funções que o simulador demonstra. Todos os dispositivos, usuários, KBs de demonstração e números são fictícios. Os KBs reais da tela "Atualizações do Windows" servem de referência e vêm da documentação pública da Microsoft; confirme no site oficial antes de citar.
 
 ## Licença
 
@@ -54,43 +80,71 @@ Desenvolvido por **KaLeK** (William Santos).
 
 ## English
 
-Endpoint management simulator in the style of Microsoft Intune, in **a single HTML file**. It runs straight in the browser: no install, no server, no account. All data is **fictitious** and stays only in your browser.
+Endpoint and identity administration simulator (**Intune, Microsoft Entra ID and basic Azure**) in **a single HTML file**. It runs straight in the browser: no install, no server, no account. All data is **fictitious** and stays only in your browser.
 
-### What it is for
+> **A project for study and demonstration.** Not a Microsoft product; it does not manage any real environment.
 
-- **Presenting the main Intune features** visually and hands-on, without needing a real tenant.
-- **Training**: teach groups, app deployment, update rings, monthly KBs, device enrollment (Autopilot) and reports, with no risk to production.
-- **Corporate presentations**: demo the end-to-end flow (group, deploy, ring, executive report) in meetings, workshops and screen shares.
-- **Portfolio and interviews**: show endpoint administration reasoning working, in about 10 minutes.
+### Why it exists
+
+Building a real Intune, Entra ID and Azure environment to study or rehearse is **complex and costs money**: licenses, a tenant, physical devices or virtual machines, setup time, and the risk of breaking something. Endpoint Lab was born from that difficulty: a simulator that reproduces the **main tasks of an endpoint administrator** visually and safely, at no cost and with nothing to deploy. It shows the essentials (it is not a full copy of the product) and helps **students and professionals** practice, review concepts and present their reasoning.
+
+### Who it is for
+
+- **Students** of infrastructure and security who want to see the flow before having access to a tenant.
+- **Professionals** who want to review the platform, rehearse a procedure or prepare for an interview.
+- **Trainers and teams** who need a screen-share demo with no risk to production.
+
+### Main endpoint administrator functions
+
+| Portal | What you practice |
+| --- | --- |
+| **Intune · Devices** | Lists by platform (Windows, iOS/iPadOS, macOS, Android, Linux), compliance, configuration, **device actions** (sync, restart, rename, retire, wipe, Fresh Start, Defender scan, rotate BitLocker keys, collect diagnostics), bulk actions and action history |
+| **Intune · Scripts and remediations** | Step-by-step wizards (Basics, Settings, Scope, Assignments, Review), ready templates, script checker and remediation schedule |
+| **Intune · Windows updates** | Quality (B, D, OOB) vs feature, 24H2/25H2/26H2, real KBs per month, **update rings**, monthly packages (Patch Tuesday), release by ring |
+| **Intune · Enrollment** | Windows Autopilot, deployment profiles, enrollment status page, restrictions |
+| **Intune · Apps, Groups, Security** | App deployment, static and dynamic groups, Defender (vulnerabilities, exposure, recommendations) |
+| **Entra ID · Users** | Reset password, **revoke sessions**, **require MFA re-registration**, block sign-in, **MFA devices and methods** (Authenticator, phone, passkey, Temporary Access Pass), **full reset**, before/after history, **assigned licenses** |
+| **Entra ID · Conditional Access** | Policies (MFA, compliant device, location block), On/Report-only/Off states and a **What If** simulator tied to the simulated sign-in |
+| **Entra ID · Roles and apps** | Admin roles (assign and remove), app registrations (client ID, secrets, API permissions, admin consent) and enterprise applications |
+| **Entra ID · Logs** | Sign-in logs with real codes (50072, 50173, 53003, among others) and audit logs |
+| **Azure (basic)** | Resource groups, virtual machines (start, stop, deallocate, delete) and estimated cost |
+| **Reports** | Windows and Linux executive reports (PDF and CSV) built from the demo state |
+
+The portals are **linked**: the same user appears in Entra, Intune and global search; device compliance in Intune affects Conditional Access, and the user page shows roles, applicable policies, devices, groups and licenses.
 
 ### How to use
 
 1. Open the site: https://intuneoverseer.github.io/endpoint-lab/
 2. Or download `index.html` (or the file from the Releases page) and open it in Chrome or Edge. It works offline.
-3. **Restore demo** (sidebar footer) resets everything to the initial state.
+3. Switch portals with the grid icon at the top left (Intune, Entra ID, Azure).
+4. **Restore demo** (sidebar footer) resets everything to the initial state.
 
-### Main areas
+### Demo scripts
 
-- **Devices**: lists by platform, compliance, configuration, scripts and remediations.
-- **Windows updates**: quality updates (B, D, OOB), quality vs feature, 24H2/25H2/26H2, real KBs per month, update rings.
-- **Monthly KBs**: fictitious KBs to list devices, validate, release by ring and report.
-- **Enrollment**: Windows Autopilot and enrollment restrictions.
-- **Apps and Groups**: deployment, static and dynamic groups.
-- **Security (Defender)**: vulnerabilities, exposure and recommendations.
-- **Reports**: update distribution and **Windows and Linux executive reports** (PDF and CSV, built from the live demo state).
-- **Extras**: favorites in the menu, Portuguese and English, blue (Microsoft) and red themes, always-light UI.
-
-### Demo script (about 10 minutes)
-
+**Devices and updates (about 10 minutes)**
 1. Create a device **group**.
 2. Run a **deploy** to that group.
-3. Create the **update ring** that will receive updates.
-4. In **Monthly KBs**, validate and release the demo KB by ring.
-5. Generate the **executive report** as PDF (Print / Save PDF button).
+3. Create the **update ring**.
+4. In **Monthly KBs**, validate and release the KB by ring.
+5. Generate the **executive report** as PDF.
+
+**Identity (about 10 minutes)**
+1. In Entra ID, open a user without MFA and **simulate a sign-in**: Conditional Access asks for registration (50072).
+2. **Register Authenticator** and sign in again.
+3. **Revoke sessions** and see error 50173 on the next sign-in.
+4. Create a Conditional Access policy in **Report-only** and test it in **What If**.
+5. Use **Full reset** on a user (lost phone) and check the before/after.
+
+### Limits (please read)
+
+- It is a **simplified simulator**: it shows the main functions, not all of them, and does not reproduce the full interface or behavior of the real services.
+- No action touches a real environment; everything happens in your browser.
+- Messages, codes and flows are based on Microsoft's public documentation but **may change**; confirm in the official documentation before quoting or acting in production.
+- The log paths mentioned in the script wizards should be verified on a real device.
 
 ### Disclaimer
 
-Independent educational project. **Not a Microsoft product**, and not affiliated with, sponsored or endorsed by Microsoft. Microsoft, Intune, Windows, Entra and Defender are trademarks of their respective owners and are used only to identify the features the simulator demonstrates. All devices, users, demo KBs and numbers are fictitious. The real KBs on the "Windows updates" screen are a reference taken from Microsoft's public documentation; confirm on the official site before quoting.
+Independent educational project. **Not a Microsoft product**, and not affiliated with, sponsored or endorsed by Microsoft. Microsoft, Intune, Windows, Entra, Azure and Defender are trademarks of their respective owners and are used only to identify the features the simulator demonstrates. All devices, users, demo KBs and numbers are fictitious. The real KBs on the "Windows updates" screen are a reference taken from Microsoft's public documentation; confirm on the official site before quoting.
 
 ### License
 

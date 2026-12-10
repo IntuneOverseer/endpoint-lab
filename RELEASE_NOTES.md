@@ -1,3 +1,43 @@
+# Endpoint Lab v2.4.0
+
+## English
+
+**Study and demo simulator for endpoint administrators.** Endpoint Lab exists because building a real Intune, Entra ID and Azure environment is complex and costly. It reproduces the main administrator tasks in a single offline HTML file, with fictitious data, so students and professionals can practice without deploying anything. It shows the essentials, not the whole product.
+
+What is new since v1.9.1:
+- **Two more portals** with a switcher: Microsoft Entra ID and a basic Azure (resource groups, VMs, estimated cost). Light, gray "portal" theme.
+- **Entra users**: reset password, revoke sessions, require MFA re-registration, block sign-in, MFA devices and methods, full reset, before/after history, assigned licenses, sign-in and audit logs with real error codes.
+- **Conditional Access** with a What If tool tied to the simulated sign-in (device compliance from Intune is considered), **admin roles**, **app registrations** and enterprise applications.
+- **Intune device actions** (single and bulk) with history, and **step-by-step wizards** for platform scripts and remediations with templates and a script checker.
+- **Linked portals**: global search, connected-context card on user and device pages.
+- **Executive reports** with a new header; no global bar when printing.
+- Layout fixes: modals now open above the header; narrow-screen text wrapping.
+
+Notes:
+- Not a Microsoft product; no affiliation. Messages, codes and flows follow public Microsoft documentation and may change; confirm before acting in production. Log paths in the script wizards should be verified on a real device.
+- On a new Windows PC, the browser may show a security warning (SmartScreen) for a downloaded HTML file. It is a single local file with no installer. Choose "Keep" in the download bar, then open it with Chrome or Edge, or use the GitHub Pages site.
+- SHA-256 of index.html: 1fbe11c2e313c6763d62b87df6b3c3e5b19cd1ff84df68ab61725a2f807069d1
+
+## Português
+
+**Simulador de estudo e demonstração para administradores de endpoints.** O Endpoint Lab existe porque montar um ambiente real de Intune, Entra ID e Azure é complexo e custa caro. Ele reproduz as principais tarefas do administrador em um único arquivo HTML offline, com dados fictícios, para estudantes e profissionais praticarem sem subir nada. Mostra o essencial, não o produto inteiro.
+
+Novidades desde a v1.9.1:
+- **Mais dois portais** com seletor: Microsoft Entra ID e um Azure básico (grupos de recursos, VMs, custo estimado). Tema "portal" cinza claro.
+- **Usuários do Entra**: redefinir senha, revogar sessões, exigir novo registro de MFA, bloquear login, aparelhos e métodos de MFA, redefinição completa, histórico antes/depois, licenças atribuídas, logs de entrada e auditoria com códigos de erro reais.
+- **Acesso condicional** com ferramenta What If ligada ao login simulado (considera a conformidade do dispositivo no Intune), **funções de administrador**, **registros de aplicativo** e aplicativos empresariais.
+- **Ações de dispositivo no Intune** (individuais e em massa) com histórico, e **assistentes passo a passo** para scripts de plataforma e remediações, com modelos e verificador de script.
+- **Portais interligados**: pesquisa global e cartão de contexto conectado nas páginas de usuário e dispositivo.
+- **Relatórios executivos** com cabeçalho novo; sem a barra global ao imprimir.
+- Correções de layout: janelas abrem acima do cabeçalho; quebra de texto em telas estreitas.
+
+Observações:
+- Não é produto Microsoft; sem afiliação. Mensagens, códigos e fluxos seguem a documentação pública da Microsoft e podem mudar; confirme antes de agir em produção. Os caminhos de log dos assistentes de script devem ser conferidos em um dispositivo real.
+- Em um Windows novo, o navegador pode mostrar um aviso de segurança (SmartScreen) para um HTML baixado. É um único arquivo local, sem instalador. Escolha "Manter" na barra de downloads e abra no Chrome ou no Edge, ou use o site do GitHub Pages.
+- SHA-256 do index.html: 1fbe11c2e313c6763d62b87df6b3c3e5b19cd1ff84df68ab61725a2f807069d1
+
+---
+
 # Endpoint Lab v1.9.1
 
 ## English
