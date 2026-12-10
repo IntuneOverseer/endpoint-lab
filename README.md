@@ -23,6 +23,10 @@ Simulador de administração de endpoints e identidade (**Intune, Microsoft Entr
 <td width="50%" valign="top"><img src="img/5-azure-vms-v2.4.0.png" alt="Azure básico: máquinas virtuais, iniciar, parar e desalocar"><br><sub>Azure básico: máquinas virtuais, iniciar, parar e desalocar</sub></td>
 <td></td>
 </tr>
+<tr>
+<td width="50%" valign="top"><img src="img/6-caca-avancada-v2.6.0.png" alt="Caça avançada em KQL: processo que mais gera arquivos"><br><sub>Caça avançada: o processo que mais gera arquivos</sub></td>
+<td width="50%" valign="top"><img src="img/7-servidor-cpu-v2.6.0.png" alt="Servidor com CPU alta: consumo cai depois da exclusão"><br><sub>Servidor: consumo do antivírus cai após a exclusão estreita</sub></td>
+</tr>
 </table>
 
 ## Por que existe
@@ -44,6 +48,8 @@ Montar um ambiente real de Intune, Entra ID e Azure para estudar ou ensaiar é *
 | **Intune · Atualizações do Windows** | Qualidade (B, D, OOB) x recurso, 24H2/25H2/26H2, KBs reais por mês, **anéis de atualização**, pacotes mensais (Patch Tuesday), liberação por anel |
 | **Intune · Registro** | Windows Autopilot, perfis de implantação, página de status do registro, restrições |
 | **Intune · Aplicativos, Grupos, Segurança** | Implantação de apps, grupos estáticos e dinâmicos, Defender (vulnerabilidades, exposição, recomendações) |
+| **Defender · Antivírus e proteção** | **Exclusões** por caminho, extensão e processo (com aviso de risco e motivo obrigatório), **indicadores (IoC)** de arquivo, certificado, IP, URL e domínio com a **ordem de avaliação** do Defender, **regras de firewall** (limite de 150 por perfil, falha do perfil inteiro) |
+| **Defender · Investigação** | **Caça avançada** com KQL (tabelas fictícias DeviceProcessEvents, DeviceFileEvents, DeviceNetworkEvents, DeviceLogonEvents, DeviceEvents, DeviceInfo), **pesquisa de entidades** (hash, IP, URL, conta, dispositivo), **analisador de desempenho** do antivírus e o cenário do **servidor com CPU alta** |
 | **Entra ID · Usuários** | Redefinir senha, **revogar sessões**, **exigir novo registro de MFA**, bloquear login, **aparelhos e métodos de MFA** (Authenticator, telefone, chave de acesso, Temporary Access Pass), **redefinição completa**, histórico antes/depois, **licenças atribuídas** |
 | **Entra ID · Acesso condicional** | Políticas (MFA, dispositivo conforme, bloqueio por local), estados Ativada/Somente relatório/Desativada e simulador **What If** ligado ao login simulado |
 | **Entra ID · Funções e aplicativos** | Funções de administrador (atribuir e remover), registros de aplicativo (ID do cliente, segredos, permissões de API, consentimento do administrador) e aplicativos empresariais |
@@ -69,6 +75,14 @@ Os portais são **interligados**: o mesmo usuário aparece no Entra, no Intune e
 4. Em **KBs mensais**, validar e liberar o KB por anel.
 5. Gerar o **relatório executivo** em PDF.
 
+**Servidor com CPU alta (cerca de 10 minutos)**
+1. Em **Segurança (Defender) > Desempenho do antivírus**, ver o alerta do servidor LAB-SRV-ARQ01 (CPU alta pelo antivírus).
+2. Na **Caça avançada**, rodar as consultas 1 e 2 e achar o processo e a pasta que mais geram arquivos.
+3. Em **Antivírus · Exclusões**, criar a exclusão de **caminho** mais estreita (a pasta de staging). Testar também um caminho perigoso, como `D:\`, e ler o aviso.
+4. Voltar ao **Desempenho** e conferir que o consumo caiu.
+5. **Contraprova:** remover a exclusão e ver o consumo subir de novo.
+6. Em **Indicadores**, ver o falso positivo do LabInventario.exe e criar o indicador de permissão (isso resolve o bloqueio, não o consumo).
+
 **Identidade (cerca de 10 minutos)**
 1. No Entra ID, abrir um usuário sem MFA e **simular um login**: o acesso condicional pede o registro (50072).
 2. **Registrar o Authenticator** e entrar de novo.
@@ -82,6 +96,8 @@ Os portais são **interligados**: o mesmo usuário aparece no Entra, no Intune e
 - Nenhuma ação toca em ambiente real; tudo acontece no seu navegador.
 - Mensagens, códigos e fluxos foram baseados na documentação pública da Microsoft, mas **podem mudar**; confirme na documentação oficial antes de citar ou de agir em produção.
 - Os caminhos de log citados nos assistentes de script devem ser conferidos em um dispositivo real.
+- O consumo de CPU do servidor é um **modelo simplificado** para o exercício. O KQL é um subconjunto (where, project, extend, summarize, top, take, sort, count, distinct). A tabela real `DeviceFileEvents` não registra leitura de arquivos; o simulador usa criação e modificação como medida de carga.
+- **Exclusão reduz a proteção.** Use só para resolver um problema específico e com o menor escopo possível.
 
 ## Aviso
 
@@ -120,6 +136,10 @@ Endpoint and identity administration simulator (**Intune, Microsoft Entra ID and
 <td width="50%" valign="top"><img src="img/5-azure-vms-v2.4.0.png" alt="Basic Azure: virtual machines, start, stop and deallocate"><br><sub>Basic Azure: virtual machines, start, stop and deallocate</sub></td>
 <td></td>
 </tr>
+<tr>
+<td width="50%" valign="top"><img src="img/6-caca-avancada-v2.6.0.png" alt="Advanced hunting in KQL: the process generating the most files"><br><sub>Advanced hunting: the process generating the most files</sub></td>
+<td width="50%" valign="top"><img src="img/7-servidor-cpu-v2.6.0.png" alt="Server with high CPU: usage drops after the exclusion"><br><sub>Server: antivirus usage drops after the narrow exclusion</sub></td>
+</tr>
 </table>
 
 ### Why it exists
@@ -141,6 +161,8 @@ Building a real Intune, Entra ID and Azure environment to study or rehearse is *
 | **Intune · Windows updates** | Quality (B, D, OOB) vs feature, 24H2/25H2/26H2, real KBs per month, **update rings**, monthly packages (Patch Tuesday), release by ring |
 | **Intune · Enrollment** | Windows Autopilot, deployment profiles, enrollment status page, restrictions |
 | **Intune · Apps, Groups, Security** | App deployment, static and dynamic groups, Defender (vulnerabilities, exposure, recommendations) |
+| **Defender · Antivirus and protection** | **Exclusions** by path, extension and process (risk warning and required reason), **indicators (IoC)** for file, certificate, IP, URL and domain with Defender's **evaluation order**, **firewall rules** (150-rule limit per profile, whole-profile failure) |
+| **Defender · Investigation** | **Advanced hunting** with KQL (fictitious tables DeviceProcessEvents, DeviceFileEvents, DeviceNetworkEvents, DeviceLogonEvents, DeviceEvents, DeviceInfo), **entity search** (hash, IP, URL, account, device), antivirus **performance analyzer** and the **server with high CPU** scenario |
 | **Entra ID · Users** | Reset password, **revoke sessions**, **require MFA re-registration**, block sign-in, **MFA devices and methods** (Authenticator, phone, passkey, Temporary Access Pass), **full reset**, before/after history, **assigned licenses** |
 | **Entra ID · Conditional Access** | Policies (MFA, compliant device, location block), On/Report-only/Off states and a **What If** simulator tied to the simulated sign-in |
 | **Entra ID · Roles and apps** | Admin roles (assign and remove), app registrations (client ID, secrets, API permissions, admin consent) and enterprise applications |
@@ -166,6 +188,14 @@ The portals are **linked**: the same user appears in Entra, Intune and global se
 4. In **Monthly KBs**, validate and release the KB by ring.
 5. Generate the **executive report** as PDF.
 
+**Server with high CPU (about 10 minutes)**
+1. In **Security (Defender) > Antivirus performance**, see the alert for server LAB-SRV-ARQ01 (high CPU from the antivirus).
+2. In **Advanced hunting**, run queries 1 and 2 and find the process and folder that generate the most files.
+3. In **Antivirus · Exclusions**, create the narrowest **path** exclusion (the staging folder). Also try a dangerous path such as `D:\` and read the warning.
+4. Go back to **Performance** and check that usage dropped.
+5. **Counter-proof:** remove the exclusion and watch usage climb again.
+6. In **Indicators**, see the LabInventario.exe false positive and create the allow indicator (it fixes the block, not the CPU usage).
+
 **Identity (about 10 minutes)**
 1. In Entra ID, open a user without MFA and **simulate a sign-in**: Conditional Access asks for registration (50072).
 2. **Register Authenticator** and sign in again.
@@ -179,6 +209,8 @@ The portals are **linked**: the same user appears in Entra, Intune and global se
 - No action touches a real environment; everything happens in your browser.
 - Messages, codes and flows are based on Microsoft's public documentation but **may change**; confirm in the official documentation before quoting or acting in production.
 - The log paths mentioned in the script wizards should be verified on a real device.
+- The server CPU usage is a **simplified model** for the exercise. KQL is a subset (where, project, extend, summarize, top, take, sort, count, distinct). The real `DeviceFileEvents` table does not record file reads; the simulator uses creation and modification as the load measure.
+- **An exclusion lowers protection.** Use it only to fix a specific problem, with the smallest possible scope.
 
 ### Disclaimer
 
