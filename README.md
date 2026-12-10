@@ -6,6 +6,25 @@ Simulador de administração de endpoints e identidade (**Intune, Microsoft Entr
 
 > **Projeto para estudo e demonstração.** Não é produto Microsoft e não administra nenhum ambiente real.
 
+<p align="center"><a href="https://intuneoverseer.github.io/endpoint-lab/"><img src="img/clique-aqui-pt-v2.4.0.png" alt="Clique aqui para ver como o simulador funciona" width="100%"></a></p>
+
+## Veja o simulador
+
+<table>
+<tr>
+<td width="50%" valign="top"><img src="img/1-intune-dashboard-v2.4.0.png" alt="Início do portal Intune: dispositivos, conformidade e atalhos de demonstração"><br><sub>Início do portal Intune: dispositivos, conformidade e atalhos de demonstração</sub></td>
+<td width="50%" valign="top"><img src="img/2-device-context-v2.4.0.png" alt="Dispositivo com ações, aplicativos, scripts e KBs"><br><sub>Dispositivo com ações, aplicativos, scripts e KBs</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="img/3-conditional-access-v2.4.0.png" alt="Acesso condicional com simulador What If"><br><sub>Acesso condicional com simulador What If</sub></td>
+<td width="50%" valign="top"><img src="img/4-mfa-methods-v2.4.0.png" alt="Entra ID: aparelhos e métodos de MFA, com histórico antes/depois"><br><sub>Entra ID: aparelhos e métodos de MFA, com histórico antes/depois</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="img/5-azure-vms-v2.4.0.png" alt="Azure básico: máquinas virtuais, iniciar, parar e desalocar"><br><sub>Azure básico: máquinas virtuais, iniciar, parar e desalocar</sub></td>
+<td></td>
+</tr>
+</table>
+
 ## Por que existe
 
 Montar um ambiente real de Intune, Entra ID e Azure para estudar ou ensaiar é **complexo e custa dinheiro**: licenças, tenant, dispositivos físicos ou máquinas virtuais, tempo de configuração e risco de mexer no que não deve. O Endpoint Lab nasceu dessa dificuldade: um simulador que reproduz as **principais funções de um administrador de endpoints** de forma visual e segura, sem custo e sem precisar subir nada. Ele mostra o essencial (não é uma cópia completa do produto) e serve para **estudantes e profissionais da área** treinarem, revisarem conceitos e apresentarem o raciocínio.
@@ -83,6 +102,25 @@ Desenvolvido por **KaLeK** (William Santos).
 Endpoint and identity administration simulator (**Intune, Microsoft Entra ID and basic Azure**) in **a single HTML file**. It runs straight in the browser: no install, no server, no account. All data is **fictitious** and stays only in your browser.
 
 > **A project for study and demonstration.** Not a Microsoft product; it does not manage any real environment.
+
+<p align="center"><a href="https://intuneoverseer.github.io/endpoint-lab/"><img src="img/clique-aqui-en-v2.4.0.png" alt="Click here to see how the simulator works" width="100%"></a></p>
+
+### See the simulator
+
+<table>
+<tr>
+<td width="50%" valign="top"><img src="img/1-intune-dashboard-v2.4.0.png" alt="Intune home: devices, compliance and demo shortcuts"><br><sub>Intune home: devices, compliance and demo shortcuts</sub></td>
+<td width="50%" valign="top"><img src="img/2-device-context-v2.4.0.png" alt="Device page with actions, apps, scripts and KBs"><br><sub>Device page with actions, apps, scripts and KBs</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="img/3-conditional-access-v2.4.0.png" alt="Conditional Access with the What If simulator"><br><sub>Conditional Access with the What If simulator</sub></td>
+<td width="50%" valign="top"><img src="img/4-mfa-methods-v2.4.0.png" alt="Entra ID: MFA devices and methods, with before/after history"><br><sub>Entra ID: MFA devices and methods, with before/after history</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="img/5-azure-vms-v2.4.0.png" alt="Basic Azure: virtual machines, start, stop and deallocate"><br><sub>Basic Azure: virtual machines, start, stop and deallocate</sub></td>
+<td></td>
+</tr>
+</table>
 
 ### Why it exists
 
