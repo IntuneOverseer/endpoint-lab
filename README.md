@@ -2,7 +2,7 @@
 
 **PT-BR** · [English below](#english)
 
-Simulador de administração de endpoints e identidade (**Intune, Microsoft Entra ID e Azure básico**), em **um único arquivo HTML**. Roda direto no navegador, sem instalação, sem servidor e sem conta. Todos os dados são **fictícios** e ficam salvos só no seu navegador.
+Simulador de administração de endpoints e identidade (**Intune, Microsoft Entra ID, Exchange Online, SharePoint Online e Azure básico**), em **um único arquivo HTML**. Roda direto no navegador, sem instalação, sem servidor e sem conta. Todos os dados são **fictícios** e ficam salvos só no seu navegador.
 
 > **Projeto para estudo e demonstração.** Não é produto Microsoft e não administra nenhum ambiente real.
 
@@ -116,7 +116,7 @@ Desenvolvido por **KaLeK** (William Santos).
 
 ## English
 
-Endpoint and identity administration simulator (**Intune, Microsoft Entra ID and basic Azure**) in **a single HTML file**. It runs straight in the browser: no install, no server, no account. All data is **fictitious** and stays only in your browser.
+Endpoint and identity administration simulator (**Intune, Microsoft Entra ID, Exchange Online, SharePoint Online and basic Azure**) in **a single HTML file**. It runs straight in the browser: no install, no server, no account. All data is **fictitious** and stays only in your browser.
 
 > **A project for study and demonstration.** Not a Microsoft product; it does not manage any real environment.
 

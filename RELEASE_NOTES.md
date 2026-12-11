@@ -1,19 +1,27 @@
-# Endpoint Lab v2.6.2
+# Endpoint Lab v2.9.0
 
 ## English
 
-**English mode is now fully English, and global search starts at the first letter.**
-- **EN means English everywhere:** demo users' job titles and departments, group, app, policy, profile, ring, script and remediation names and descriptions, firewall rules, directory-role descriptions, sample PowerShell scripts, KQL sample queries and result column names, accessibility labels and the theme list. Switching back to PT restores the Portuguese text.
-- **Global search** now answers from the **first letter**, matches the exact text shown on screen (accent-insensitive) and ranks names that start with what you typed first. It covers users, devices, groups, apps, scripts, remediations, compliance policies, configuration profiles, Conditional Access, app registrations, roles and Azure. Enter opens the first result.
+**New SharePoint Online portal (simulated), plus the Exchange Online portal from v2.8.0.** Pick "SharePoint Online" in the portal switcher (the "Sp" tile).
+- **Sites:** team and communication sites. Create a site and pick the owner. Each site has Owners (full control), Members (edit) and Visitors (read), where you can add users or Entra security groups.
+- **Sharing and links:** the site sharing level can never be more open than the organization level. Create links (Anyone, People in your organization, Specific people) with permission and expiry, and revoke them. Restricting a site breaks the links that depended on the old level.
+- **Storage quota:** per-site maximum of 25 TB. Asking for 40 TB is refused; the quota can only be set when the tenant is in Manual mode (Automatic returns a generic error). Commands use megabytes (25 TB = 26,214,400 MB).
+- **Access tester:** see whether a person has access to a site or can open a link, and why not (revoked, expired, policy, not on the list, not a guest yet).
+- **Guided scenarios:** project site with permission groups; external partner link; the 40 TB quota. Organization settings, command history, audit and global search included.
+- **Fixes:** the "Open delegation" button in the Exchange tester and the scenario "Open" buttons now navigate; reloading the page keeps you on the same screen.
 
-Notes: not a Microsoft product; fictitious data; simplified model. SHA-256: 80dec60dc163d5b0b60310fb8c52f1fb166d80a2a27e5b2442bf6ccde95275ba
+Notes: not a Microsoft product; fictitious data; simplified model. SHA-256: fc6a090c2b3bd1a1ba97d78f1abd8ad858b85d14096d084b09a39ac0e29b7710
 
 ## Português
 
-**O modo inglês agora é 100% inglês, e a pesquisa global começa na primeira letra.**
-- **EN significa inglês em tudo:** cargos e áreas dos usuários de demonstração, nomes e descrições de grupos, apps, políticas, perfis, anéis, scripts e remediações, regras de firewall, descrições das funções de diretório, scripts PowerShell de exemplo, consultas KQL de exemplo e nomes das colunas do resultado, rótulos de acessibilidade e a lista de temas. Ao voltar para PT, o texto em português é restaurado.
-- **Pesquisa global** responde a partir da **primeira letra**, procura pelo texto exato que aparece na tela (sem diferenciar acento) e mostra primeiro os nomes que começam com o que você digitou. Cobre usuários, dispositivos, grupos, apps, scripts, remediações, políticas de conformidade, perfis de configuração, Acesso Condicional, registros de aplicativo, funções e Azure. Enter abre o primeiro resultado.
+**Novo portal SharePoint Online (simulado), junto com o portal Exchange Online da v2.8.0.** Escolha "SharePoint Online" no seletor de portais (o ícone "Sp").
+- **Sites:** de equipe e de comunicação. Crie um site e escolha o proprietário. Cada site tem Proprietários (controle total), Membros (edição) e Visitantes (leitura), onde dá para adicionar usuários ou grupos de segurança do Entra.
+- **Compartilhamento e links:** o nível do site nunca pode ser mais aberto que o da organização. Crie links (Qualquer pessoa, Pessoas da organização, Pessoas específicas) com permissão e validade, e revogue. Restringir um site derruba os links que dependiam do nível antigo.
+- **Cota de armazenamento:** máximo de 25 TB por site. Pedir 40 TB é recusado; a cota só pode ser definida com o tenant em modo Manual (Automático dá erro genérico). Os comandos usam megabytes (25 TB = 26.214.400 MB).
+- **Testador de acesso:** veja se uma pessoa tem acesso a um site ou abre um link, e por que não (revogado, expirado, política, fora da lista, ainda não é convidado).
+- **Cenários guiados:** site de projeto com grupos de permissão; link para parceiro externo; cota de 40 TB. Inclui configurações da organização, histórico de comandos, auditoria e pesquisa global.
+- **Correções:** o botão "Abrir delegação desta caixa" do testador do Exchange e os botões "Abrir" dos cenários agora navegam; ao dar F5 a tela continua a mesma.
 
-Notas: não é um produto Microsoft; dados fictícios; modelo simplificado. SHA-256: 80dec60dc163d5b0b60310fb8c52f1fb166d80a2a27e5b2442bf6ccde95275ba
+Notas: não é um produto Microsoft; dados fictícios; modelo simplificado. SHA-256: fc6a090c2b3bd1a1ba97d78f1abd8ad858b85d14096d084b09a39ac0e29b7710
 
 SmartScreen: o navegador pode avisar sobre o .html baixado; é um arquivo local único, sem instalador. Escolha "Manter" e abra no Chrome ou Edge. / The browser may warn about the downloaded .html; it is a single local file. Choose "Keep" and open it in Chrome or Edge.

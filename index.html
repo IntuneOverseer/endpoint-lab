@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Endpoint Lab v2.6.2 — simulador de gestão de endpoints</title>
+<title>Endpoint Lab v2.9.0 — simulador de gestão de endpoints</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -2698,12 +2698,12 @@ render=function(){
     const h=(location.hash||'#entra').slice(1).split('/');const cur=ENAV.find(n=>n[0]==='entra/'+(h[1]==='user'?'users':h[1]));
     let c=[['entra','Entra ID']];if(cur&&h[1])c.push([cur[0],cur[2]().replace(/ ·.*$/,'')]);if(h[1]==='user'){const u=userOf(h[2]);if(u)c.push([location.hash.slice(1),u.name])}
     $('crumb').innerHTML=crumbs(c)}
-  $('ghTtl').innerHTML='Endpoint Lab <small>'+(e?'Entra ID':'Intune')+' · '+L('simulação','simulation')+' · v2.6.2</small>';
+  $('ghTtl').innerHTML='Endpoint Lab <small>'+(e?'Entra ID':'Intune')+' · '+L('simulação','simulation')+' · v2.9.0</small>';
   $('ghTtl').setAttribute('href',e?'#entra':'#home');
   $('ghWho').textContent=ME;
   $('gsIn').placeholder=L('Pesquisar usuários, dispositivos…','Search users, devices…');
   $('wfBtn').setAttribute('aria-label',L('Trocar de portal','Switch portal'));
-  document.title='Endpoint Lab v2.6.2 — '+(e?'Entra ID':'Intune')+' · '+L('simulador de gestão de endpoints','endpoint management simulator');
+  document.title='Endpoint Lab v2.9.0 — '+(e?'Entra ID':'Intune')+' · '+L('simulador de gestão de endpoints','endpoint management simulator');
 };
 
 /* ---------- tema Portal (padrão na primeira abertura da v2) ---------- */
@@ -3102,9 +3102,9 @@ render=function(){
     $('nav').innerHTML=ANAV.map(n=>{const on=n[0]==='azure'?h==='azure':h===n[0]||h.indexOf(n[0]+'/')===0;return '<a href="#'+n[0]+'" class="'+(on?'on':'')+'" title="'+esc(n[2]())+'">'+IC[n[1]]+'<span>'+n[2]()+'</span></a>'}).join('');
     $('sub').innerHTML='';$('sub').hidden=true;
     const nm=(ANAV.find(n=>n[0]===h)||[])[2];$('crumb').innerHTML=crumbs([['azure','Azure']].concat(nm&&h!=='azure'?[[h,nm()]]:[]));
-    $('ghTtl').innerHTML='Endpoint Lab <small>Azure · '+L('simulação','simulation')+' · v2.6.2</small>';$('ghTtl').setAttribute('href','#azure');
-    document.title='Endpoint Lab v2.6.2 — Azure · '+L('simulador de gestão de endpoints','endpoint management simulator');
-  }else{$('ghTtl').innerHTML=$('ghTtl').innerHTML.replace('v2.1.0','v2.6.2');document.title=document.title.replace('v2.1.0','v2.6.2')}
+    $('ghTtl').innerHTML='Endpoint Lab <small>Azure · '+L('simulação','simulation')+' · v2.9.0</small>';$('ghTtl').setAttribute('href','#azure');
+    document.title='Endpoint Lab v2.9.0 — Azure · '+L('simulador de gestão de endpoints','endpoint management simulator');
+  }else{$('ghTtl').innerHTML=$('ghTtl').innerHTML.replace('v2.1.0','v2.9.0');document.title=document.title.replace('v2.1.0','v2.9.0')}
   if(!inEntra()&&!inAzure()&&$('nav')&&!$('nav').querySelector('[data-ca]')){
     const x=[['entra/ca','def',L('Acesso condicional','Conditional Access')],['entra','user','Entra ID'],['azure','tenant','Azure']];
     $('nav').insertAdjacentHTML('beforeend','<div style="height:1px;background:var(--line);margin:8px 10px"></div>'+x.map(n=>'<a href="#'+n[0]+'" data-ca="1" title="'+esc(n[2])+'">'+IC[n[1]]+'<span>'+n[2]+'</span></a>').join(''));
@@ -4058,6 +4058,921 @@ if(_tp)A.dTpl=function(){_tp.apply(this,arguments);if(lang==='en'){const b=docum
 applyAll();
 /* rótulos de tema definidos por código */
 try{document.querySelectorAll('.themesel option').forEach(o=>{if(lang==='en')o.textContent=tr(o.textContent)})}catch(e){}
+})();
+
+</script>
+<script>
+/* ===== v2.8 · Portal Exchange Online (simulado): caixas compartilhadas, delegação, grupos (estáticos e dinâmicos), testador de acesso, cenários guiados ===== */
+(function(){
+'use strict';
+const X=id=>document.getElementById(id);
+const VER=(document.title.match(/v\d+\.\d+\.\d+/)||['v2.8.0'])[0];
+const DOM='labcorp.example';
+const inExo=()=>/^#exo(\/|$)/.test(location.hash||'');
+const T=s=>(lang==='en'&&window.__tr)?window.__tr(s):s;
+const nm=o=>Array.isArray(o)?L(o[0],o[1]):o;
+const uOf=id=>S.users.find(u=>u.id===id);
+const realUser=u=>u.enabled&&u.id!=='u15';
+const key=r=>r.t+':'+r.id;
+const pk=(a,i)=>a[i]||a[0]||S.users[0];
+
+/* ---------- estado ---------- */
+function seed(){
+  const U=S.users,by=d=>U.filter(u=>u.dept===d&&realUser(u));
+  const rh=by('RH'),fi=by('Financeiro'),ti=by('TI'),co=by('Comercial'),op=by('Operações Loja');
+  const u=(a,i)=>({t:'u',id:pk(a,i).id});
+  const oth=U.filter(realUser),two=a=>{const r=a.slice(0,2);for(const x of oth){if(r.length>=2)break;if(!r.includes(x))r.push(x)}return r.map(x=>({t:'u',id:x.id}))};
+  const mailboxes=[
+    {id:'sm1',kind:'shared',name:['Atendimento RH','HR Helpdesk'],smtp:'hr-helpdesk@'+DOM,hidden:false,fa:two(rh),sa:two(rh),sob:[],am:{}},
+    {id:'sm2',kind:'shared',name:['Notas fiscais (Financeiro)','Finance Invoices'],smtp:'finance-invoices@'+DOM,hidden:false,fa:[{t:'g',id:'xg2'}],sa:[{t:'g',id:'xg2'}],sob:[],am:{}},
+    {id:'sm3',kind:'shared',name:['Suporte de TI','IT Support'],smtp:'it-support@'+DOM,hidden:false,fa:two(ti),sa:two(ti),sob:[u(ti,0)],am:{}},
+    {id:'sm4',kind:'shared',name:['Contato Comercial (oculta)','Sales Contact (hidden)'],smtp:'sales-contact@'+DOM,hidden:true,fa:[u(co,0)],sa:[u(co,0)],sob:[],am:{}}
+  ];
+  const all=U.filter(realUser).map(x=>x.id);
+  const grp=[
+    {id:'xg1',type:'dl',name:['Todos os colaboradores','All staff'],smtp:'all-staff@'+DOM,owners:[pk(ti,0).id],mem:all},
+    {id:'xg2',type:'mesg',name:['Equipe Financeiro (segurança)','Finance Team (security)'],smtp:'finance-team@'+DOM,owners:[pk(fi,0).id],mem:fi.map(x=>x.id)},
+    {id:'xg3',type:'m365',name:['Projeto Apollo','Project Apollo'],smtp:'project-apollo@'+DOM,owners:[pk(ti,0).id],mem:[pk(ti,0).id,pk(co,0).id,pk(rh,0).id]},
+    {id:'xg4',type:'ddg',name:['Financeiro (dinâmico)','Finance (dynamic)'],smtp:'finance-dynamic@'+DOM,owners:[pk(ti,0).id],rule:[{f:'dept',v:'Financeiro'}]},
+    {id:'xg5',type:'ddg',name:['Operações de loja (dinâmico)','Store operations (dynamic)'],smtp:'stores-ops@'+DOM,owners:[pk(ti,0).id],rule:[{f:'dept',v:'Operações Loja'}]}
+  ];
+  return {mbx:mailboxes,grp,hist:[],sc:{vm:'mb-'+pk(rh,0).id,vs:pk(rh,1).id===pk(rh,0).id?pk(ti,0).id:pk(rh,1).id,vacCycle:false}};
+}
+function ens(){
+  if(!S.ex||!S.ex.mbx){S.ex=seed();save()}
+  const ex=S.ex;
+  S.users.forEach(u=>{if(!realUser(u))return;if(!ex.mbx.some(m=>m.ref===u.id))ex.mbx.push({id:'mb-'+u.id,kind:'user',ref:u.id,hidden:false,fa:[],sa:[],sob:[],am:{}})});
+  return ex;
+}
+const mb=id=>ens().mbx.find(m=>m.id===id);
+const gr=id=>ens().grp.find(g=>g.id===id);
+const mName=m=>m.kind==='user'?(uOf(m.ref)||{name:m.ref}).name:nm(m.name);
+const mSmtp=m=>m.kind==='user'?(uOf(m.ref)||{upn:'?'}).upn:m.smtp;
+const entName=r=>r.t==='u'?(uOf(r.id)||{name:r.id}).name:(gr(r.id)?nm(gr(r.id).name):r.id);
+const entMail=r=>r.t==='u'?(uOf(r.id)||{upn:r.id}).upn:(gr(r.id)?gr(r.id).smtp:r.id);
+const FIELDS={dept:['Department',()=>L('Departamento','Department')],title:['Title',()=>L('Cargo','Job title')],city:['City',()=>L('Cidade','City')]};
+const match=(rule,u)=>(rule||[]).length>0&&rule.every(r=>String(u[r.f]||'').toLowerCase()===String(r.v||'').toLowerCase());
+function members(g){if(g.type==='ddg')return S.users.filter(u=>realUser(u)&&match(g.rule,u)).map(u=>u.id);return (g.mem||[]).filter(id=>uOf(id))}
+const TYPE={dl:['info',()=>L('Distribuição','Distribution')],mesg:['warn',()=>L('Segurança habilitado p/ e-mail','Mail-enabled security')],m365:['ok',()=>'Microsoft 365'],ddg:['mute',()=>L('Dinâmico','Dynamic')]};
+const typePill=t=>pill(TYPE[t][0],TYPE[t][1]());
+const PN={fa:()=>L('Acesso total (Full Access)','Full Access'),sa:()=>L('Enviar como (Send As)','Send As'),sob:()=>L('Enviar em nome de (Send on Behalf)','Send on Behalf')};
+const PS={fa:()=>L('Acesso total','Full Access'),sa:()=>L('Enviar como','Send As'),sob:()=>L('Em nome de','On Behalf')};
+
+/* ---------- permissões ---------- */
+function perms(m,uid){
+  const o={};
+  ['fa','sa','sob'].forEach(k=>{
+    let hit=null;
+    (m[k]||[]).forEach(r=>{if(r.t==='u'&&r.id===uid)hit={via:'direct',r}});
+    if(!hit)(m[k]||[]).forEach(r=>{if(!hit&&r.t==='g'){const g=gr(r.id);if(g&&members(g).includes(uid))hit={via:'group',r,g}}});
+    o[k]=hit;
+  });
+  return o;
+}
+function log(act,target,cmd){
+  const ex=ens();audit('Exchange · '+act,target);
+  if(cmd)ex.hist.unshift({at:Date.now(),cmd:cmd,act:act,target:target});
+  ex.hist=ex.hist.slice(0,150);save();
+}
+function cmdGrant(m,k,r,am){
+  const i=mSmtp(m),w=entMail(r);
+  if(k==='fa')return 'Add-MailboxPermission -Identity '+i+' -User '+w+' -AccessRights FullAccess -InheritanceType All -AutoMapping $'+(am===false?'false':'true');
+  if(k==='sa')return 'Add-RecipientPermission -Identity '+i+' -Trustee '+w+' -AccessRights SendAs -Confirm:$false';
+  return 'Set-Mailbox -Identity '+i+' -GrantSendOnBehalfTo @{Add="'+w+'"}';
+}
+function cmdRevoke(m,k,r){
+  const i=mSmtp(m),w=entMail(r);
+  if(k==='fa')return 'Remove-MailboxPermission -Identity '+i+' -User '+w+' -AccessRights FullAccess -InheritanceType All -Confirm:$false';
+  if(k==='sa')return 'Remove-RecipientPermission -Identity '+i+' -Trustee '+w+' -AccessRights SendAs -Confirm:$false';
+  return 'Set-Mailbox -Identity '+i+' -GrantSendOnBehalfTo @{Remove="'+w+'"}';
+}
+function grant(m,k,ref,am){
+  const ex=ens();
+  if(m[k].some(r=>key(r)===key(ref)))return false;
+  m[k].push({t:ref.t,id:ref.id});
+  if(k==='fa'&&ref.t==='u'&&am===false)m.am[key(ref)]=false;
+  if(m.id===ex.sc.vm&&ref.t==='u'&&ref.id===ex.sc.vs)ex.sc.vacCycle=true;
+  log(PS[k]()+' '+L('concedido','granted'),mSmtp(m)+' → '+entName(ref),cmdGrant(m,k,ref,am));
+  return true;
+}
+function revoke(m,k,ref){
+  const n=m[k].length;m[k]=m[k].filter(r=>key(r)!==key(ref));
+  if(m[k].length===n)return false;
+  delete m.am[key(ref)];
+  log(PS[k]()+' '+L('removido','removed'),mSmtp(m)+' → '+entName(ref),cmdRevoke(m,k,ref));
+  return true;
+}
+
+/* ---------- estilo ---------- */
+const st=document.createElement('style');
+st.textContent=`
+.ex-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.ex-row:last-child{border-bottom:0}
+.ex-row .nm{flex:1 1 200px;min-width:0;overflow-wrap:anywhere}.ex-row .nm small{display:block;color:var(--muted)}
+.ex-cmd{display:block;background:#f3f5f8;border:1px solid var(--line);border-radius:6px;padding:8px 10px;font-family:var(--mono);font-size:12.5px;overflow-wrap:anywhere;white-space:pre-wrap;margin:6px 0}
+.ex-two{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin-bottom:16px}
+.ex-chk{list-style:none;margin:0;padding:0}.ex-chk li{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line)}.ex-chk li:last-child{border-bottom:0}
+.ex-chk .dot{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid #9aa1ae;display:grid;place-items:center;font-size:13px;font-weight:700;color:#fff;margin-top:1px}
+.ex-chk li.ok .dot{background:var(--ok);border-color:var(--ok)}
+.ex-chk .tx{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}.ex-chk .tx small{display:block;color:var(--muted)}
+.ex-chk .btns{margin-top:6px}
+.ex-res{border-left:4px solid var(--line);padding:10px 14px;background:#fff;border-radius:0 8px 8px 0;border:1px solid var(--line);border-left-width:4px}
+.ex-res.ok{border-left-color:var(--ok)}.ex-res.bad{border-left-color:var(--bad)}.ex-res.warn{border-left-color:#b27600}
+.ex-res ul{margin:8px 0 0;padding-left:18px}.ex-res li{margin:3px 0;overflow-wrap:anywhere}
+.ex-filter{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}.ex-filter input[type=search]{flex:1 1 220px;min-width:0}
+.ex-sel{width:100%;max-width:100%}
+`;
+document.head.appendChild(st);
+
+/* ---------- navegação ---------- */
+const ENAV=[['exo','home',()=>L('Visão geral','Overview')],['exo/mailboxes','user',()=>L('Caixas de correio','Mailboxes')],['exo/groups','group',()=>L('Grupos','Groups')],['exo/tester','key',()=>L('Testador de acesso','Access tester')],['exo/scenarios','list',()=>L('Cenários guiados','Guided scenarios')],['exo/history','script',()=>L('Comandos (PowerShell)','Commands (PowerShell)')],['exo/audit','audit',()=>L('Auditoria','Audit')]];
+const exPath=()=>{const p=(location.hash||'#exo').slice(1).split('/');return p};
+const tabs=(cur,list)=>'<div class="tabs" role="tablist">'+list.map(t=>'<button type="button" class="tab '+(cur===t[0]?'on':'')+'" role="tab" aria-selected="'+(cur===t[0])+'" data-act="exTab" data-arg="'+t[0]+'">'+t[1]+'</button>').join('')+'</div>';
+
+/* ---------- páginas ---------- */
+function pOverview(){
+  const ex=ens();
+  const sh=ex.mbx.filter(m=>m.kind==='shared').length,us=ex.mbx.filter(m=>m.kind==='user').length;
+  const cnt=t=>ex.grp.filter(g=>g.type===t).length;
+  const k=(v,l,h)=>'<a class="card kpi" href="#'+h+'"><div class="l">'+l+'</div><div class="v">'+v+'</div></a>';
+  const sc=[['vac',L('Funcionário saiu de férias','Employee on vacation'),L('Delegar a caixa a um substituto e retirar o acesso na volta.','Delegate the mailbox to a substitute and remove access on return.')],['hr',L('Nova caixa compartilhada com grupo','New shared mailbox with a group'),L('Criar a caixa, o grupo e dar permissão ao grupo.','Create the mailbox, the group and grant access to the group.')],['ddg',L('Grupo dinâmico do Financeiro','Dynamic group for Finance'),L('Regra por departamento com prévia dos membros.','Department rule with a live member preview.')]];
+  return ph(L('Exchange Online (simulado)','Exchange Online (simulated)'),L('Caixas compartilhadas, delegação, grupos e comandos PowerShell equivalentes. Dados fictícios.','Shared mailboxes, delegation, groups and the equivalent PowerShell commands. Fictitious data.'))+
+  '<div class="grid" style="margin-bottom:16px">'+k(sh,L('Caixas compartilhadas','Shared mailboxes'),'exo/mailboxes')+k(us,L('Caixas de usuário','User mailboxes'),'exo/mailboxes')+k(cnt('dl')+cnt('mesg')+cnt('m365'),L('Grupos estáticos','Static groups'),'exo/groups')+k(cnt('ddg'),L('Grupos dinâmicos','Dynamic groups'),'exo/groups')+'</div>'+
+  '<div class="card" style="margin-bottom:16px"><h3 style="margin-top:0">'+L('Cenários para treinar','Scenarios to practice')+'</h3>'+sc.map(s=>'<div class="ex-row"><div class="nm"><b>'+s[1]+'</b><small>'+s[2]+'</small></div><a class="btn sm" href="#exo/scenarios" data-act="exScOpen" data-arg="'+s[0]+'">'+L('Abrir','Open')+'</a></div>').join('')+'</div>'+
+  '<div class="card"><h3 style="margin-top:0">'+L('Cola rápida de entrevista','Interview cheat sheet')+'</h3><ul style="margin:0;padding-left:18px;line-height:1.6">'+
+  '<li>'+L('<b>Acesso total</b> abre a caixa, mas <b>não envia</b>. Para responder pela caixa compartilhada, dê também <b>Enviar como</b> (ou <b>Em nome de</b>).','<b>Full Access</b> opens the mailbox but <b>cannot send</b>. To reply from the shared mailbox, also grant <b>Send As</b> (or <b>Send on Behalf</b>).')+'</li>'+
+  '<li>'+L('<b>AutoMapping</b>: a caixa aparece sozinha no Outlook só para usuário individual com Acesso total. Para grupo, não mapeia sozinha.','<b>AutoMapping</b>: the mailbox shows up in Outlook by itself only for an individual user with Full Access. A group does not auto-map.')+'</li>'+
+  '<li>'+L('Permissão em <b>grupo</b> exige grupo de <b>segurança habilitado para e-mail</b>. Grupo de distribuição não recebe permissão.','Permission to a <b>group</b> needs a <b>mail-enabled security</b> group. A distribution group cannot receive permissions.')+'</li>'+
+  '<li>'+L('<b>Grupo dinâmico</b>: os membros são calculados quando alguém envia e-mail ao grupo, por regra (OPATH). Só entram caixas de correio.','<b>Dynamic group</b>: members are calculated when mail is sent to the group, by rule (OPATH). Only mailboxes are included.')+'</li>'+
+  '<li>'+L('Caixa <b>oculta</b> na lista de endereços: Enviar como e Em nome de não funcionam no Outlook desktop.','A mailbox <b>hidden</b> from the address list: Send As and Send on Behalf do not work in Outlook desktop.')+'</li>'+
+  '<li>'+L('Mudança em grupo de e-mail: oriente o usuário que pode levar de 1 a 2 horas para propagar.','Changes to mail groups: tell the user it can take 1 to 2 hours to propagate.')+'</li></ul></div>';
+}
+
+function mbRows(){
+  const ex=ens(),f=UI.exMf||'all',q=(UI.exMq||'').toLowerCase();
+  const l=ex.mbx.filter(m=>(f==='all'||m.kind===f)&&(!q||(mName(m)+' '+mSmtp(m)).toLowerCase().includes(q)));
+  l.sort((a,b)=>(a.kind===b.kind?0:a.kind==='shared'?-1:1)||mName(a).localeCompare(mName(b)));
+  return l.map(m=>'<tr><td><a href="#exo/mailbox/'+m.id+'">'+esc(mName(m))+'</a></td><td class="mono">'+esc(mSmtp(m))+'</td><td>'+(m.kind==='shared'?pill('info',L('Compartilhada','Shared')):pill('mute',L('Usuário','User')))+(m.hidden?' '+pill('warn',L('Oculta','Hidden')):'')+'</td><td>'+(m.fa.length+m.sa.length+m.sob.length)+'</td></tr>');
+}
+function pMailboxes(){
+  const f=UI.exMf||'all';
+  const fb=[['all',L('Todas','All')],['shared',L('Compartilhadas','Shared')],['user',L('Usuário','User')]];
+  return ph(L('Caixas de correio','Mailboxes'),L('Caixas compartilhadas e caixas dos usuários.','Shared mailboxes and user mailboxes.'),'<button class="btn pri" type="button" data-act="exMbxNew">'+IC.plus+' '+L('Nova caixa compartilhada','New shared mailbox')+'</button>')+
+  '<div class="ex-filter"><input type="search" id="exMq" placeholder="'+L('Filtrar por nome ou e-mail','Filter by name or email')+'" value="'+esc(UI.exMq||'')+'" data-input="exMq" aria-label="'+L('Filtrar','Filter')+'">'+fb.map(b=>'<button type="button" class="btn sm '+(f===b[0]?'pri':'')+'" data-act="exMf" data-arg="'+b[0]+'">'+b[1]+'</button>').join('')+'</div>'+
+  '<div id="exMbList">'+table([L('Nome','Name'),L('Endereço','Address'),L('Tipo','Type'),L('Delegados','Delegations')],mbRows(),L('Nenhuma caixa encontrada.','No mailboxes found.'))+'</div>';
+}
+
+function delRow(m,k,r){
+  const isU=r.t==='u',am=isU&&k==='fa'?m.am[key(r)]!==false:null;
+  return '<div class="ex-row"><div class="nm">'+esc(entName(r))+'<small>'+esc(entMail(r))+'</small></div>'+(isU?pill('mute',L('Usuário','User')):pill('warn',L('Grupo','Group')))+
+   (k==='fa'?(isU?'<label class="ck"><input type="checkbox" '+(am?'checked':'')+' data-act="exAm" data-arg="'+esc(m.id+'|'+key(r))+'"> AutoMapping</label>':'<span class="muted" style="font-size:12.5px">'+L('sem AutoMapping','no AutoMapping')+'</span>'):'')+
+   '<button class="btn sm" type="button" data-act="exDelRm" data-arg="'+esc(m.id+'|'+k+'|'+key(r))+'">'+L('Remover','Remove')+'</button></div>';
+}
+function pMailbox(id){
+  const m=mb(id);if(!m)return ph(L('Caixa não encontrada','Mailbox not found'),'');
+  if(UI.exLast!==id){UI.exLast=id;UI.exTab=m.kind==='shared'?'deleg':'gen'}
+  const tb=UI.exTab||'gen';
+  let body='';
+  if(tb==='gen'){
+    const cnt=(a)=>a.length;
+    body='<div class="card"><dl class="kv"><dt>'+L('Nome de exibição','Display name')+'</dt><dd>'+esc(mName(m))+'</dd><dt>'+L('Endereço SMTP','SMTP address')+'</dt><dd class="mono">'+esc(mSmtp(m))+'</dd><dt>'+L('Tipo','Type')+'</dt><dd>'+(m.kind==='shared'?L('Caixa compartilhada','Shared mailbox'):L('Caixa de usuário','User mailbox'))+'</dd><dt>'+L('Oculta na lista de endereços','Hidden from address list')+'</dt><dd><label class="ck"><input type="checkbox" '+(m.hidden?'checked':'')+' data-act="exHide" data-arg="'+m.id+'"> '+(m.hidden?L('Sim','Yes'):L('Não','No'))+'</label></dd><dt>'+L('Delegações','Delegations')+'</dt><dd>'+PS.fa()+': '+cnt(m.fa)+' · '+PS.sa()+': '+cnt(m.sa)+' · '+PS.sob()+': '+cnt(m.sob)+'</dd></dl>'+
+    (m.hidden?'<div class="note warn" style="margin-top:12px">'+L('Caixa oculta: Enviar como e Em nome de não funcionam no Outlook desktop, e o delegado pode não conseguir abrir a caixa.','Hidden mailbox: Send As and Send on Behalf do not work in Outlook desktop, and the delegate may not be able to open the mailbox.')+'</div>':'')+
+    (m.kind==='shared'?'<div class="btns" style="margin-top:14px"><button class="btn danger" type="button" data-act="exMbxDelAsk" data-arg="'+m.id+'">'+L('Excluir caixa compartilhada','Delete shared mailbox')+'</button></div>':'')+'</div>';
+  }else if(tb==='deleg'){
+    const help={fa:L('Abre a caixa e lê/edita. Não envia sozinho.','Opens the mailbox, reads and edits. Cannot send on its own.'),sa:L('Envia como se fosse a própria caixa (o destinatário não vê quem enviou).','Sends as the mailbox itself (the recipient does not see who sent it).'),sob:L('Envia mostrando “Fulano em nome de Caixa”.','Sends showing “Person on behalf of Mailbox”.')};
+    body=['fa','sa','sob'].map(k=>'<div class="card" style="margin-bottom:16px"><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between"><div><h3 style="margin:0">'+PN[k]()+'</h3><div class="muted" style="font-size:13px">'+help[k]+'</div></div><button class="btn sm pri" type="button" data-act="exDelOpen" data-arg="'+m.id+'|'+k+'">'+IC.plus+' '+L('Adicionar','Add')+'</button></div><div style="margin-top:8px">'+(m[k].length?m[k].map(r=>delRow(m,k,r)).join(''):'<p class="muted" style="margin:8px 0 0">'+L('Ninguém tem esta permissão.','Nobody has this permission.')+'</p>')+'</div></div>').join('');
+  }else if(tb==='test'){
+    body='<div class="card"><p style="margin-top:0">'+L('Use o testador para ver, usuário por usuário, se a pessoa consegue abrir a caixa e enviar por ela.','Use the tester to see, user by user, whether the person can open the mailbox and send from it.')+'</p><button class="btn pri" type="button" data-act="exTestMbx" data-arg="'+m.id+'">'+L('Abrir testador com esta caixa','Open tester with this mailbox')+'</button></div>';
+  }else{
+    const out=[];
+    out.push('Get-Mailbox -Identity '+mSmtp(m)+' | Format-List DisplayName,PrimarySmtpAddress,RecipientTypeDetails,HiddenFromAddressListsEnabled,GrantSendOnBehalfTo');
+    out.push('Get-MailboxPermission -Identity '+mSmtp(m)+' | Where-Object {$_.User -ne "NT AUTHORITY\\SELF" -and -not $_.IsInherited}');
+    out.push('Get-RecipientPermission -Identity '+mSmtp(m)+' | Where-Object {$_.Trustee -ne "NT AUTHORITY\\SELF"}');
+    ['fa','sa','sob'].forEach(k=>m[k].forEach(r=>out.push(cmdGrant(m,k,r,m.am[key(r)]))));
+    body='<div class="card"><p style="margin-top:0" class="muted">'+L('Comandos equivalentes ao estado atual desta caixa.','Commands equivalent to this mailbox\'s current state.')+'</p>'+out.map(c=>'<code class="ex-cmd">'+esc(c)+'</code>').join('')+'<div class="note" style="margin-top:10px">'+L('AutoMapping só pode ser desligado por PowerShell (<code>-AutoMapping $false</code>).','AutoMapping can only be turned off with PowerShell (<code>-AutoMapping $false</code>).')+'</div></div>';
+  }
+  const tl=m.kind==='shared'?[['deleg',L('Delegação','Delegation')],['gen',L('Geral','General')],['test',L('Testar acesso','Test access')],['ps','PowerShell']]:[['gen',L('Geral','General')],['deleg',L('Delegação','Delegation')],['test',L('Testar acesso','Test access')],['ps','PowerShell']];
+  return ph(esc(mName(m)),esc(mSmtp(m)))+tabs(tb,tl)+body;
+}
+
+function pGroups(){
+  const ex=ens();
+  const rows=ex.grp.map(g=>'<tr><td><a href="#exo/group/'+g.id+'">'+esc(nm(g.name))+'</a></td><td class="mono">'+esc(g.smtp)+'</td><td>'+typePill(g.type)+'</td><td>'+members(g).length+'</td></tr>');
+  return ph(L('Grupos','Groups'),L('Distribuição, segurança habilitado para e-mail, Microsoft 365 e dinâmicos.','Distribution, mail-enabled security, Microsoft 365 and dynamic.'),'<button class="btn pri" type="button" data-act="exGrpNew">'+IC.plus+' '+L('Novo grupo','New group')+'</button>')+
+  table([L('Nome','Name'),L('Endereço','Address'),L('Tipo','Type'),L('Membros','Members')],rows,L('Nenhum grupo.','No groups.'))+
+  '<div class="note" style="margin-top:14px">'+L('Só o tipo <b>segurança habilitado para e-mail</b> pode receber permissão em caixas. O dinâmico calcula os membros por regra.','Only the <b>mail-enabled security</b> type can receive mailbox permissions. The dynamic type calculates members by rule.')+'</div>';
+}
+function ruleVals(f){return [...new Set(S.users.filter(realUser).map(u=>u[f]).filter(x=>x&&x!=='—'))].sort()}
+function filterText(g){return "(RecipientTypeDetails -eq 'UserMailbox')"+(g.rule||[]).map(r=>" -and ("+FIELDS[r.f][0]+" -eq '"+r.v+"')").join('')}
+function pGroup(id){
+  const g=gr(id);if(!g)return ph(L('Grupo não encontrado','Group not found'),'');
+  if(UI.exLastG!==id){UI.exLastG=id;UI.exTab=g.type==='ddg'?'rule':'mem'}
+  const tb=UI.exTab||'mem';let body='';
+  if(tb==='rule'&&g.type==='ddg'){
+    const rows=(g.rule||[]).map((r,i)=>'<div class="ex-row"><select class="ex-sel" style="flex:1 1 140px" data-change="exRuleF" data-arg="'+g.id+'|'+i+'" aria-label="'+L('Campo','Field')+'">'+Object.keys(FIELDS).map(f=>'<option value="'+f+'" '+(r.f===f?'selected':'')+'>'+FIELDS[f][1]()+'</option>').join('')+'</select><span>=</span><select class="ex-sel" style="flex:1 1 160px" data-change="exRuleV" data-arg="'+g.id+'|'+i+'" aria-label="'+L('Valor','Value')+'">'+ruleVals(r.f).map(v=>'<option value="'+esc(v)+'" '+(r.v===v?'selected':'')+'>'+esc(T(v))+'</option>').join('')+'</select><button class="btn sm" type="button" data-act="exRuleRm" data-arg="'+g.id+'|'+i+'">'+L('Remover','Remove')+'</button></div>').join('');
+    const mem=members(g).map(uOf);
+    body='<div class="card" style="margin-bottom:16px"><h3 style="margin-top:0">'+L('Regra de associação','Membership rule')+'</h3><p class="muted" style="margin-top:0">'+L('Todas as condições precisam ser verdadeiras (E). Entram só caixas de correio de usuários ativos.','All conditions must be true (AND). Only mailboxes of active users are included.')+'</p>'+(rows||'<p class="muted">'+L('Sem condições: o grupo fica vazio.','No conditions: the group stays empty.')+'</p>')+'<div class="btns" style="margin-top:10px"><button class="btn sm pri" type="button" data-act="exRuleAdd" data-arg="'+g.id+'">'+IC.plus+' '+L('Adicionar condição','Add condition')+'</button></div><code class="ex-cmd">'+esc(filterText(g))+'</code></div>'+
+    '<div class="card"><h3 style="margin-top:0">'+L('Prévia dos membros','Member preview')+' <span class="pill info">'+mem.length+'</span></h3>'+table([L('Nome','Name'),L('Departamento','Department'),L('Cargo','Job title'),L('Cidade','City')],mem.map(u=>'<tr><td>'+esc(u.name)+'</td><td>'+esc(T(u.dept))+'</td><td>'+esc(T(u.title))+'</td><td>'+esc(u.city)+'</td></tr>'),L('Nenhum usuário atende à regra.','No user matches the rule.'))+'<div class="note" style="margin-top:10px">'+L('Em produção, a lista é recalculada quando alguém envia e-mail ao grupo. A regra personalizada só é editável por PowerShell.','In production, the list is recalculated when someone sends mail to the group. A custom rule can only be edited with PowerShell.')+'</div></div>';
+  }else if(tb==='ps'){
+    const n=nm(g.name),out=[];
+    if(g.type==='ddg')out.push('New-DynamicDistributionGroup -Name "'+n+'" -PrimarySmtpAddress '+g.smtp+' -RecipientFilter "'+filterText(g)+'"','Get-DynamicDistributionGroupMember -Identity '+g.smtp+' | Select-Object DisplayName,PrimarySmtpAddress');
+    else{
+      out.push(g.type==='m365'?'New-UnifiedGroup -DisplayName "'+n+'" -Alias '+g.smtp.split('@')[0]:'New-DistributionGroup -Name "'+n+'" -PrimarySmtpAddress '+g.smtp+' -Type '+(g.type==='mesg'?'Security':'Distribution'));
+      members(g).forEach(id=>out.push(g.type==='m365'?'Add-UnifiedGroupLinks -Identity '+g.smtp+' -LinkType Members -Links '+uOf(id).upn:'Add-DistributionGroupMember -Identity '+g.smtp+' -Member '+uOf(id).upn));
+      out.push(g.type==='m365'?'Get-UnifiedGroupLinks -Identity '+g.smtp+' -LinkType Members':'Get-DistributionGroupMember -Identity '+g.smtp);
+    }
+    body='<div class="card">'+out.map(c=>'<code class="ex-cmd">'+esc(c)+'</code>').join('')+'</div>';
+  }else{
+    const mlist=members(g),olist=g.owners||[];
+    body='<div class="card" style="margin-bottom:16px"><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between"><h3 style="margin:0">'+L('Membros','Members')+' <span class="pill info">'+mlist.length+'</span></h3><button class="btn sm pri" type="button" data-act="exMemOpen" data-arg="'+g.id+'|mem">'+IC.plus+' '+L('Adicionar','Add')+'</button></div><div style="margin-top:8px">'+(mlist.length?mlist.map(uid=>'<div class="ex-row"><div class="nm">'+esc(uOf(uid).name)+'<small>'+esc(uOf(uid).upn)+'</small></div><button class="btn sm" type="button" data-act="exMemRm" data-arg="'+g.id+'|mem|'+uid+'">'+L('Remover','Remove')+'</button></div>').join(''):'<p class="muted">'+L('Sem membros.','No members.')+'</p>')+'</div></div>'+
+    '<div class="card"><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between"><h3 style="margin:0">'+L('Proprietários','Owners')+' <span class="pill info">'+olist.length+'</span></h3><button class="btn sm pri" type="button" data-act="exMemOpen" data-arg="'+g.id+'|own">'+IC.plus+' '+L('Adicionar','Add')+'</button></div><div style="margin-top:8px">'+(olist.length?olist.map(uid=>uOf(uid)?'<div class="ex-row"><div class="nm">'+esc(uOf(uid).name)+'<small>'+esc(uOf(uid).upn)+'</small></div><button class="btn sm" type="button" data-act="exMemRm" data-arg="'+g.id+'|own|'+uid+'">'+L('Remover','Remove')+'</button></div>':'').join(''):'<p class="muted">'+L('Sem proprietários.','No owners.')+'</p>')+'</div></div>'+
+    '<div class="note" style="margin-top:14px">'+L('Em produção, mudanças em grupos de e-mail podem levar de 1 a 2 horas para propagar.','In production, changes to mail groups can take 1 to 2 hours to propagate.')+'</div>';
+  }
+  const tl=g.type==='ddg'?[['rule',L('Regra e prévia','Rule and preview')],['ps','PowerShell']]:[['mem',L('Membros e proprietários','Members and owners')],['ps','PowerShell']];
+  return ph(esc(nm(g.name)),esc(g.smtp))+'<div style="margin:-6px 0 6px">'+typePill(g.type)+'</div>'+tabs(tb,tl)+body+'<div class="btns" style="margin-top:16px"><button class="btn danger" type="button" data-act="exGrpDelAsk" data-arg="'+g.id+'">'+L('Excluir grupo','Delete group')+'</button></div>';
+}
+
+/* ---------- testador ---------- */
+function runTest(m,uid,a){
+  const u=uOf(uid),p=perms(m,uid),k={open:'fa',sendas:'sa',sob:'sob'}[a],h=p[k];
+  const li=[];let ok=false,cls='bad';
+  if(!u||!u.enabled){return {cls:'bad',ok:false,li:[L('A conta do usuário está desabilitada: nenhum acesso.','The user account is disabled: no access.')]}}
+  if(m.kind==='user'&&m.ref===uid){return {cls:'ok',ok:true,li:[L('É a própria caixa do usuário.','This is the user\'s own mailbox.')]}}
+  const via=h?(h.via==='direct'?L('concedida diretamente ao usuário','granted directly to the user'):L('concedida pelo grupo ','granted through the group ')+esc(nm(h.g.name))):null;
+  li.push(h?(PN[k]()+': <b>'+via+'</b>.'):(PN[k]()+': <b>'+L('ausente','missing')+'</b>.'));
+  if(!h){
+    if(a==='sendas'&&p.fa)li.push(L('Tem Acesso total, mas Acesso total não permite enviar. Falta “Enviar como” ou “Em nome de”.','Has Full Access, but Full Access does not allow sending. “Send As” or “Send on Behalf” is missing.'));
+    if(a==='open'&&(p.sa||p.sob))li.push(L('Pode enviar pela caixa, mas não consegue abri-la. Falta Acesso total.','Can send from the mailbox but cannot open it. Full Access is missing.'));
+    if(a==='sob'&&p.sa)li.push(L('Tem “Enviar como”, que é outra permissão. Para “em nome de”, conceda Send on Behalf.','Has “Send As”, which is a different permission. For “on behalf of”, grant Send on Behalf.'));
+    return {cls:'bad',ok:false,li};
+  }
+  ok=true;cls='ok';
+  if(m.hidden){
+    if(a==='open'){ok=false;cls='warn';li.push(L('A caixa está oculta na lista de endereços: o delegado pode não conseguir abri-la. Desmarque “Oculta” na aba Geral.','The mailbox is hidden from the address list: the delegate may not be able to open it. Clear “Hidden” on the General tab.'))}
+    else{ok=false;cls='warn';li.push(L('A caixa está oculta na lista de endereços: este envio não funciona no Outlook desktop. Desmarque “Oculta”.','The mailbox is hidden from the address list: this send does not work in Outlook desktop. Clear “Hidden”.'))}
+  }
+  if(a==='open'&&!m.hidden){
+    if(h.via==='direct'&&m.am[key(h.r)]!==false)li.push(L('AutoMapping ligado: a caixa aparece sozinha no Outlook do usuário.','AutoMapping on: the mailbox shows up in the user\'s Outlook by itself.'));
+    else if(h.via==='direct')li.push(L('AutoMapping desligado: o usuário precisa adicionar a caixa manualmente no Outlook.','AutoMapping off: the user must add the mailbox manually in Outlook.'));
+    else li.push(L('Acesso via grupo: a caixa não é mapeada sozinha. O usuário adiciona manualmente no Outlook.','Access through a group: the mailbox is not auto-mapped. The user adds it manually in Outlook.'));
+  }
+  if(ok)li.push(L('Em produção, uma permissão nova pode levar algum tempo para valer.','In production, a new permission can take a while to take effect.'));
+  return {cls,ok,li};
+}
+function pTester(){
+  const ex=ens();
+  UI.exT=UI.exT||{};const t=UI.exT;
+  if(!t.m||!mb(t.m))t.m=ex.sc.vm&&mb('sm1')?'sm1':ex.mbx[0].id;
+  if(!t.u||!uOf(t.u))t.u=ex.sc.vs;
+  if(!t.a)t.a='open';
+  const m=mb(t.m),r=runTest(m,t.u,t.a);
+  const mo=ex.mbx.slice().sort((a,b)=>(a.kind===b.kind?0:a.kind==='shared'?-1:1)||mName(a).localeCompare(mName(b))).map(x=>'<option value="'+x.id+'" '+(x.id===t.m?'selected':'')+'>'+esc(mName(x))+' ('+(x.kind==='shared'?L('compartilhada','shared'):L('usuário','user'))+')</option>').join('');
+  const uo=S.users.filter(x=>x.id!=='u15').map(x=>'<option value="'+x.id+'" '+(x.id===t.u?'selected':'')+'>'+esc(x.name)+(x.enabled?'':' ('+L('desabilitado','disabled')+')')+'</option>').join('');
+  const ao=[['open',L('Abrir a caixa','Open the mailbox')],['sendas',L('Enviar como a caixa','Send as the mailbox')],['sob',L('Enviar em nome da caixa','Send on behalf of the mailbox')]].map(a=>'<option value="'+a[0]+'" '+(a[0]===t.a?'selected':'')+'>'+a[1]+'</option>').join('');
+  const verdict=r.cls==='ok'?pill('ok',L('Funciona','Works')):r.cls==='warn'?pill('warn',L('Com problema','Problem')):pill('bad',L('Não funciona','Does not work'));
+  return ph(L('Testador de acesso','Access tester'),L('Escolha a caixa, a pessoa e a ação. O resultado muda na hora quando você altera as permissões.','Pick the mailbox, the person and the action. The result changes right away when you change permissions.'))+
+  '<div class="card" style="margin-bottom:16px"><div class="ex-two" style="margin-bottom:0"><div class="field"><label for="exTm">'+L('Caixa de correio','Mailbox')+'</label><select id="exTm" class="ex-sel" data-change="exTm">'+mo+'</select></div><div class="field"><label for="exTu">'+L('Usuário','User')+'</label><select id="exTu" class="ex-sel" data-change="exTu">'+uo+'</select></div><div class="field"><label for="exTa">'+L('Ação','Action')+'</label><select id="exTa" class="ex-sel" data-change="exTa">'+ao+'</select></div></div></div>'+
+  '<div class="ex-res '+r.cls+'"><div>'+verdict+' <b>'+esc(uOf(t.u).name)+'</b> → '+esc(mName(m))+'</div><ul>'+r.li.map(x=>'<li>'+x+'</li>').join('')+'</ul></div>'+
+  '<div class="btns" style="margin-top:14px"><a class="btn" href="#exo/mailbox/'+m.id+'" data-act="exTabDeleg" data-arg="'+m.id+'">'+L('Abrir delegação desta caixa','Open this mailbox\'s delegation')+'</a></div>';
+}
+
+/* ---------- cenários ---------- */
+function chk(items){return '<ul class="ex-chk">'+items.map(i=>'<li class="'+(i.ok?'ok':'')+'"><span class="dot" aria-hidden="true">'+(i.ok?'✓':'')+'</span><div class="tx"><b>'+i.t+'</b>'+(i.s?'<small>'+i.s+'</small>':'')+(i.b?'<div class="btns">'+i.b+'</div>':'')+'</div></li>').join('')+'</ul>'}
+const sb=(a,label,pri)=>'<button class="btn sm '+(pri?'pri':'')+'" type="button" data-act="exSc" data-arg="'+a+'">'+label+'</button>';
+function pScen(){
+  const ex=ens(),sc=ex.sc,vm=mb(sc.vm),vs=uOf(sc.vs),vo=vm?uOf(vm.ref):null;
+  const sel=UI.exSc||'vac';
+  const bar='<div class="ex-filter">'+[['vac',L('1 · Férias','1 · Vacation')],['hr',L('2 · Caixa nova + grupo','2 · New mailbox + group')],['ddg',L('3 · Grupo dinâmico','3 · Dynamic group')]].map(b=>'<button type="button" class="btn sm '+(sel===b[0]?'pri':'')+'" data-act="exScOpen" data-arg="'+b[0]+'">'+b[1]+'</button>').join('')+'</div>';
+  let body='';
+  if(sel==='vac'&&vm&&vo&&vs){
+    const p=perms(vm,vs.id);
+    const r=runTest(vm,vs.id,'open'),r2=runTest(vm,vs.id,'sendas');
+    body='<div class="card"><h3 style="margin-top:0">'+L('Funcionário saiu de férias','Employee on vacation')+'</h3><p>'+L('<b>'+esc(vo.name)+'</b> saiu de férias e <b>'+esc(vs.name)+'</b> precisa acessar a caixa dela e responder por ela.','<b>'+esc(vo.name)+'</b> is on vacation and <b>'+esc(vs.name)+'</b> needs to access the mailbox and reply from it.')+'</p>'+chk([
+      {ok:!!p.fa,t:L('1. Dar Acesso total ao substituto','1. Give the substitute Full Access'),s:'Add-MailboxPermission … -AccessRights FullAccess -AutoMapping $true',b:sb('vac1',L('Aplicar','Apply'),!p.fa)},
+      {ok:!!p.sa,t:L('2. Dar “Enviar como” para responder','2. Give “Send As” to reply'),s:'Add-RecipientPermission … -AccessRights SendAs',b:sb('vac2',L('Aplicar','Apply'),!!p.fa&&!p.sa)},
+      {ok:r.ok&&r2.ok,t:L('3. Conferir no testador','3. Check in the tester'),s:L('Deve abrir (com AutoMapping) e enviar como.','Should open (with AutoMapping) and send as.'),b:'<a class="btn sm" href="#exo/tester" data-act="exTestMbx" data-arg="'+vm.id+'|'+vs.id+'">'+L('Abrir testador','Open tester')+'</a>'},
+      {ok:sc.vacCycle&&!p.fa&&!p.sa,t:L('4. Na volta das férias, remover o acesso','4. When vacation ends, remove the access'),s:L('Acesso temporário não pode ficar para sempre.','Temporary access must not stay forever.'),b:sb('vac4',L('Simular a volta','Simulate the return'),!!p.fa&&!!p.sa)}
+    ])+'<div class="btns" style="margin-top:10px"><button class="btn sm" type="button" data-act="exSc" data-arg="vacR">'+L('Reiniciar cenário','Reset scenario')+'</button> <a class="btn sm" href="#exo/mailbox/'+vm.id+'" data-act="exTabDeleg" data-arg="'+vm.id+'">'+L('Ver delegação da caixa','View mailbox delegation')+'</a></div></div>';
+  }else if(sel==='hr'){
+    const m=ens().mbx.find(x=>x.smtp==='hr-benefits@'+DOM),g=ens().grp.find(x=>x.smtp==='hr-benefits-team@'+DOM);
+    const n=g?members(g).length:0;
+    const gok=m&&g&&m.fa.some(r=>r.t==='g'&&r.id===g.id)&&m.sa.some(r=>r.t==='g'&&r.id===g.id);
+    body='<div class="card"><h3 style="margin-top:0">'+L('Nova caixa compartilhada para o RH, com grupo','New shared mailbox for HR, with a group')+'</h3><p>'+L('O RH pediu a caixa <b>hr-benefits@</b> para a equipe de benefícios. Em vez de dar permissão pessoa a pessoa, use um grupo.','HR asked for the <b>hr-benefits@</b> mailbox for the benefits team. Instead of granting person by person, use a group.')+'</p>'+chk([
+      {ok:!!m,t:L('1. Criar a caixa compartilhada','1. Create the shared mailbox'),s:'New-Mailbox -Shared -Name "HR Benefits" -Alias hr-benefits',b:sb('hr1',L('Aplicar','Apply'),!m)},
+      {ok:!!g,t:L('2. Criar o grupo de segurança habilitado para e-mail','2. Create the mail-enabled security group'),s:'New-DistributionGroup -Name "HR Benefits Team" -Type Security',b:sb('hr2',L('Aplicar','Apply'),!!m&&!g)},
+      {ok:n>=2,t:L('3. Colocar as pessoas no grupo','3. Put the people in the group'),s:L(n+' membro(s) no grupo.',n+' member(s) in the group.'),b:sb('hr3',L('Adicionar 2 pessoas do RH','Add 2 HR people'),!!g&&n<2)},
+      {ok:!!gok,t:L('4. Dar Acesso total e “Enviar como” ao grupo','4. Give the group Full Access and “Send As”'),s:L('Permissão no grupo: quem entra ou sai do grupo muda o acesso sem mexer na caixa.','Permission on the group: who joins or leaves the group changes access without touching the mailbox.'),b:sb('hr4',L('Aplicar','Apply'),!!m&&!!g&&!gok)},
+      {ok:!!(gok&&n>=1&&runTest(m,members(g)[0],'open').ok),t:L('5. Testar com um membro do grupo','5. Test with a group member'),s:L('Funciona, mas sem AutoMapping: a pessoa adiciona a caixa no Outlook.','Works, but with no AutoMapping: the person adds the mailbox in Outlook.'),b:(m&&g&&n>=1?'<a class="btn sm" href="#exo/tester" data-act="exTestMbx" data-arg="'+m.id+'|'+members(g)[0]+'">'+L('Abrir testador','Open tester')+'</a>':'')}
+    ])+'<div class="btns" style="margin-top:10px"><button class="btn sm" type="button" data-act="exSc" data-arg="hrR">'+L('Reiniciar cenário','Reset scenario')+'</button></div></div>';
+  }else{
+    const g=ens().grp.find(x=>x.smtp==='finance-all@'+DOM);
+    body='<div class="card"><h3 style="margin-top:0">'+L('Grupo dinâmico do Financeiro','Dynamic group for Finance')+'</h3><p>'+L('A Diretoria quer uma lista que sempre tenha o pessoal do Financeiro, sem ninguém manter membros à mão.','The board wants a list that always has the Finance people, with nobody maintaining members by hand.')+'</p>'+chk([
+      {ok:!!(g&&g.rule&&g.rule.some(r=>r.f==='dept'&&r.v==='Financeiro')),t:L('1. Criar o grupo dinâmico com departamento = Financeiro','1. Create the dynamic group with department = Finance'),s:'New-DynamicDistributionGroup -RecipientFilter "(Department -eq \'Financeiro\')"',b:sb('ddg1',L('Aplicar','Apply'),!g)},
+      {ok:!!(g&&members(g).length>0),t:L('2. Conferir a prévia dos membros','2. Check the member preview'),s:g?L(members(g).length+' pessoa(s) na prévia.',members(g).length+' person(s) in the preview.'):'',b:g?'<a class="btn sm" href="#exo/group/'+g.id+'">'+L('Abrir grupo','Open group')+'</a>':''},
+      {ok:!!(g&&g.rule&&g.rule.length>=2),t:L('3. Restringir: acrescentar cidade = São Paulo','3. Narrow it: add city = São Paulo'),s:L('As condições se somam (E): a lista encolhe.','Conditions add up (AND): the list gets smaller.'),b:sb('ddg3',L('Aplicar','Apply'),!!g&&g.rule.length<2)}
+    ])+'<div class="btns" style="margin-top:10px"><button class="btn sm" type="button" data-act="exSc" data-arg="ddgR">'+L('Reiniciar cenário','Reset scenario')+'</button></div></div>';
+  }
+  return ph(L('Cenários guiados','Guided scenarios'),L('Passo a passo para treinar. Cada passo muda o simulador de verdade e mostra o comando.','Step by step to practice. Each step really changes the simulator and shows the command.'))+bar+body;
+}
+
+function pHist(){
+  const h=ens().hist;
+  return ph(L('Comandos (PowerShell)','Commands (PowerShell)'),L('Tudo o que você fez aqui, como seria no Exchange Online PowerShell. Bom para registrar evidência no chamado.','Everything you did here, as it would be in Exchange Online PowerShell. Good for logging evidence in the ticket.'))+
+  '<div class="note" style="margin-bottom:14px"><code>Connect-ExchangeOnline -UserPrincipalName admin@'+DOM+' -ShowBanner:$false</code></div>'+
+  (h.length?'<div class="card">'+h.map(x=>'<div style="padding:8px 0;border-bottom:1px solid var(--line)"><div class="muted" style="font-size:12.5px">'+fmtT(x.at)+' · '+esc(x.act)+' · '+esc(x.target)+'</div><code class="ex-cmd">'+esc(x.cmd)+'</code></div>').join('')+'</div>':'<div class="card"><p class="muted" style="margin:0">'+L('Nenhuma ação ainda. Delegue uma caixa e volte aqui.','No actions yet. Delegate a mailbox and come back here.')+'</p></div>');
+}
+const fmtT=t=>new Date(t).toLocaleString(lang==='en'?'en-US':'pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+function pAudit(){
+  const l=S.audit.filter(a=>/^Exchange/.test(a.act));
+  return ph(L('Auditoria do Exchange','Exchange audit'),L('Ações feitas neste portal.','Actions taken in this portal.'))+table([L('Data','Date'),L('Atividade','Activity'),L('Alvo','Target'),L('Iniciada por','Initiated by')],l.map(a=>'<tr><td>'+fmtT(a.at)+'</td><td>'+esc(a.act)+'</td><td>'+esc(a.target)+'</td><td>'+esc(a.who)+'</td></tr>'),L('Nenhum registro.','No records.'));
+}
+
+V.exo=function(sub){
+  ens();const p=exPath(),id=p[2];
+  if(sub==='mailboxes')return pMailboxes();
+  if(sub==='mailbox')return pMailbox(id);
+  if(sub==='groups')return pGroups();
+  if(sub==='group')return pGroup(id);
+  if(sub==='tester')return pTester();
+  if(sub==='scenarios')return pScen();
+  if(sub==='history')return pHist();
+  if(sub==='audit')return pAudit();
+  return pOverview();
+};
+
+/* ---------- ações ---------- */
+const rr=()=>render();
+A.exTab=a=>{UI.exTab=a;rr()};
+A.exMf=a=>{UI.exMf=a;rr()};
+IN.exMq=v=>{UI.exMq=v;const b=X('exMbList');if(b)b.innerHTML=table([L('Nome','Name'),L('Endereço','Address'),L('Tipo','Type'),L('Delegados','Delegations')],mbRows(),L('Nenhuma caixa encontrada.','No mailboxes found.'))};
+A.exTabDeleg=id=>{UI.exLast=id;UI.exTab='deleg';location.hash='#exo/mailbox/'+id};
+A.exTestMbx=a=>{const p=String(a).split('|');UI.exT=UI.exT||{};UI.exT.m=p[0];if(p[1])UI.exT.u=p[1];UI.exT.a='open';if(!/^#exo\/tester/.test(location.hash))location.hash='#exo/tester';else rr()};
+CH.exTm=v=>{UI.exT.m=v;rr()};CH.exTu=v=>{UI.exT.u=v;rr()};CH.exTa=v=>{UI.exT.a=v;rr()};
+A.exScOpen=a=>{UI.exSc=a;if(/^#exo\/scenarios/.test(location.hash))rr();else location.hash='#exo/scenarios'};
+A.exHide=id=>{const m=mb(id);if(!m)return;m.hidden=!m.hidden;log(L('Visibilidade alterada','Visibility changed'),mSmtp(m),'Set-Mailbox -Identity '+mSmtp(m)+' -HiddenFromAddressListsEnabled $'+(m.hidden?'true':'false'));toast(m.hidden?L('Caixa oculta na lista de endereços.','Mailbox hidden from the address list.'):L('Caixa visível na lista de endereços.','Mailbox visible in the address list.'));rr()};
+A.exAm=a=>{const p=a.split('|'),m=mb(p[0]);if(!m)return;const r={t:p[1].split(':')[0],id:p[1].split(':')[1]};const on=m.am[p[1]]===false;if(on)delete m.am[p[1]];else m.am[p[1]]=false;
+  log(L('AutoMapping alterado','AutoMapping changed'),mSmtp(m)+' → '+entName(r),'Remove-MailboxPermission -Identity '+mSmtp(m)+' -User '+entMail(r)+' -AccessRights FullAccess -Confirm:$false'+'\n'+cmdGrant(m,'fa',r,on?true:false));toast(on?L('AutoMapping ligado.','AutoMapping on.'):L('AutoMapping desligado.','AutoMapping off.'));rr()};
+A.exDelOpen=a=>{
+  const p=a.split('|'),m=mb(p[0]),k=p[1],ex=ens();
+  const uo=S.users.filter(u=>realUser(u)&&!(m.kind==='user'&&m.ref===u.id)).map(u=>'<option value="u:'+u.id+'">'+esc(u.name)+' — '+esc(u.upn)+'</option>').join('');
+  const go=ex.grp.filter(g=>g.type==='mesg').map(g=>'<option value="g:'+g.id+'">'+esc(nm(g.name))+' — '+esc(g.smtp)+'</option>').join('');
+  openModal(PN[k]()+' · '+esc(mName(m)),
+    '<div class="field"><label for="exDelWho">'+L('Quem recebe a permissão','Who receives the permission')+'</label><select id="exDelWho" class="ex-sel"><optgroup label="'+L('Usuários','Users')+'">'+uo+'</optgroup>'+(go?'<optgroup label="'+L('Grupos de segurança habilitados para e-mail','Mail-enabled security groups')+'">'+go+'</optgroup>':'')+'</select></div>'+
+    (k==='fa'?'<label class="ck"><input type="checkbox" id="exDelAm" checked> AutoMapping</label><p class="muted" style="font-size:12.5px">'+L('Para usuário individual, a caixa aparece sozinha no Outlook. Para grupo, não.','For an individual user, the mailbox shows up in Outlook by itself. For a group, it does not.')+'</p>':'')+
+    (m.hidden?'<div class="note warn">'+L('Esta caixa está oculta na lista de endereços. Isso pode atrapalhar a delegação.','This mailbox is hidden from the address list. That can get in the way of delegation.')+'</div>':''),
+    '<button class="btn" type="button" data-act="closeModal">'+L('Cancelar','Cancel')+'</button><button class="btn pri" type="button" data-act="exDelAdd" data-arg="'+esc(a)+'">'+L('Adicionar','Add')+'</button>');
+};
+A.exDelAdd=a=>{
+  const p=a.split('|'),m=mb(p[0]),k=p[1],w=val('exDelWho').split(':'),am=X('exDelAm')?X('exDelAm').checked:true;
+  const ok=grant(m,k,{t:w[0],id:w[1]},am);closeModal();
+  toast(ok?L('Permissão concedida.','Permission granted.'):L('Essa pessoa já tem esta permissão.','This person already has this permission.'));rr();
+};
+A.exDelRm=a=>{const p=a.split('|'),m=mb(p[0]),w=p[2].split(':');revoke(m,p[1],{t:w[0],id:w[1]});toast(L('Permissão removida.','Permission removed.'));rr()};
+A.exMbxNew=()=>openModal(L('Nova caixa compartilhada','New shared mailbox'),'<div class="field"><label for="exMn">'+L('Nome de exibição','Display name')+'</label><input id="exMn" type="text" placeholder="'+L('Ex.: Atendimento Jurídico','e.g. Legal Desk')+'"></div><div class="field"><label for="exMa">'+L('Apelido (antes do @)','Alias (before the @)')+'</label><input id="exMa" type="text" placeholder="legal-desk"><small>@'+DOM+'</small></div>','<button class="btn" type="button" data-act="closeModal">'+L('Cancelar','Cancel')+'</button><button class="btn pri" type="button" data-act="exMbxAdd">'+L('Criar','Create')+'</button>');
+function newMbx(name,alias){
+  const ex=ens(),smtp=alias+'@'+DOM;
+  if(ex.mbx.some(m=>m.kind==='shared'&&m.smtp===smtp))return null;
+  const m={id:uid('sm'),kind:'shared',name:[name,name],smtp,hidden:false,fa:[],sa:[],sob:[],am:{}};ex.mbx.push(m);
+  log(L('Caixa compartilhada criada','Shared mailbox created'),smtp,'New-Mailbox -Shared -Name "'+name+'" -DisplayName "'+name+'" -Alias '+alias);return m;
+}
+A.exMbxAdd=()=>{
+  const n=val('exMn'),a=val('exMa').toLowerCase().replace(/[^a-z0-9._-]/g,'');
+  if(!n||!a){toast(L('Preencha o nome e o apelido.','Fill in the name and alias.'));return}
+  const m=newMbx(n,a);if(!m){toast(L('Já existe uma caixa com esse endereço.','A mailbox with that address already exists.'));return}
+  closeModal();toast(L('Caixa compartilhada criada.','Shared mailbox created.'));location.hash='#exo/mailbox/'+m.id;
+};
+A.exMbxDelAsk=id=>{const m=mb(id);confirmBox(L('Excluir caixa compartilhada','Delete shared mailbox'),L('Excluir <b>'+esc(mName(m))+'</b>? (simulado)','Delete <b>'+esc(mName(m))+'</b>? (simulated)'),L('Excluir','Delete'),'exMbxDel',id,true)};
+A.exMbxDel=id=>{const ex=ens(),m=mb(id);if(!m)return;ex.mbx=ex.mbx.filter(x=>x.id!==id);log(L('Caixa compartilhada excluída','Shared mailbox deleted'),mSmtp(m),'Remove-Mailbox -Identity '+mSmtp(m)+' -Confirm:$false');closeModal();toast(L('Caixa excluída.','Mailbox deleted.'));location.hash='#exo/mailboxes'};
+A.exGrpNew=()=>openModal(L('Novo grupo','New group'),'<div class="field"><label for="exGn">'+L('Nome','Name')+'</label><input id="exGn" type="text"></div><div class="field"><label for="exGa">'+L('Apelido (antes do @)','Alias (before the @)')+'</label><input id="exGa" type="text"><small>@'+DOM+'</small></div><div class="field"><label for="exGt">'+L('Tipo','Type')+'</label><select id="exGt" class="ex-sel"><option value="dl">'+TYPE.dl[1]()+'</option><option value="mesg">'+TYPE.mesg[1]()+'</option><option value="m365">'+TYPE.m365[1]()+'</option><option value="ddg">'+TYPE.ddg[1]()+'</option></select></div>','<button class="btn" type="button" data-act="closeModal">'+L('Cancelar','Cancel')+'</button><button class="btn pri" type="button" data-act="exGrpAdd">'+L('Criar','Create')+'</button>');
+function newGrp(name,alias,type,rule){
+  const ex=ens(),smtp=alias+'@'+DOM;
+  if(ex.grp.some(g=>g.smtp===smtp))return null;
+  const own=pk(S.users.filter(u=>u.dept==='TI'&&realUser(u)),0).id;
+  const g={id:uid('xg'),type,name:[name,name],smtp,owners:[own]};
+  if(type==='ddg')g.rule=rule||[];else g.mem=[];
+  ex.grp.push(g);
+  const cmd=type==='ddg'?'New-DynamicDistributionGroup -Name "'+name+'" -PrimarySmtpAddress '+smtp+' -RecipientFilter "'+filterText(g)+'"':type==='m365'?'New-UnifiedGroup -DisplayName "'+name+'" -Alias '+alias:'New-DistributionGroup -Name "'+name+'" -PrimarySmtpAddress '+smtp+' -Type '+(type==='mesg'?'Security':'Distribution');
+  log(L('Grupo criado','Group created'),smtp,cmd);return g;
+}
+A.exGrpAdd=()=>{
+  const n=val('exGn'),a=val('exGa').toLowerCase().replace(/[^a-z0-9._-]/g,''),t=val('exGt');
+  if(!n||!a){toast(L('Preencha o nome e o apelido.','Fill in the name and alias.'));return}
+  const g=newGrp(n,a,t,t==='ddg'?[{f:'dept',v:ruleVals('dept')[0]}]:null);if(!g){toast(L('Já existe um grupo com esse endereço.','A group with that address already exists.'));return}
+  closeModal();toast(L('Grupo criado.','Group created.'));location.hash='#exo/group/'+g.id;
+};
+A.exGrpDelAsk=id=>{const g=gr(id);confirmBox(L('Excluir grupo','Delete group'),L('Excluir <b>'+esc(nm(g.name))+'</b>? Permissões dadas a este grupo deixam de valer. (simulado)','Delete <b>'+esc(nm(g.name))+'</b>? Permissions given to this group stop working. (simulated)'),L('Excluir','Delete'),'exGrpDel',id,true)};
+A.exGrpDel=id=>{const ex=ens(),g=gr(id);if(!g)return;ex.grp=ex.grp.filter(x=>x.id!==id);ex.mbx.forEach(m=>['fa','sa','sob'].forEach(k=>{m[k]=m[k].filter(r=>!(r.t==='g'&&r.id===id))}));log(L('Grupo excluído','Group deleted'),g.smtp,'Remove-DistributionGroup -Identity '+g.smtp+' -Confirm:$false');closeModal();toast(L('Grupo excluído.','Group deleted.'));location.hash='#exo/groups'};
+A.exMemOpen=a=>{
+  const p=a.split('|'),g=gr(p[0]),list=p[1]==='own'?(g.owners||[]):(g.mem||[]);
+  const o=S.users.filter(u=>realUser(u)&&!list.includes(u.id)).map(u=>'<option value="'+u.id+'">'+esc(u.name)+' — '+esc(u.upn)+'</option>').join('');
+  openModal((p[1]==='own'?L('Adicionar proprietário','Add owner'):L('Adicionar membro','Add member'))+' · '+esc(nm(g.name)),'<div class="field"><label for="exMemWho">'+L('Usuário','User')+'</label><select id="exMemWho" class="ex-sel">'+o+'</select></div>','<button class="btn" type="button" data-act="closeModal">'+L('Cancelar','Cancel')+'</button><button class="btn pri" type="button" data-act="exMemAdd" data-arg="'+esc(a)+'">'+L('Adicionar','Add')+'</button>');
+};
+function memCmd(g,own,id,add){
+  const u=uOf(id).upn;
+  if(g.type==='m365')return (add?'Add':'Remove')+'-UnifiedGroupLinks -Identity '+g.smtp+' -LinkType '+(own?'Owners':'Members')+' -Links '+u+(add?'':' -Confirm:$false');
+  if(own)return 'Set-DistributionGroup -Identity '+g.smtp+' -ManagedBy @{'+(add?'Add':'Remove')+'="'+u+'"}';
+  return (add?'Add':'Remove')+'-DistributionGroupMember -Identity '+g.smtp+' -Member '+u+(add?'':' -Confirm:$false');
+}
+function memSet(g,own,id,add){
+  const f=own?'owners':'mem';g[f]=g[f]||[];
+  if(add){if(g[f].includes(id))return false;g[f].push(id)}else g[f]=g[f].filter(x=>x!==id);
+  log((own?L('Proprietário ','Owner '):L('Membro ','Member '))+(add?L('adicionado','added'):L('removido','removed')),g.smtp+' → '+uOf(id).name,memCmd(g,own,id,add));return true;
+}
+A.exMemAdd=a=>{const p=a.split('|'),g=gr(p[0]),id=val('exMemWho');if(!id){closeModal();return}memSet(g,p[1]==='own',id,true);closeModal();toast(L('Adicionado.','Added.'));rr()};
+A.exMemRm=a=>{const p=a.split('|'),g=gr(p[0]);memSet(g,p[1]==='own',p[2],false);toast(L('Removido.','Removed.'));rr()};
+function ruleLog(g,why){log(L('Regra do grupo alterada','Group rule changed'),g.smtp,'Set-DynamicDistributionGroup -Identity '+g.smtp+' -RecipientFilter "'+filterText(g)+'"')}
+A.exRuleAdd=id=>{const g=gr(id),used=(g.rule||[]).map(r=>r.f),f=Object.keys(FIELDS).find(x=>!used.includes(x))||'dept';g.rule=g.rule||[];g.rule.push({f,v:ruleVals(f)[0]||''});ruleLog(g);rr()};
+A.exRuleRm=a=>{const p=a.split('|'),g=gr(p[0]);g.rule.splice(+p[1],1);ruleLog(g);rr()};
+CH.exRuleF=(v,a)=>{const p=a.split('|'),g=gr(p[0]),r=g.rule[+p[1]];r.f=v;r.v=ruleVals(v)[0]||'';ruleLog(g);rr()};
+CH.exRuleV=(v,a)=>{const p=a.split('|'),g=gr(p[0]);g.rule[+p[1]].v=v;ruleLog(g);rr()};
+
+/* cenários: ações rápidas */
+A.exSc=a=>{
+  const ex=ens(),sc=ex.sc,vm=mb(sc.vm),vs={t:'u',id:sc.vs};
+  const rh=S.users.filter(u=>u.dept==='RH'&&realUser(u));
+  if(a==='vac1')grant(vm,'fa',vs,true);
+  else if(a==='vac2')grant(vm,'sa',vs);
+  else if(a==='vac4'){revoke(vm,'fa',vs);revoke(vm,'sa',vs)}
+  else if(a==='vacR'){revoke(vm,'fa',vs);revoke(vm,'sa',vs);sc.vacCycle=false;ex.hist=ex.hist.slice()}
+  else if(a==='hr1'){newMbx('HR Benefits','hr-benefits')}
+  else if(a==='hr2'){newGrp('HR Benefits Team','hr-benefits-team','mesg')}
+  else if(a==='hr3'){const g=ex.grp.find(x=>x.smtp==='hr-benefits-team@'+DOM);if(g){const two=rh.concat(S.users.filter(u=>realUser(u)&&u.dept!=='RH')).slice(0,2);two.forEach(u=>memSet(g,false,u.id,true))}}
+  else if(a==='hr4'){const m=ex.mbx.find(x=>x.smtp==='hr-benefits@'+DOM),g=ex.grp.find(x=>x.smtp==='hr-benefits-team@'+DOM);if(m&&g){grant(m,'fa',{t:'g',id:g.id},false);grant(m,'sa',{t:'g',id:g.id})}}
+  else if(a==='hrR'){const m=ex.mbx.find(x=>x.smtp==='hr-benefits@'+DOM),g=ex.grp.find(x=>x.smtp==='hr-benefits-team@'+DOM);if(m)ex.mbx=ex.mbx.filter(x=>x!==m);if(g){ex.grp=ex.grp.filter(x=>x!==g)}log(L('Cenário 2 reiniciado','Scenario 2 reset'),'hr-benefits@')}
+  else if(a==='ddg1'){newGrp('Finance All','finance-all','ddg',[{f:'dept',v:'Financeiro'}])}
+  else if(a==='ddg3'){const g=ex.grp.find(x=>x.smtp==='finance-all@'+DOM);if(g&&!g.rule.some(r=>r.f==='city')){g.rule.push({f:'city',v:'São Paulo'});ruleLog(g)}}
+  else if(a==='ddgR'){const g=ex.grp.find(x=>x.smtp==='finance-all@'+DOM);if(g)ex.grp=ex.grp.filter(x=>x!==g);log(L('Cenário 3 reiniciado','Scenario 3 reset'),'finance-all@')}
+  save();rr();
+};
+
+/* ---------- integração: portal, render e busca ---------- */
+const oSw=A.swToggle;
+A.swToggle=function(){
+  oSw.apply(this,arguments);
+  const sw=X('swm');if(!sw||sw.hidden||sw.querySelector('a[data-arg=exo]'))return;
+  const on=inExo();
+  if(on)sw.querySelectorAll('a.on').forEach(a=>a.classList.remove('on'));
+  sw.insertAdjacentHTML('beforeend','<a data-act="swGo" data-arg="exo" class="'+(on?'on':'')+'" role="link" tabindex="0"><div class="ic" style="background:#0b7a75">Ex</div><div><b>Exchange Online</b><span>'+L('Caixas compartilhadas, delegação, grupos','Shared mailboxes, delegation, groups')+'</span></div></a>');
+};
+const _r10=render;
+render=function(){
+  _r10.apply(this,arguments);
+  if(!inExo())return;
+  const p=exPath(),h=p.join('/');
+  X('nav').innerHTML=ENAV.map(n=>{
+    const on=n[0]==='exo'?h==='exo':(h===n[0]||h.indexOf(n[0]+'/')===0||(n[0]==='exo/mailboxes'&&p[1]==='mailbox')||(n[0]==='exo/groups'&&p[1]==='group'));
+    return '<a href="#'+n[0]+'" class="'+(on?'on':'')+'" title="'+esc(n[2]())+'">'+IC[n[1]]+'<span>'+n[2]()+'</span></a>';
+  }).join('');
+  X('sub').innerHTML='';X('sub').hidden=true;
+  const c=[['exo','Exchange Online']];
+  const nmOf={mailboxes:L('Caixas de correio','Mailboxes'),mailbox:L('Caixas de correio','Mailboxes'),groups:L('Grupos','Groups'),group:L('Grupos','Groups'),tester:L('Testador de acesso','Access tester'),scenarios:L('Cenários guiados','Guided scenarios'),history:L('Comandos (PowerShell)','Commands (PowerShell)'),audit:L('Auditoria','Audit')};
+  if(p[1]&&nmOf[p[1]]){c.push(['exo/'+(p[1]==='mailbox'?'mailboxes':p[1]==='group'?'groups':p[1]),nmOf[p[1]]]);
+    if(p[1]==='mailbox'&&mb(p[2]))c.push([h,mName(mb(p[2]))]);
+    if(p[1]==='group'&&gr(p[2]))c.push([h,nm(gr(p[2]).name)])}
+  X('crumb').innerHTML=crumbs(c);
+  X('ghTtl').innerHTML='Endpoint Lab <small>Exchange Online · '+L('simulação','simulation')+' · '+VER+'</small>';X('ghTtl').setAttribute('href','#exo');
+  document.title='Endpoint Lab '+VER+' — Exchange Online · '+L('simulador de gestão de endpoints','endpoint management simulator');
+};
+const oGs=IN.gs;
+IN.gs=function(v){
+  oGs.apply(this,arguments);
+  const q=String(v||'').trim().toLowerCase();if(!q)return;
+  const ex=ens(),rows=[];
+  ENAV.forEach(n=>{if(n[2]().toLowerCase().includes(q)||'exchange'.includes(q))rows.push(['<a data-act="gsGo" data-arg="'+n[0]+'" tabindex="0"><b>'+esc(n[2]())+'</b><small>Exchange Online</small></a>'])});
+  ex.mbx.filter(m=>(mName(m)+' '+mSmtp(m)).toLowerCase().includes(q)).slice(0,6).forEach(m=>rows.push(['<a data-act="gsGo" data-arg="exo/mailbox/'+m.id+'" tabindex="0"><b>'+esc(mName(m))+'</b><small>'+esc(mSmtp(m))+' · '+(m.kind==='shared'?L('Caixa compartilhada','Shared mailbox'):L('Caixa de usuário','User mailbox'))+'</small></a>']));
+  ex.grp.filter(g=>(nm(g.name)+' '+g.smtp).toLowerCase().includes(q)).slice(0,5).forEach(g=>rows.push(['<a data-act="gsGo" data-arg="exo/group/'+g.id+'" tabindex="0"><b>'+esc(nm(g.name))+'</b><small>'+esc(g.smtp)+' · '+TYPE[g.type][1]()+'</small></a>']));
+  if(!rows.length)return;
+  const box=X('gsr');if(!box)return;
+  box.insertAdjacentHTML('beforeend','<h4>Exchange Online</h4>'+rows.map(r=>r[0]).join(''));box.hidden=false;
+};
+if(inExo()){try{render()}catch(e){}}
+})();
+
+</script>
+<script>
+/* ===== v2.9 · Portal SharePoint Online (simulado): sites, permissões (Proprietários/Membros/Visitantes), links de compartilhamento, cota de armazenamento ===== */
+/* Depende do v2p10.js (reaproveita as classes CSS .ex-*). */
+(function(){
+'use strict';
+const X=id=>document.getElementById(id);
+const VER=(document.title.match(/v\d+\.\d+\.\d+/)||['v2.9.0'])[0];
+const HOST='https://labcorp.sharepoint.example';
+const inSpo=()=>/^#spo(\/|$)/.test(location.hash||'');
+const T=s=>(lang==='en'&&window.__tr)?window.__tr(s):s;
+const uOf=id=>S.users.find(u=>u.id===id);
+const realUser=u=>u.enabled&&u.id!=='u15';
+const key=r=>r.t+':'+r.id;
+const gOf=id=>S.groups.find(g=>g.id===id);
+const fmtT=t=>new Date(t).toLocaleString(lang==='en'?'en-US':'pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+const fmtD=t=>new Date(t).toLocaleDateString(lang==='en'?'en-US':'pt-BR',{day:'2-digit',month:'2-digit',year:'numeric'});
+const GB=g=>g>=1024?(Math.round(g/1024*100)/100).toLocaleString(lang==='en'?'en-US':'pt-BR')+' TB':g.toLocaleString(lang==='en'?'en-US':'pt-BR')+' GB';
+const MB=g=>Math.round(g*1024);
+const CAP={anyone:{rank:3,ps:'ExternalUserAndGuestSharing',n:()=>L('Qualquer pessoa','Anyone')},newguests:{rank:2,ps:'ExternalUserSharingOnly',n:()=>L('Convidados novos e existentes','New and existing guests')},existing:{rank:1,ps:'ExistingExternalUserSharingOnly',n:()=>L('Somente convidados existentes','Existing guests only')},none:{rank:0,ps:'Disabled',n:()=>L('Somente pessoas da organização','Only people in your organization')}};
+const CAPK=['anyone','newguests','existing','none'];
+const LT={anyone:['warn',()=>L('Qualquer pessoa','Anyone'),'AnonymousAccess'],org:['info',()=>L('Pessoas da organização','People in your organization'),'Internal'],direct:['ok',()=>L('Pessoas específicas','Specific people'),'Direct']};
+const ROLE={own:{r:3,n:()=>L('Proprietários','Owners'),lv:()=>L('Controle total','Full control'),sfx:'Owners'},mem:{r:2,n:()=>L('Membros','Members'),lv:()=>L('Edição','Edit'),sfx:'Members'},vis:{r:1,n:()=>L('Visitantes','Visitors'),lv:()=>L('Leitura','Read'),sfx:'Visitors'}};
+const ROLES=['own','mem','vis'];
+const EXT=[{id:'x1',email:'parceiro@partner.example',guest:true,n:()=>L('Parceiro (convidado existente)','Partner (existing guest)')},{id:'x2',email:'novo.contato@outlook.example',guest:false,n:()=>L('Contato novo (ainda não é convidado)','New contact (not a guest yet)')},{id:'anon',email:'',guest:false,n:()=>L('Anônimo (sem login)','Anonymous (not signed in)')}];
+
+/* ---------- estado ---------- */
+function pickUsers(d){const l=S.users.filter(u=>realUser(u)&&u.dept===d);return l.length?l:S.users.filter(realUser)}
+function seed(){
+  const rh=pickUsers('RH'),fi=pickUsers('Financeiro'),ti=pickUsers('TI'),co=pickUsers('Comercial'),mk=pickUsers('Marketing'),ju=pickUsers('Jurídico');
+  const ug=S.groups.filter(g=>{try{return groupMembers(g).some(x=>x.indexOf('u:')===0)}catch(e){return false}});
+  const g1=ug[0]?[{t:'g',id:ug[0].id}]:[];
+  const u=(a,i)=>({t:'u',id:(a[i]||a[0]).id});
+  const now=Date.now(),D=864e5;
+  const sites=[
+    {id:'sp1',name:['Intranet RH','HR Intranet'],alias:'hr-intranet',kind:'comm',cap:'none',defLink:'org',usedGB:120,quotaGB:1024,warnGB:900,own:[u(rh,0)],mem:[u(rh,0)],vis:g1.length?g1:[u(co,0)]},
+    {id:'sp2',name:['Financeiro','Finance'],alias:'finance',kind:'team',cap:'none',defLink:'org',usedGB:640,quotaGB:2048,warnGB:1800,own:[u(fi,0)],mem:fi.slice(0,3).map(x=>({t:'u',id:x.id})),vis:[]},
+    {id:'sp3',name:['Projeto Apollo','Project Apollo'],alias:'project-apollo',kind:'team',cap:'newguests',defLink:'direct',usedGB:340,quotaGB:1024,warnGB:900,own:[u(ti,0)],mem:[u(ti,0),u(co,0)],vis:[u(rh,0)]},
+    {id:'sp4',name:['Arquivo Jurídico','Legal Archive'],alias:'legal-archive',kind:'comm',cap:'none',defLink:'direct',usedGB:18500,quotaGB:20480,warnGB:19000,own:[u(ju,0)],mem:[u(ju,0)],vis:[]},
+    {id:'sp5',name:['Campanhas Marketing','Marketing Campaigns'],alias:'marketing-campaigns',kind:'team',cap:'anyone',defLink:'anyone',usedGB:2100,quotaGB:4096,warnGB:3800,own:[u(mk,0)],mem:mk.slice(0,2).map(x=>({t:'u',id:x.id})),vis:[]}
+  ];
+  const links=[
+    {id:'lk1',site:'sp2',item:'Orçamento 2027.xlsx',type:'org',perm:'view',exp:null,people:[],at:now-9*D,revoked:false},
+    {id:'lk2',site:'sp3',item:'Proposta Apollo.pdf',type:'direct',perm:'edit',exp:now+30*D,people:['parceiro@partner.example'],at:now-3*D,revoked:false},
+    {id:'lk3',site:'sp5',item:'Catálogo 2027.pdf',type:'anyone',perm:'view',exp:now+60*D,people:[],at:now-1*D,revoked:false}
+  ];
+  return {sites,links,hist:[],org:{share:'anyone',defLink:'direct',mode:'auto',poolGB:51200,siteMaxGB:25600},sc:{t1:false,t3:false}};
+}
+function ens(){if(!S.sp||!S.sp.sites){S.sp=seed();save()}return S.sp}
+const site=id=>ens().sites.find(s=>s.id===id);
+const sName=s=>Array.isArray(s.name)?L(s.name[0],s.name[1]):s.name;
+const sUrl=s=>HOST+(s.kind==='comm'||s.kind==='team'?'/sites/':'/sites/')+s.alias;
+const eName=r=>r.t==='u'?(uOf(r.id)||{name:r.id}).name:(gOf(r.id)?T(gOf(r.id).name):r.id);
+const eLogin=r=>r.t==='u'?(uOf(r.id)||{upn:r.id}).upn:(gOf(r.id)?gOf(r.id).name:r.id);
+const grpName=(s,k)=>sName(s)+' '+ROLE[k].sfx;
+const effCap=s=>CAP[s.cap].rank<=CAP[ens().org.share].rank?s.cap:ens().org.share;
+const capPill=c=>pill(c==='none'?'ok':c==='anyone'?'warn':'info',CAP[c].n());
+
+/* ---------- permissões ---------- */
+function roleOf(s,uid){
+  for(const k of ROLES){
+    let hit=null;
+    (s[k]||[]).forEach(r=>{if(r.t==='u'&&r.id===uid)hit={k,via:'direct'}});
+    if(!hit)(s[k]||[]).forEach(r=>{if(!hit&&r.t==='g'){const g=gOf(r.id);if(g){let m=[];try{m=groupMembers(g)}catch(e){}if(m.includes('u:'+uid))hit={k,via:'group',g}}}});
+    if(hit)return hit;
+  }
+  return null;
+}
+function log(act,target,cmd){const sp=ens();audit('SharePoint · '+act,target);if(cmd)sp.hist.unshift({at:Date.now(),cmd,act,target});sp.hist=sp.hist.slice(0,150);save()}
+function addP(s,k,ref){if(s[k].some(r=>key(r)===key(ref)))return false;s[k].push({t:ref.t,id:ref.id});log(ROLE[k].n()+' · '+L('adicionado','added'),sUrl(s)+' → '+eName(ref),'Add-SPOUser -Site '+sUrl(s)+' -LoginName '+eLogin(ref)+' -Group "'+grpName(s,k)+'"');return true}
+function rmP(s,k,ref){const n=s[k].length;s[k]=s[k].filter(r=>key(r)!==key(ref));if(s[k].length===n)return false;log(ROLE[k].n()+' · '+L('removido','removed'),sUrl(s)+' → '+eName(ref),'Remove-SPOUser -Site '+sUrl(s)+' -LoginName '+eLogin(ref)+' -Group "'+grpName(s,k)+'"');return true}
+
+/* ---------- links ---------- */
+const linkUrl=l=>HOST+'/:'+(l.type==='anyone'?'u':l.type==='org'?'o':'p')+':/s/'+(site(l.site)||{alias:'x'}).alias+'/'+l.id.replace('lk','Ek')+'AbC'+l.at.toString(36).slice(-4);
+function linkState(l){
+  if(l.revoked)return {ok:false,k:'bad',t:L('Revogado','Revoked')};
+  if(l.exp&&l.exp<Date.now())return {ok:false,k:'bad',t:L('Expirado','Expired')};
+  const s=site(l.site);if(!s)return {ok:false,k:'bad',t:L('Site removido','Site removed')};
+  if(l.type==='anyone'&&effCap(s)!=='anyone')return {ok:false,k:'warn',t:L('Bloqueado pela política','Blocked by policy')};
+  if(l.type==='direct'){const hasExt=l.people.some(p=>!S.users.some(u=>u.upn===p));if(hasExt&&effCap(s)==='none')return {ok:false,k:'warn',t:L('Bloqueado pela política','Blocked by policy')}}
+  return {ok:true,k:'ok',t:L('Ativo','Active')};
+}
+function runLink(l,pe){
+  const s=site(l.site),st=linkState(l),li=[];
+  if(!st.ok){
+    if(st.t===L('Bloqueado pela política','Blocked by policy'))li.push(l.type==='anyone'?L('O site só permite “'+CAP[effCap(s)].n()+'”. Links “Qualquer pessoa” deixam de funcionar quando o compartilhamento é restringido.','The site only allows “'+CAP[effCap(s)].n()+'”. “Anyone” links stop working when sharing is restricted.'):L('O site não permite mais compartilhar com pessoas de fora da organização.','The site no longer allows sharing with people outside the organization.'));
+    else li.push(L('O link está ','The link is ')+st.t.toLowerCase()+'.');
+    return {cls:'bad',ok:false,li};
+  }
+  const isInt=pe.kind==='u',u=isInt?uOf(pe.id):null,ex=!isInt?EXT.find(x=>x.id===pe.id):null;
+  if(l.type==='anyone'){li.push(L('Link “Qualquer pessoa”: quem tiver o endereço abre, sem entrar na conta.','“Anyone” link: whoever has the address opens it, without signing in.'));if(l.exp)li.push(L('Expira em ','Expires on ')+fmtD(l.exp)+'.');return {cls:'ok',ok:true,li}}
+  if(l.type==='org'){
+    if(isInt&&u&&u.enabled){li.push(L('Link “Pessoas da organização”: o usuário entra com a conta da empresa e abre.','“People in your organization” link: the user signs in with the company account and opens it.'));return {cls:'ok',ok:true,li}}
+    li.push(L('Link “Pessoas da organização” só funciona para quem tem conta da empresa. Pessoas de fora e anônimos são barrados.','“People in your organization” links only work for people with a company account. Outsiders and anonymous users are blocked.'));return {cls:'bad',ok:false,li};
+  }
+  const em=isInt?(u?u.upn:''):ex.email;
+  if(!em||!l.people.includes(em)){li.push(L('Link “Pessoas específicas”: este endereço não está na lista do link.','“Specific people” link: this address is not on the link\'s list.'));return {cls:'bad',ok:false,li}}
+  if(!isInt){
+    const c=effCap(s);
+    if(c==='none'){li.push(L('O site não permite pessoas de fora.','The site does not allow outside people.'));return {cls:'bad',ok:false,li}}
+    if(c==='existing'&&!ex.guest){li.push(L('O site só aceita convidados que já existem. Esta pessoa ainda não é convidada.','The site only accepts guests that already exist. This person is not a guest yet.'));return {cls:'bad',ok:false,li}}
+    li.push(L('A pessoa de fora confirma a identidade por código enviado ao e-mail.','The outside person verifies identity with a code sent by email.'));
+  }else li.push(L('Usuário da organização está na lista do link.','The organization user is on the link\'s list.'));
+  if(l.exp)li.push(L('Expira em ','Expires on ')+fmtD(l.exp)+'.');
+  return {cls:'ok',ok:true,li};
+}
+
+/* ---------- armazenamento ---------- */
+function setQuota(s,gb,warn){
+  const sp=ens(),o=sp.org;
+  if(o.mode!=='manual')return {ok:false,msg:L('Erro genérico: o tenant está com o gerenciamento de armazenamento em modo Automático, então a cota por site não pode ser definida. Troque para Manual, defina a cota e, se quiser, volte para Automático.','Generic error: the tenant storage management is Automatic, so a per-site quota cannot be set. Switch to Manual, set the quota and, if you want, switch back to Automatic.')};
+  if(!(gb>0))return {ok:false,msg:L('Informe um valor maior que zero.','Enter a value greater than zero.')};
+  if(gb>o.siteMaxGB)return {ok:false,msg:L('Valor acima do máximo por site: '+GB(o.siteMaxGB)+' ('+o.siteMaxGB.toLocaleString('pt-BR')+' GB). '+GB(gb)+' não é aceito.',"Value above the per-site maximum: "+GB(o.siteMaxGB)+' ('+o.siteMaxGB.toLocaleString('en-US')+' GB). '+GB(gb)+' is not accepted.')};
+  if(gb<s.usedGB)return {ok:false,msg:L('A cota não pode ser menor que o uso atual ('+GB(s.usedGB)+').','The quota cannot be lower than current usage ('+GB(s.usedGB)+').')};
+  const tot=sp.sites.reduce((a,x)=>a+(x.id===s.id?gb:x.quotaGB),0);
+  if(tot>o.poolGB)return {ok:false,msg:L('A soma das cotas ('+GB(tot)+') passa do armazenamento do tenant ('+GB(o.poolGB)+').','The sum of quotas ('+GB(tot)+') exceeds the tenant storage ('+GB(o.poolGB)+').')};
+  s.quotaGB=gb;s.warnGB=Math.min(warn&&warn<=gb?warn:Math.round(gb*0.9),gb);
+  log(L('Cota alterada','Quota changed'),sUrl(s)+' → '+GB(gb),'Set-SPOSite -Identity '+sUrl(s)+' -StorageQuota '+MB(gb)+' -StorageQuotaWarningLevel '+MB(s.warnGB));
+  return {ok:true};
+}
+
+/* ---------- navegação ---------- */
+const SNAV=[['spo','home',()=>L('Visão geral','Overview')],['spo/sites','apps',()=>L('Sites','Sites')],['spo/links','list',()=>L('Links de compartilhamento','Sharing links')],['spo/tester','key',()=>L('Testador de acesso','Access tester')],['spo/scenarios','def',()=>L('Cenários guiados','Guided scenarios')],['spo/tenant','tenant',()=>L('Configurações da organização','Organization settings')],['spo/history','script',()=>L('Comandos (PowerShell)','Commands (PowerShell)')],['spo/audit','audit',()=>L('Auditoria','Audit')]];
+const sPath=()=>(location.hash||'#spo').slice(1).split('/');
+const tabs=(cur,list)=>'<div class="tabs" role="tablist">'+list.map(t=>'<button type="button" class="tab '+(cur===t[0]?'on':'')+'" role="tab" aria-selected="'+(cur===t[0])+'" data-act="spTab" data-arg="'+t[0]+'">'+t[1]+'</button>').join('')+'</div>';
+function chk(items){return '<ul class="ex-chk">'+items.map(i=>'<li class="'+(i.ok?'ok':'')+'"><span class="dot" aria-hidden="true">'+(i.ok?'✓':'')+'</span><div class="tx"><b>'+i.t+'</b>'+(i.s?'<small>'+i.s+'</small>':'')+(i.b?'<div class="btns">'+i.b+'</div>':'')+'</div></li>').join('')+'</ul>'}
+const sb=(a,label,pri)=>'<button class="btn sm '+(pri?'pri':'')+'" type="button" data-act="spSc" data-arg="'+a+'">'+label+'</button>';
+const bar=(used,q)=>{const p=Math.min(100,Math.round(used/q*100));return '<div style="height:10px;border-radius:6px;background:#e4e7ec;overflow:hidden" role="img" aria-label="'+p+'%"><div style="height:100%;width:'+p+'%;background:'+(p>=90?'var(--bad)':p>=75?'#b27600':'var(--pri)')+'"></div></div>'};
+const exDiv='<div class="ex-row"></div>';
+
+/* ---------- páginas ---------- */
+function pOverview(){
+  const sp=ens(),o=sp.org,act=sp.links.filter(l=>linkState(l).ok).length,used=sp.sites.reduce((a,s)=>a+s.usedGB,0);
+  const k=(v,l,h)=>'<a class="card kpi" href="#'+h+'"><div class="l">'+l+'</div><div class="v">'+v+'</div></a>';
+  const sc=[['perm',L('Site de projeto com grupos de permissão','Project site with permission groups'),L('Criar o site e preencher Proprietários, Membros e Visitantes.','Create the site and fill Owners, Members and Visitors.')],['share',L('Link para parceiro externo','Link for an external partner'),L('Criar link “Pessoas específicas” e ver o que muda ao restringir o site.','Create a “Specific people” link and see what changes when the site is restricted.')],['store',L('Cota de 40 TB','40 TB quota'),L('Ver por que 40 TB é recusado e como definir o máximo de 25 TB.','See why 40 TB is refused and how to set the 25 TB maximum.')]];
+  return ph(L('SharePoint Online (simulado)','SharePoint Online (simulated)'),L('Sites, grupos de permissão, links de compartilhamento e cota de armazenamento. Dados fictícios.','Sites, permission groups, sharing links and storage quota. Fictitious data.'))+
+  '<div class="grid" style="margin-bottom:16px">'+k(sp.sites.length,L('Sites','Sites'),'spo/sites')+k(act+' / '+sp.links.length,L('Links ativos','Active links'),'spo/links')+k(GB(used),L('Armazenamento usado','Storage used'),'spo/tenant')+k(CAP[o.share].n(),L('Compartilhamento da organização','Organization sharing'),'spo/tenant')+'</div>'+
+  '<div class="card" style="margin-bottom:16px"><h3 style="margin-top:0">'+L('Cenários para treinar','Scenarios to practice')+'</h3>'+sc.map(s=>'<div class="ex-row"><div class="nm"><b>'+s[1]+'</b><small>'+s[2]+'</small></div><a class="btn sm" href="#spo/scenarios" data-act="spScOpen" data-arg="'+s[0]+'">'+L('Abrir','Open')+'</a></div>').join('')+'</div>'+
+  '<div class="card"><h3 style="margin-top:0">'+L('Cola rápida de entrevista','Interview cheat sheet')+'</h3><ul style="margin:0;padding-left:18px;line-height:1.6">'+
+  '<li>'+L('Três grupos por site: <b>Proprietários</b> (controle total), <b>Membros</b> (edição) e <b>Visitantes</b> (leitura). Prefira colocar um <b>grupo</b> de segurança, não pessoa por pessoa.','Three groups per site: <b>Owners</b> (full control), <b>Members</b> (edit) and <b>Visitors</b> (read). Prefer adding a security <b>group</b>, not person by person.')+'</li>'+
+  '<li>'+L('Tipos de link: <b>Qualquer pessoa</b>, <b>Pessoas da organização</b> e <b>Pessoas específicas</b>. O site nunca pode ser mais aberto que a organização.','Link types: <b>Anyone</b>, <b>People in your organization</b> and <b>Specific people</b>. A site can never be more open than the organization.')+'</li>'+
+  '<li>'+L('Restringir o compartilhamento do site faz links “Qualquer pessoa” e de convidados <b>pararem de funcionar</b>.','Restricting a site\'s sharing makes “Anyone” and guest links <b>stop working</b>.')+'</li>'+
+  '<li>'+L('Cota por site: máximo de <b>25 TB</b> (25.600 GB). Pedir 40 TB é recusado. Só dá para definir a cota se o tenant estiver em modo <b>Manual</b>.','Per-site quota: maximum <b>25 TB</b> (25,600 GB). Asking for 40 TB is refused. The quota can only be set if the tenant is in <b>Manual</b> mode.')+'</li>'+
+  '<li>'+L('No PowerShell, <code>Set-SPOSite -StorageQuota</code> usa <b>megabytes</b>: 25 TB = 26.214.400.','In PowerShell, <code>Set-SPOSite -StorageQuota</code> uses <b>megabytes</b>: 25 TB = 26,214,400.')+'</li></ul></div>';
+}
+
+function siteRows(){
+  const q=(UI.spQ||'').toLowerCase();
+  return ens().sites.filter(s=>!q||(sName(s)+' '+sUrl(s)).toLowerCase().includes(q)).map(s=>'<tr><td><a href="#spo/site/'+s.id+'">'+esc(sName(s))+'</a></td><td class="mono">/sites/'+esc(s.alias)+'</td><td>'+(s.kind==='team'?pill('info',L('Equipe (grupo M365)','Team (M365 group)')):pill('mute',L('Comunicação','Communication')))+'</td><td>'+GB(s.usedGB)+'</td><td>'+capPill(effCap(s))+'</td><td>'+s.own.length+'</td></tr>');
+}
+const siteHead=()=>[L('Nome','Name'),L('Endereço','Address'),L('Tipo','Type'),L('Uso','Used'),L('Compartilhamento','Sharing'),L('Proprietários','Owners')];
+function pSites(){
+  return ph(L('Sites','Sites'),L('Sites de equipe e de comunicação.','Team and communication sites.'),'<button class="btn pri" type="button" data-act="spSiteNew">'+IC.plus+' '+L('Novo site','New site')+'</button>')+
+  '<div class="ex-filter"><input type="search" id="spQ" value="'+esc(UI.spQ||'')+'" placeholder="'+L('Filtrar por nome ou endereço','Filter by name or address')+'" data-input="spQ" aria-label="'+L('Filtrar','Filter')+'"></div><div id="spList">'+table(siteHead(),siteRows(),L('Nenhum site.','No sites.'))+'</div>';
+}
+function permCard(s,k){
+  const l=s[k];
+  return '<div class="card" style="margin-bottom:16px"><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between"><div><h3 style="margin:0">'+ROLE[k].n()+' <span class="pill info">'+l.length+'</span></h3><div class="muted" style="font-size:13px">'+ROLE[k].lv()+' · <span class="mono">'+esc(grpName(s,k))+'</span></div></div><button class="btn sm pri" type="button" data-act="spPermOpen" data-arg="'+s.id+'|'+k+'">'+IC.plus+' '+L('Adicionar','Add')+'</button></div><div style="margin-top:8px">'+(l.length?l.map(r=>{let sub=esc(eLogin(r));if(r.t==='g'){let n=0;try{n=groupMembers(gOf(r.id)).filter(x=>x.indexOf('u:')===0).length}catch(e){}sub=L('Grupo de segurança · '+n+' usuário(s)','Security group · '+n+' user(s)')}return '<div class="ex-row"><div class="nm">'+esc(eName(r))+'<small>'+sub+'</small></div>'+(r.t==='g'?pill('warn',L('Grupo','Group')):pill('mute',L('Usuário','User')))+'<button class="btn sm" type="button" data-act="spPermRm" data-arg="'+esc(s.id+'|'+k+'|'+key(r))+'">'+L('Remover','Remove')+'</button></div>'}).join(''):'<p class="muted" style="margin:8px 0 0">'+L('Vazio.','Empty.')+'</p>')+'</div></div>';
+}
+function linkRow(l,withSite){
+  const st=linkState(l),s=site(l.site);
+  return '<div class="ex-row"><div class="nm"><b>'+esc(l.item)+'</b>'+(withSite&&s?' <span class="muted">· '+esc(sName(s))+'</span>':'')+'<small>'+esc(linkUrl(l))+'</small>'+(l.type==='direct'?'<small>'+esc(l.people.join(', ')||'—')+'</small>':'')+'</div>'+pill(LT[l.type][0],LT[l.type][1]())+pill('mute',l.perm==='edit'?L('Pode editar','Can edit'):L('Pode ver','Can view'))+pill(st.k,st.t)+(l.exp?'<span class="muted" style="font-size:12.5px">'+L('expira ','expires ')+fmtD(l.exp)+'</span>':'')+(l.revoked?'':'<button class="btn sm" type="button" data-act="spLinkRevoke" data-arg="'+l.id+'">'+L('Revogar','Revoke')+'</button>')+'</div>';
+}
+function pSite(id){
+  const s=site(id);if(!s)return ph(L('Site não encontrado','Site not found'),'');
+  if(UI.spLast!==id){UI.spLast=id;UI.spTab='perm'}
+  const tb=UI.spTab||'perm',o=ens().org;let body='';
+  if(tb==='gen'){
+    body='<div class="card"><dl class="kv"><dt>'+L('Nome','Name')+'</dt><dd>'+esc(sName(s))+'</dd><dt>URL</dt><dd class="mono">'+esc(sUrl(s))+'</dd><dt>'+L('Tipo','Type')+'</dt><dd>'+(s.kind==='team'?L('Site de equipe conectado a um grupo do Microsoft 365','Team site connected to a Microsoft 365 group'):L('Site de comunicação','Communication site'))+'</dd><dt>'+L('Compartilhamento efetivo','Effective sharing')+'</dt><dd>'+capPill(effCap(s))+'</dd><dt>'+L('Armazenamento','Storage')+'</dt><dd>'+GB(s.usedGB)+' / '+(o.mode==='manual'?GB(s.quotaGB):L('automático','automatic'))+'</dd></dl><div class="btns" style="margin-top:14px"><button class="btn danger" type="button" data-act="spSiteDelAsk" data-arg="'+s.id+'">'+L('Excluir site','Delete site')+'</button></div></div>';
+  }else if(tb==='perm'){
+    body=ROLES.map(k=>permCard(s,k)).join('')+'<div class="note">'+L('Em site de equipe, Proprietários e Membros são os do grupo do Microsoft 365. Mudanças podem levar um tempo para valer.','On a team site, Owners and Members are those of the Microsoft 365 group. Changes can take a while to take effect.')+'</div>';
+  }else if(tb==='share'){
+    const lk=ens().links.filter(l=>l.site===s.id);
+    body='<div class="card" style="margin-bottom:16px"><h3 style="margin-top:0">'+L('Compartilhamento do site','Site sharing')+'</h3><div class="ex-two" style="margin-bottom:0"><div class="field"><label for="spCap">'+L('Quem pode receber links','Who can receive links')+'</label><select id="spCap" class="ex-sel" data-change="spCap" data-arg="'+s.id+'">'+CAPK.map(c=>'<option value="'+c+'" '+(s.cap===c?'selected':'')+' '+(CAP[c].rank>CAP[o.share].rank?'disabled':'')+'>'+CAP[c].n()+'</option>').join('')+'</select><small>'+L('Não pode ser mais aberto que a organização ('+CAP[o.share].n()+').','Cannot be more open than the organization ('+CAP[o.share].n()+').')+'</small></div><div class="field"><label for="spDl">'+L('Tipo de link padrão','Default link type')+'</label><select id="spDl" class="ex-sel" data-change="spDl" data-arg="'+s.id+'">'+Object.keys(LT).map(t=>'<option value="'+t+'" '+(s.defLink===t?'selected':'')+'>'+LT[t][1]()+'</option>').join('')+'</select></div></div></div>'+
+    '<div class="card"><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between"><h3 style="margin:0">'+L('Links deste site','Links of this site')+' <span class="pill info">'+lk.length+'</span></h3><button class="btn sm pri" type="button" data-act="spLinkNew" data-arg="'+s.id+'">'+IC.plus+' '+L('Novo link','New link')+'</button></div><div style="margin-top:8px">'+(lk.length?lk.map(l=>linkRow(l,false)).join(''):'<p class="muted">'+L('Nenhum link.','No links.')+'</p>')+'</div></div>';
+  }else if(tb==='store'){
+    const man=o.mode==='manual';
+    body='<div class="card"><h3 style="margin-top:0">'+L('Armazenamento','Storage')+'</h3><p style="margin:0 0 8px">'+GB(s.usedGB)+' '+L('usados de','used of')+' <b>'+(man?GB(s.quotaGB):L('cota automática','automatic quota'))+'</b></p>'+(man?bar(s.usedGB,s.quotaGB):'')+
+    (man?'':'<div class="note warn" style="margin-top:12px">'+L('O tenant está em modo <b>Automático</b>: a cota por site não é definida aqui. Em <a href="#spo/tenant">Configurações da organização</a> troque para Manual.','The tenant is in <b>Automatic</b> mode: per-site quota is not set here. In <a href="#spo/tenant">Organization settings</a> switch to Manual.')+'</div>')+
+    '<div class="ex-two" style="margin:14px 0 0"><div class="field"><label for="spQv">'+L('Nova cota','New quota')+'</label><input id="spQv" type="number" min="1" step="1" value="'+(s.quotaGB>=1024&&s.quotaGB%1024===0?s.quotaGB/1024:s.quotaGB)+'" inputmode="numeric"></div><div class="field"><label for="spQu">'+L('Unidade','Unit')+'</label><select id="spQu" class="ex-sel"><option value="GB" '+(s.quotaGB>=1024&&s.quotaGB%1024===0?'':'selected')+'>GB</option><option value="TB" '+(s.quotaGB>=1024&&s.quotaGB%1024===0?'selected':'')+'>TB</option></select></div></div><div class="btns"><button class="btn pri" type="button" data-act="spQuotaSet" data-arg="'+s.id+'">'+L('Definir cota','Set quota')+'</button></div><div class="note" style="margin-top:12px">'+L('Máximo por site: '+GB(o.siteMaxGB)+'. A soma das cotas não pode passar do armazenamento do tenant ('+GB(o.poolGB)+').','Per-site maximum: '+GB(o.siteMaxGB)+'. The sum of quotas cannot exceed tenant storage ('+GB(o.poolGB)+').')+'</div></div>';
+  }else{
+    const out=['Get-SPOSite -Identity '+sUrl(s)+' | Format-List Url,Title,SharingCapability,StorageQuota,StorageUsageCurrent,Owner'];
+    ROLES.forEach(k=>s[k].forEach(r=>out.push('Add-SPOUser -Site '+sUrl(s)+' -LoginName '+eLogin(r)+' -Group "'+grpName(s,k)+'"')));
+    out.push('Set-SPOSite -Identity '+sUrl(s)+' -SharingCapability '+CAP[s.cap].ps);
+    out.push('Set-SPOSite -Identity '+sUrl(s)+' -DefaultSharingLinkType '+LT[s.defLink][2]);
+    out.push('Set-SPOSite -Identity '+sUrl(s)+' -StorageQuota '+MB(s.quotaGB)+' -StorageQuotaWarningLevel '+MB(s.warnGB));
+    body='<div class="card">'+out.map(c=>'<code class="ex-cmd">'+esc(c)+'</code>').join('')+'<div class="note" style="margin-top:10px">'+L('<code>-StorageQuota</code> e <code>-StorageQuotaWarningLevel</code> são em <b>megabytes</b>. Se o tenant estiver em modo Automático, o comando falha com erro genérico.','<code>-StorageQuota</code> and <code>-StorageQuotaWarningLevel</code> are in <b>megabytes</b>. If the tenant is in Automatic mode, the command fails with a generic error.')+'</div></div>';
+  }
+  const tl=[['perm',L('Permissões','Permissions')],['share',L('Compartilhamento e links','Sharing and links')],['store',L('Armazenamento','Storage')],['gen',L('Geral','General')],['ps','PowerShell']];
+  return ph(esc(sName(s)),'<span style="overflow-wrap:anywhere;word-break:break-all">'+esc(sUrl(s))+'</span>')+tabs(tb,tl)+body;
+}
+function pLinks(){
+  const l=ens().links.slice().sort((a,b)=>b.at-a.at);
+  return ph(L('Links de compartilhamento','Sharing links'),L('Todos os links criados nos sites.','All links created in the sites.'),'<button class="btn pri" type="button" data-act="spLinkNew" data-arg="">'+IC.plus+' '+L('Novo link','New link')+'</button>')+'<div class="card">'+(l.length?l.map(x=>linkRow(x,true)).join(''):'<p class="muted" style="margin:0">'+L('Nenhum link.','No links.')+'</p>')+'</div>';
+}
+
+/* ---------- testador ---------- */
+function pTester(){
+  const sp=ens();UI.spT=UI.spT||{};const t=UI.spT;
+  if(!t.mode)t.mode='site';
+  if(!t.s||!site(t.s))t.s='sp3';
+  const links=sp.links;if(!t.l||!links.find(x=>x.id===t.l))t.l=links[0]?links[0].id:'';
+  const persons=S.users.filter(u=>u.id!=='u15').map(u=>({v:'u:'+u.id,n:u.name+(u.enabled?'':' ('+L('desabilitado','disabled')+')')})).concat(EXT.map(x=>({v:'x:'+x.id,n:x.n()})));
+  if(!t.p||!persons.find(x=>x.v===t.p))t.p='u:'+(S.users.find(realUser)||S.users[0]).id;
+  const [pk,pid]=t.p.split(':'),pe={kind:pk,id:pid};
+  let res;
+  if(t.mode==='site'){
+    const s=site(t.s);let li=[],cls='bad',ok=false;
+    if(pk==='u'){
+      const u=uOf(pid);
+      if(!u||!u.enabled)li.push(L('Conta desabilitada: nenhum acesso.','Disabled account: no access.'));
+      else{const r=roleOf(s,pid);if(r){ok=true;cls='ok';li.push(L('Nível: ','Level: ')+'<b>'+ROLE[r.k].lv()+'</b> ('+ROLE[r.k].n()+').');li.push(r.via==='direct'?L('Permissão dada diretamente ao usuário.','Permission given directly to the user.'):L('Permissão via grupo ','Permission through group ')+esc(T(r.g.name))+'.')}
+      else li.push(L('Sem permissão no site (nem direta, nem por grupo). Só abre itens específicos se receber um link.','No permission on the site (neither direct nor through a group). Can only open specific items if given a link.'))}
+    }else li.push(L('Pessoa de fora não tem permissão no site. O acesso dela é só por links “Pessoas específicas” ou “Qualquer pessoa”.','An outside person has no permission on the site. Their access is only through “Specific people” or “Anyone” links.'));
+    res={cls,ok,li};
+  }else{
+    const l=links.find(x=>x.id===t.l);res=l?runLink(l,pe):{cls:'bad',ok:false,li:[L('Nenhum link para testar.','No link to test.')]};
+  }
+  const verdict=res.ok?pill('ok',L('Tem acesso','Has access')):pill('bad',L('Sem acesso','No access'));
+  const who=(persons.find(x=>x.v===t.p)||{}).n||'';
+  const so=sp.sites.map(s=>'<option value="'+s.id+'" '+(s.id===t.s?'selected':'')+'>'+esc(sName(s))+'</option>').join('');
+  const lo=links.map(l=>'<option value="'+l.id+'" '+(l.id===t.l?'selected':'')+'>'+esc(l.item)+' · '+LT[l.type][1]()+'</option>').join('');
+  const po=persons.map(x=>'<option value="'+x.v+'" '+(x.v===t.p?'selected':'')+'>'+esc(x.n)+'</option>').join('');
+  return ph(L('Testador de acesso','Access tester'),L('Veja se uma pessoa tem acesso ao site ou consegue abrir um link. O resultado muda na hora.','See whether a person has access to a site or can open a link. The result changes right away.'))+
+  '<div class="card" style="margin-bottom:16px"><div class="ex-two" style="margin-bottom:0"><div class="field"><label for="spTm">'+L('O que testar','What to test')+'</label><select id="spTm" class="ex-sel" data-change="spTm"><option value="site" '+(t.mode==='site'?'selected':'')+'>'+L('Acesso ao site','Access to a site')+'</option><option value="link" '+(t.mode==='link'?'selected':'')+'>'+L('Abrir um link','Open a link')+'</option></select></div>'+
+  (t.mode==='site'?'<div class="field"><label for="spTs">'+L('Site','Site')+'</label><select id="spTs" class="ex-sel" data-change="spTs">'+so+'</select></div>':'<div class="field"><label for="spTl">'+L('Link','Link')+'</label><select id="spTl" class="ex-sel" data-change="spTl">'+lo+'</select></div>')+
+  '<div class="field"><label for="spTp">'+L('Pessoa','Person')+'</label><select id="spTp" class="ex-sel" data-change="spTp">'+po+'</select></div></div></div>'+
+  '<div class="ex-res '+res.cls+'"><div>'+verdict+' <b>'+esc(who)+'</b></div><ul>'+res.li.map(x=>'<li>'+x+'</li>').join('')+'</ul></div>';
+}
+
+/* ---------- configurações da organização ---------- */
+function pTenant(){
+  const o=ens().org,man=o.mode==='manual',sum=ens().sites.reduce((a,s)=>a+s.quotaGB,0),used=ens().sites.reduce((a,s)=>a+s.usedGB,0);
+  return ph(L('Configurações da organização','Organization settings'),L('Valem para todos os sites. Um site nunca pode ser mais aberto que a organização.','They apply to all sites. A site can never be more open than the organization.'))+
+  '<div class="card" style="margin-bottom:16px"><h3 style="margin-top:0">'+L('Compartilhamento','Sharing')+'</h3><div class="ex-two" style="margin-bottom:0"><div class="field"><label for="spOrg">'+L('Nível da organização','Organization level')+'</label><select id="spOrg" class="ex-sel" data-change="spOrg">'+CAPK.map(c=>'<option value="'+c+'" '+(o.share===c?'selected':'')+'>'+CAP[c].n()+'</option>').join('')+'</select><small>'+L('Ao restringir, sites mais abertos são reduzidos e links que dependiam do nível anterior deixam de funcionar.','When you restrict, more open sites are lowered and links that depended on the previous level stop working.')+'</small></div><div class="field"><label for="spOdl">'+L('Tipo de link padrão','Default link type')+'</label><select id="spOdl" class="ex-sel" data-change="spOdl">'+Object.keys(LT).map(t=>'<option value="'+t+'" '+(o.defLink===t?'selected':'')+'>'+LT[t][1]()+'</option>').join('')+'</select></div></div><code class="ex-cmd">Set-SPOTenant -SharingCapability '+CAP[o.share].ps+' -DefaultSharingLinkType '+LT[o.defLink][2]+'</code></div>'+
+  '<div class="card"><h3 style="margin-top:0">'+L('Armazenamento','Storage')+'</h3><dl class="kv"><dt>'+L('Armazenamento do tenant','Tenant storage')+'</dt><dd>'+GB(o.poolGB)+'</dd><dt>'+L('Usado pelos sites','Used by sites')+'</dt><dd>'+GB(used)+'</dd><dt>'+L('Cotas definidas','Quotas set')+'</dt><dd>'+GB(sum)+'</dd><dt>'+L('Máximo por site','Per-site maximum')+'</dt><dd>'+GB(o.siteMaxGB)+'</dd><dt>'+L('Gerenciamento da cota por site','Per-site quota management')+'</dt><dd>'+(man?pill('warn',L('Manual','Manual')):pill('ok',L('Automático','Automatic')))+'</dd></dl><div class="btns" style="margin-top:12px"><button class="btn" type="button" data-act="spMode">'+(man?L('Voltar para Automático','Switch back to Automatic'):L('Trocar para Manual','Switch to Manual'))+'</button></div><div class="note" style="margin-top:12px">'+L('Em Automático, o SharePoint distribui o espaço e <code>Set-SPOSite -StorageQuota</code> falha com erro genérico. Para definir a cota por site, troque temporariamente para Manual.','In Automatic mode, SharePoint distributes the space and <code>Set-SPOSite -StorageQuota</code> fails with a generic error. To set per-site quota, temporarily switch to Manual.')+'</div></div>';
+}
+
+/* ---------- cenários ---------- */
+function pScen(){
+  const sp=ens(),sc=sp.sc,sel=UI.spSc||'perm',o=sp.org;
+  const bt=[['perm',L('1 · Site de projeto','1 · Project site')],['share',L('2 · Link para parceiro','2 · Partner link')],['store',L('3 · Cota de 40 TB','3 · 40 TB quota')]];
+  const barx='<div class="ex-filter">'+bt.map(b=>'<button type="button" class="btn sm '+(sel===b[0]?'pri':'')+'" data-act="spScOpen" data-arg="'+b[0]+'">'+b[1]+'</button>').join('')+'</div>';
+  let body='';
+  if(sel==='perm'){
+    const s=sp.sites.find(x=>x.alias==='project-orion');
+    const g=S.groups.find(x=>{try{return groupMembers(x).some(y=>y.indexOf('u:')===0)}catch(e){return false}});
+    const gok=s&&g&&s.mem.some(r=>r.t==='g'&&r.id===g.id),vok=s&&s.vis.length>0;
+    const mem=s&&g?(function(){try{const l=groupMembers(g).filter(x=>x.indexOf('u:')===0);return l.find(x=>!s.own.some(r=>r.t==='u'&&r.id===x.slice(2)))||l[0]}catch(e){return null}})():null;
+    body='<div class="card"><h3 style="margin-top:0">'+L('Site de projeto com grupos de permissão','Project site with permission groups')+'</h3><p>'+L('Foi pedido um site para o <b>Projeto Orion</b>. A equipe edita, e a diretoria só lê.','A site was requested for <b>Project Orion</b>. The team edits and the board only reads.')+'</p>'+chk([
+      {ok:!!s,t:L('1. Criar o site de equipe com um proprietário','1. Create the team site with an owner'),s:'New-PnPSite -Type TeamSite -Title "Project Orion" -Alias project-orion',b:sb('pm1',L('Aplicar','Apply'),!s)},
+      {ok:!!gok,t:L('2. Colocar o grupo de segurança em Membros','2. Put the security group in Members'),s:g?esc(g.name):'',b:sb('pm2',L('Aplicar','Apply'),!!s&&!gok)},
+      {ok:!!vok,t:L('3. Colocar a diretoria como Visitantes (leitura)','3. Put the board in Visitors (read)'),s:'Add-SPOUser -Group "… Visitors"',b:sb('pm3',L('Aplicar','Apply'),!!s&&!vok)},
+      {ok:!!(s&&gok&&vok&&mem&&roleOf(s,mem.slice(2))&&roleOf(s,mem.slice(2)).k==='mem'),t:L('4. Conferir no testador: membro edita, visitante só lê','4. Check in the tester: member edits, visitor only reads'),s:L('Membro do grupo deve ter Edição.','A group member should have Edit.'),b:s&&mem?'<a class="btn sm" href="#spo/tester" data-act="spTestSite" data-arg="'+s.id+'|u:'+mem.slice(2)+'">'+L('Abrir testador','Open tester')+'</a>':''}
+    ])+'<div class="btns" style="margin-top:10px"><button class="btn sm" type="button" data-act="spSc" data-arg="pmR">'+L('Reiniciar cenário','Reset scenario')+'</button></div></div>';
+  }else if(sel==='share'){
+    const s=site('sp3'),l=sp.links.find(x=>x.id==='lk9'),st=l?linkState(l):null;
+    const r=l?runLink(l,{kind:'x',id:'x1'}):null;
+    body='<div class="card"><h3 style="margin-top:0">'+L('Link para parceiro externo','Link for an external partner')+'</h3><p>'+L('O <b>Parceiro</b> (convidado existente) precisa abrir o <b>Contrato-Parceiro.docx</b> do Projeto Apollo.','The <b>Partner</b> (existing guest) needs to open <b>Partner-Contract.docx</b> in Project Apollo.')+'</p>'+chk([
+      {ok:!!(l&&!l.revoked),t:L('1. Criar link “Pessoas específicas” só para o parceiro, com validade','1. Create a “Specific people” link just for the partner, with an expiry'),s:L('Pode ver, expira em 30 dias.','Can view, expires in 30 days.'),b:sb('sh1',L('Aplicar','Apply'),!l)},
+      {ok:!!(l&&sc.shOk),t:L('2. Testar: o parceiro abre','2. Test: the partner opens it'),s:L('Funciona enquanto o site permitir convidados.','Works while the site allows guests.'),b:l?'<a class="btn sm" href="#spo/tester" data-act="spTestLink" data-arg="lk9|x:x1">'+L('Abrir testador','Open tester')+'</a>':''},
+      {ok:!!(s&&s.cap==='none'),t:L('3. Restringir o site para “Somente pessoas da organização”','3. Restrict the site to “Only people in your organization”'),s:'Set-SPOSite -SharingCapability Disabled',b:sb('sh3',L('Aplicar','Apply'),!!l&&!(s&&s.cap==='none'))},
+      {ok:!!(l&&s&&s.cap==='none'&&r&&!r.ok),t:L('4. Testar de novo: o link foi bloqueado','4. Test again: the link is blocked'),s:L('Restringir o site derruba links de pessoas de fora.','Restricting the site breaks links for outside people.'),b:l?'<a class="btn sm" href="#spo/tester" data-act="spTestLink" data-arg="lk9|x:x1">'+L('Abrir testador','Open tester')+'</a>':''}
+    ])+'<div class="btns" style="margin-top:10px"><button class="btn sm" type="button" data-act="spSc" data-arg="shR">'+L('Reiniciar cenário','Reset scenario')+'</button></div></div>';
+  }else{
+    const s=site('sp4'),man=o.mode==='manual';
+    body='<div class="card"><h3 style="margin-top:0">'+L('Cota de 40 TB','40 TB quota')+'</h3><p>'+L('Pediram 40 TB para o <b>Arquivo Jurídico</b>. Veja o que acontece e qual é o máximo possível.','They asked for 40 TB for the <b>Legal Archive</b>. See what happens and what the maximum is.')+'</p>'+chk([
+      {ok:!!sc.t1,t:L('1. Tentar 40 TB com o tenant em Automático','1. Try 40 TB with the tenant in Automatic'),s:L('Falha com erro genérico: o modo automático não deixa definir cota.','Fails with a generic error: Automatic mode does not allow setting a quota.'),b:sb('st1',L('Tentar','Try'),!sc.t1)},
+      {ok:man,t:L('2. Trocar o gerenciamento para Manual','2. Switch management to Manual'),s:L('Pelo centro de administração do SharePoint.','From the SharePoint admin center.'),b:sb('st2',L('Aplicar','Apply'),!man)},
+      {ok:!!sc.t3,t:L('3. Tentar 40 TB de novo','3. Try 40 TB again'),s:L('Agora recusa: máximo por site é 25 TB.','Now refused: the per-site maximum is 25 TB.'),b:sb('st3',L('Tentar','Try'),man&&!sc.t3)},
+      {ok:!!(s&&s.quotaGB===o.siteMaxGB),t:L('4. Definir 25 TB (o máximo)','4. Set 25 TB (the maximum)'),s:'Set-SPOSite -StorageQuota 26214400',b:sb('st4',L('Aplicar','Apply'),man&&!!sc.t3&&!(s&&s.quotaGB===o.siteMaxGB))}
+    ])+'<div class="btns" style="margin-top:10px"><button class="btn sm" type="button" data-act="spSc" data-arg="stR">'+L('Reiniciar cenário','Reset scenario')+'</button></div></div>';
+  }
+  return ph(L('Cenários guiados','Guided scenarios'),L('Passo a passo para treinar. Cada passo muda o simulador de verdade e mostra o comando.','Step by step to practice. Each step really changes the simulator and shows the command.'))+barx+body;
+}
+function pHist(){
+  const h=ens().hist;
+  return ph(L('Comandos (PowerShell)','Commands (PowerShell)'),L('Tudo o que você fez aqui, como seria no SharePoint Online Management Shell. Bom para registrar evidência no chamado.','Everything you did here, as it would be in SharePoint Online Management Shell. Good for logging evidence in the ticket.'))+
+  '<div class="note" style="margin-bottom:14px"><code>Connect-SPOService -Url https://labcorp-admin.sharepoint.example</code></div>'+
+  (h.length?'<div class="card">'+h.map(x=>'<div style="padding:8px 0;border-bottom:1px solid var(--line)"><div class="muted" style="font-size:12.5px">'+fmtT(x.at)+' · '+esc(x.act)+' · '+esc(x.target)+'</div><code class="ex-cmd">'+esc(x.cmd)+'</code></div>').join('')+'</div>':'<div class="card"><p class="muted" style="margin:0">'+L('Nenhuma ação ainda.','No actions yet.')+'</p></div>');
+}
+function pAudit(){
+  const l=S.audit.filter(a=>/^SharePoint/.test(a.act));
+  return ph(L('Auditoria do SharePoint','SharePoint audit'),L('Ações feitas neste portal.','Actions taken in this portal.'))+table([L('Data','Date'),L('Atividade','Activity'),L('Alvo','Target'),L('Iniciada por','Initiated by')],l.map(a=>'<tr><td>'+fmtT(a.at)+'</td><td>'+esc(a.act)+'</td><td>'+esc(a.target)+'</td><td>'+esc(a.who)+'</td></tr>'),L('Nenhum registro.','No records.'));
+}
+V.spo=function(sub){
+  ens();const id=sPath()[2];
+  if(sub==='sites')return pSites();
+  if(sub==='site')return pSite(id);
+  if(sub==='links')return pLinks();
+  if(sub==='tester')return pTester();
+  if(sub==='scenarios')return pScen();
+  if(sub==='tenant')return pTenant();
+  if(sub==='history')return pHist();
+  if(sub==='audit')return pAudit();
+  return pOverview();
+};
+
+/* ---------- ações ---------- */
+const rr=()=>render();
+A.spTab=a=>{UI.spTab=a;rr()};
+IN.spQ=v=>{UI.spQ=v;const b=X('spList');if(b)b.innerHTML=table(siteHead(),siteRows(),L('Nenhum site.','No sites.'))};
+A.spScOpen=a=>{UI.spSc=a;if(/^#spo\/scenarios/.test(location.hash))rr();else location.hash='#spo/scenarios'};
+A.spTestSite=a=>{const p=a.split('|');UI.spT=UI.spT||{};UI.spT.mode='site';UI.spT.s=p[0];UI.spT.p=p[1];if(!/^#spo\/tester/.test(location.hash))location.hash='#spo/tester';else rr()};
+A.spTestLink=a=>{const p=a.split('|');UI.spT=UI.spT||{};UI.spT.mode='link';UI.spT.l=p[0];UI.spT.p=p[1];if(!/^#spo\/tester/.test(location.hash))location.hash='#spo/tester';else rr()};
+CH.spTm=v=>{UI.spT.mode=v;rr()};CH.spTs=v=>{UI.spT.s=v;rr()};CH.spTl=v=>{UI.spT.l=v;rr()};CH.spTp=v=>{UI.spT.p=v;rr()};
+A.spPermOpen=a=>{
+  const p=a.split('|'),s=site(p[0]),k=p[1];
+  const uo=S.users.filter(realUser).map(u=>'<option value="u:'+u.id+'">'+esc(u.name)+' — '+esc(u.upn)+'</option>').join('');
+  const go=S.groups.filter(g=>{try{return groupMembers(g).some(x=>x.indexOf('u:')===0)}catch(e){return false}}).map(g=>'<option value="g:'+g.id+'">'+esc(T(g.name))+'</option>').join('');
+  openModal(ROLE[k].n()+' · '+esc(sName(s)),'<div class="field"><label for="spPw">'+L('Quem adicionar','Who to add')+'</label><select id="spPw" class="ex-sel"><optgroup label="'+L('Usuários','Users')+'">'+uo+'</optgroup>'+(go?'<optgroup label="'+L('Grupos de segurança','Security groups')+'">'+go+'</optgroup>':'')+'</select></div><p class="muted" style="font-size:12.5px;margin:0">'+L('Nível: ','Level: ')+ROLE[k].lv()+'</p>','<button class="btn" type="button" data-act="closeModal">'+L('Cancelar','Cancel')+'</button><button class="btn pri" type="button" data-act="spPermAdd" data-arg="'+esc(a)+'">'+L('Adicionar','Add')+'</button>');
+};
+A.spPermAdd=a=>{const p=a.split('|'),s=site(p[0]),w=val('spPw').split(':');const ok=addP(s,p[1],{t:w[0],id:w[1]});closeModal();toast(ok?L('Adicionado.','Added.'):L('Já está na lista.','Already on the list.'));rr()};
+A.spPermRm=a=>{const p=a.split('|'),s=site(p[0]),w=p[2].split(':');if(p[1]==='own'&&s.own.length<=1){toast(L('O site precisa ter ao menos um proprietário.','The site needs at least one owner.'));return}rmP(s,p[1],{t:w[0],id:w[1]});toast(L('Removido.','Removed.'));rr()};
+function newSite(name,alias,kind,ownerId){
+  const sp=ens();if(sp.sites.some(s=>s.alias===alias))return null;
+  const s={id:uid('sp'),name:[name,name],alias,kind,cap:sp.org.share==='anyone'?'existing':sp.org.share,defLink:sp.org.defLink,usedGB:0,quotaGB:1024,warnGB:900,own:[{t:'u',id:ownerId}],mem:kind==='team'?[{t:'u',id:ownerId}]:[],vis:[]};
+  if(CAP[s.cap].rank>CAP[sp.org.share].rank)s.cap=sp.org.share;
+  sp.sites.push(s);
+  log(L('Site criado','Site created'),sUrl(s),kind==='team'?'New-PnPSite -Type TeamSite -Title "'+name+'" -Alias '+alias+' -Owners '+eLogin({t:'u',id:ownerId}):'New-PnPSite -Type CommunicationSite -Title "'+name+'" -Url '+HOST+'/sites/'+alias+' -Owner '+eLogin({t:'u',id:ownerId}));
+  return s;
+}
+A.spSiteNew=()=>openModal(L('Novo site','New site'),'<div class="field"><label for="spNn">'+L('Nome','Name')+'</label><input id="spNn" type="text"></div><div class="field"><label for="spNa">'+L('Endereço (depois de /sites/)','Address (after /sites/)')+'</label><input id="spNa" type="text" placeholder="project-x"></div><div class="field"><label for="spNk">'+L('Tipo','Type')+'</label><select id="spNk" class="ex-sel"><option value="team">'+L('Equipe (grupo M365)','Team (M365 group)')+'</option><option value="comm">'+L('Comunicação','Communication')+'</option></select></div><div class="field"><label for="spNo">'+L('Proprietário','Owner')+'</label><select id="spNo" class="ex-sel">'+S.users.filter(realUser).map(u=>'<option value="'+u.id+'">'+esc(u.name)+'</option>').join('')+'</select></div>','<button class="btn" type="button" data-act="closeModal">'+L('Cancelar','Cancel')+'</button><button class="btn pri" type="button" data-act="spSiteAdd">'+L('Criar','Create')+'</button>');
+A.spSiteAdd=()=>{const n=val('spNn'),a=val('spNa').toLowerCase().replace(/[^a-z0-9-]/g,'');if(!n||!a){toast(L('Preencha o nome e o endereço.','Fill in the name and address.'));return}const s=newSite(n,a,val('spNk'),val('spNo'));if(!s){toast(L('Já existe um site com esse endereço.','A site with that address already exists.'));return}closeModal();toast(L('Site criado.','Site created.'));location.hash='#spo/site/'+s.id};
+A.spSiteDelAsk=id=>{const s=site(id);confirmBox(L('Excluir site','Delete site'),L('Excluir <b>'+esc(sName(s))+'</b> e os links dele? (simulado)','Delete <b>'+esc(sName(s))+'</b> and its links? (simulated)'),L('Excluir','Delete'),'spSiteDel',id,true)};
+A.spSiteDel=id=>{const sp=ens(),s=site(id);if(!s)return;sp.sites=sp.sites.filter(x=>x.id!==id);sp.links=sp.links.filter(l=>l.site!==id);log(L('Site excluído','Site deleted'),sUrl(s),'Remove-SPOSite -Identity '+sUrl(s)+' -Confirm:$false');closeModal();toast(L('Site excluído.','Site deleted.'));location.hash='#spo/sites'};
+CH.spCap=(v,id)=>{const s=site(id);if(CAP[v].rank>CAP[ens().org.share].rank){toast(L('Acima do nível da organização.','Above the organization level.'));rr();return}s.cap=v;log(L('Compartilhamento do site alterado','Site sharing changed'),sUrl(s)+' → '+CAP[v].n(),'Set-SPOSite -Identity '+sUrl(s)+' -SharingCapability '+CAP[v].ps);toast(L('Compartilhamento do site alterado.','Site sharing changed.'));rr()};
+CH.spDl=(v,id)=>{const s=site(id);s.defLink=v;log(L('Link padrão do site alterado','Site default link changed'),sUrl(s)+' → '+LT[v][1](),'Set-SPOSite -Identity '+sUrl(s)+' -DefaultSharingLinkType '+LT[v][2]);rr()};
+CH.spOrg=v=>{const sp=ens();sp.org.share=v;let n=0;sp.sites.forEach(s=>{if(CAP[s.cap].rank>CAP[v].rank){s.cap=v;n++}});log(L('Compartilhamento da organização alterado','Organization sharing changed'),CAP[v].n(),'Set-SPOTenant -SharingCapability '+CAP[v].ps);toast(n?L(n+' site(s) reduzido(s) ao novo nível.',n+' site(s) lowered to the new level.'):L('Nível da organização alterado.','Organization level changed.'));rr()};
+CH.spOdl=v=>{ens().org.defLink=v;log(L('Link padrão da organização alterado','Organization default link changed'),LT[v][1](),'Set-SPOTenant -DefaultSharingLinkType '+LT[v][2]);rr()};
+A.spMode=()=>{const o=ens().org;o.mode=o.mode==='manual'?'auto':'manual';log(L('Gerenciamento de cota alterado','Quota management changed'),o.mode==='manual'?L('Manual','Manual'):L('Automático','Automatic'),'# '+L('Centro de administração do SharePoint > Configurações > Limite de armazenamento do site: ','SharePoint admin center > Settings > Site storage limit: ')+(o.mode==='manual'?'Manual':'Automatic'));toast(o.mode==='manual'?L('Modo Manual ligado.','Manual mode on.'):L('Modo Automático ligado.','Automatic mode on.'));rr()};
+A.spQuotaSet=id=>{
+  const s=site(id),v=parseFloat(val('spQv')),u=val('spQu'),gb=Math.round(v*(u==='TB'?1024:1));
+  const r=setQuota(s,gb);
+  if(r.ok)toast(L('Cota definida.','Quota set.'));
+  else{const sp=ens();if(gb>=40*1024)sp.sc[sp.org.mode==='manual'?'t3':'t1']=true;save();openModal(L('Cota recusada','Quota refused'),'<div class="note bad">'+esc(r.msg)+'</div>','<button class="btn pri" type="button" data-act="closeModal">OK</button>')}
+  rr();
+};
+A.spLinkNew=sid=>{
+  const sp=ens();
+  openModal(L('Novo link de compartilhamento','New sharing link'),
+   '<div class="field"><label for="spLs">'+L('Site','Site')+'</label><select id="spLs" class="ex-sel">'+sp.sites.map(s=>'<option value="'+s.id+'" '+(s.id===sid?'selected':'')+'>'+esc(sName(s))+'</option>').join('')+'</select></div><div class="field"><label for="spLi">'+L('Arquivo ou pasta','File or folder')+'</label><input id="spLi" type="text" placeholder="Contrato.docx"></div><div class="field"><label for="spLt">'+L('Quem pode usar o link','Who can use the link')+'</label><select id="spLt" class="ex-sel"><option value="direct">'+LT.direct[1]()+'</option><option value="org">'+LT.org[1]()+'</option><option value="anyone">'+LT.anyone[1]()+'</option></select></div><div class="field"><label for="spLp">'+L('Pessoas (e-mails separados por vírgula)','People (comma-separated emails)')+'</label><input id="spLp" type="text" placeholder="parceiro@partner.example"><small>'+L('Só para “Pessoas específicas”.','Only for “Specific people”.')+'</small></div><div class="field"><label for="spLm">'+L('Permissão','Permission')+'</label><select id="spLm" class="ex-sel"><option value="view">'+L('Pode ver','Can view')+'</option><option value="edit">'+L('Pode editar','Can edit')+'</option></select></div><div class="field"><label for="spLe">'+L('Validade','Expiry')+'</label><select id="spLe" class="ex-sel"><option value="0">'+L('Sem validade','No expiry')+'</option><option value="7">'+L('7 dias','7 days')+'</option><option value="30" selected>'+L('30 dias','30 days')+'</option><option value="90">'+L('90 dias','90 days')+'</option></select></div>',
+   '<button class="btn" type="button" data-act="closeModal">'+L('Cancelar','Cancel')+'</button><button class="btn pri" type="button" data-act="spLinkAdd">'+L('Criar link','Create link')+'</button>');
+};
+function makeLink(sid,item,type,perm,people,days,id){
+  const sp=ens(),s=site(sid);
+  if(!item)return {err:L('Informe o arquivo ou pasta.','Enter the file or folder.')};
+  const c=effCap(s);
+  if(type==='anyone'&&c!=='anyone')return {err:L('Este site não permite links “Qualquer pessoa” (nível: '+CAP[c].n()+').','This site does not allow “Anyone” links (level: '+CAP[c].n()+').')};
+  if(type==='direct'){
+    if(!people.length)return {err:L('Informe ao menos um e-mail.','Enter at least one email.')};
+    const ext=people.filter(p=>!S.users.some(u=>u.upn===p));
+    if(ext.length&&c==='none')return {err:L('O site não permite compartilhar com pessoas de fora.','The site does not allow sharing with outside people.')};
+    if(ext.length&&c==='existing'&&ext.some(p=>!(EXT.find(x=>x.email===p)||{}).guest))return {err:L('O site só aceita convidados existentes. Um dos e-mails ainda não é convidado.','The site only accepts existing guests. One of the emails is not a guest yet.')};
+  }
+  const l={id:id||uid('lk'),site:sid,item,type,perm,exp:days?Date.now()+days*864e5:null,people:type==='direct'?people:[],at:Date.now(),revoked:false};
+  sp.links.push(l);
+  log(L('Link criado','Link created'),item+' · '+LT[type][1](),'# '+L('Pela interface do SharePoint: Compartilhar > Configurações do link > ','Via the SharePoint interface: Share > Link settings > ')+LT[type][1]()+' ('+(perm==='edit'?'edit':'view')+')'+(l.exp?', '+L('validade ','expiry ')+fmtD(l.exp):''));
+  return {l};
+}
+A.spLinkAdd=()=>{
+  const people=val('spLp').split(/[,;\s]+/).map(x=>x.trim().toLowerCase()).filter(Boolean);
+  const r=makeLink(val('spLs'),val('spLi'),val('spLt'),val('spLm'),people,parseInt(val('spLe'),10)||0);
+  if(r.err){toast(r.err);return}
+  closeModal();toast(L('Link criado.','Link created.'));rr();
+};
+A.spLinkRevoke=id=>{const l=ens().links.find(x=>x.id===id);if(!l)return;l.revoked=true;log(L('Link revogado','Link revoked'),l.item,'# '+L('Pela interface: Gerenciar acesso > Parar de compartilhar','Via the interface: Manage access > Stop sharing'));toast(L('Link revogado.','Link revoked.'));rr()};
+
+A.spSc=a=>{
+  const sp=ens(),sc=sp.sc,o=sp.org;
+  const orion=()=>sp.sites.find(x=>x.alias==='project-orion'),ti=S.users.find(u=>realUser(u)&&u.dept==='TI')||S.users.find(realUser);
+  const g=S.groups.find(x=>{try{return groupMembers(x).some(y=>y.indexOf('u:')===0)}catch(e){return false}});
+  if(a==='pm1')newSite('Project Orion','project-orion','team',ti.id);
+  else if(a==='pm2'){const s=orion();if(s&&g)addP(s,'mem',{t:'g',id:g.id})}
+  else if(a==='pm3'){const s=orion(),u=S.users.find(x=>realUser(x)&&x.dept==='Diretoria')||S.users.filter(realUser).pop();if(s&&u)addP(s,'vis',{t:'u',id:u.id})}
+  else if(a==='pmR'){const s=orion();if(s){sp.sites=sp.sites.filter(x=>x!==s);log(L('Cenário 1 reiniciado','Scenario 1 reset'),'project-orion')}}
+  else if(a==='sh1'){const r=makeLink('sp3','Contrato-Parceiro.docx','direct','view',['parceiro@partner.example'],30,'lk9');if(r.l)sc.shOk=runLink(r.l,{kind:'x',id:'x1'}).ok}
+  else if(a==='sh3'){const s=site('sp3');s.cap='none';log(L('Compartilhamento do site alterado','Site sharing changed'),sUrl(s)+' → '+CAP.none.n(),'Set-SPOSite -Identity '+sUrl(s)+' -SharingCapability Disabled')}
+  else if(a==='shR'){sp.links=sp.links.filter(x=>x.id!=='lk9');const s=site('sp3');s.cap='newguests';sc.shOk=false;log(L('Cenário 2 reiniciado','Scenario 2 reset'),'project-apollo')}
+  else if(a==='st1'||a==='st3'){const s=site('sp4'),r=setQuota(s,40*1024);if(a==='st1')sc.t1=true;else sc.t3=true;openModal(L('Cota recusada','Quota refused'),'<div class="note bad">'+esc(r.msg)+'</div>','<button class="btn pri" type="button" data-act="closeModal">OK</button>')}
+  else if(a==='st2'){o.mode='manual';log(L('Gerenciamento de cota alterado','Quota management changed'),L('Manual','Manual'),'# '+L('Centro de administração do SharePoint > Configurações > Limite de armazenamento do site: Manual','SharePoint admin center > Settings > Site storage limit: Manual'))}
+  else if(a==='st4'){const r=setQuota(site('sp4'),o.siteMaxGB);if(!r.ok)toast(r.msg)}
+  else if(a==='stR'){o.mode='auto';const s=site('sp4');s.quotaGB=20480;s.warnGB=19000;sc.t1=false;sc.t3=false;log(L('Cenário 3 reiniciado','Scenario 3 reset'),'legal-archive')}
+  save();rr();
+};
+
+/* ---------- integração: portal, render e busca ---------- */
+const oSw=A.swToggle;
+A.swToggle=function(){
+  oSw.apply(this,arguments);
+  const sw=X('swm');if(!sw||sw.hidden||sw.querySelector('a[data-arg=spo]'))return;
+  const on=inSpo();
+  if(on)sw.querySelectorAll('a.on').forEach(a=>a.classList.remove('on'));
+  sw.insertAdjacentHTML('beforeend','<a data-act="swGo" data-arg="spo" class="'+(on?'on':'')+'" role="link" tabindex="0"><div class="ic" style="background:#9a4a05">Sp</div><div><b>SharePoint Online</b><span>'+L('Sites, permissões, links e cota','Sites, permissions, links and quota')+'</span></div></a>');
+};
+const _r11=render;
+render=function(){
+  _r11.apply(this,arguments);
+  if(!inSpo())return;
+  const p=sPath(),h=p.join('/');
+  X('nav').innerHTML=SNAV.map(n=>{
+    const on=n[0]==='spo'?h==='spo':(h===n[0]||h.indexOf(n[0]+'/')===0||(n[0]==='spo/sites'&&p[1]==='site'));
+    return '<a href="#'+n[0]+'" class="'+(on?'on':'')+'" title="'+esc(n[2]())+'">'+IC[n[1]]+'<span>'+n[2]()+'</span></a>';
+  }).join('');
+  X('sub').innerHTML='';X('sub').hidden=true;
+  const nmOf={sites:L('Sites','Sites'),site:L('Sites','Sites'),links:L('Links de compartilhamento','Sharing links'),tester:L('Testador de acesso','Access tester'),scenarios:L('Cenários guiados','Guided scenarios'),tenant:L('Configurações da organização','Organization settings'),history:L('Comandos (PowerShell)','Commands (PowerShell)'),audit:L('Auditoria','Audit')};
+  const c=[['spo','SharePoint Online']];
+  if(p[1]&&nmOf[p[1]]){c.push(['spo/'+(p[1]==='site'?'sites':p[1]),nmOf[p[1]]]);if(p[1]==='site'&&site(p[2]))c.push([h,sName(site(p[2]))])}
+  X('crumb').innerHTML=crumbs(c);
+  X('ghTtl').innerHTML='Endpoint Lab <small>SharePoint Online · '+L('simulação','simulation')+' · '+VER+'</small>';X('ghTtl').setAttribute('href','#spo');
+  document.title='Endpoint Lab '+VER+' — SharePoint Online · '+L('simulador de gestão de endpoints','endpoint management simulator');
+};
+const oGs=IN.gs;
+IN.gs=function(v){
+  oGs.apply(this,arguments);
+  const q=String(v||'').trim().toLowerCase();if(!q)return;
+  const sp=ens(),rows=[];
+  SNAV.forEach(n=>{if(n[2]().toLowerCase().includes(q)||'sharepoint'.includes(q))rows.push('<a data-act="gsGo" data-arg="'+n[0]+'" tabindex="0"><b>'+esc(n[2]())+'</b><small>SharePoint Online</small></a>')});
+  sp.sites.filter(s=>(sName(s)+' '+s.alias).toLowerCase().includes(q)).slice(0,6).forEach(s=>rows.push('<a data-act="gsGo" data-arg="spo/site/'+s.id+'" tabindex="0"><b>'+esc(sName(s))+'</b><small>'+esc(sUrl(s))+'</small></a>'));
+  sp.links.filter(l=>l.item.toLowerCase().includes(q)).slice(0,4).forEach(l=>rows.push('<a data-act="gsGo" data-arg="spo/links" tabindex="0"><b>'+esc(l.item)+'</b><small>'+LT[l.type][1]()+'</small></a>'));
+  if(!rows.length)return;
+  const box=X('gsr');if(!box)return;
+  box.insertAdjacentHTML('beforeend','<h4>SharePoint Online</h4>'+rows.join(''));box.hidden=false;
+};
+if(inSpo()){try{render()}catch(e){}}
 })();
 
 </script>
