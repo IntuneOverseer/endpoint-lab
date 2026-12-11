@@ -56,6 +56,7 @@ Montar um ambiente real de Intune, Entra ID e Azure para estudar ou ensaiar é *
 | **Entra ID · Logs** | Logs de entrada com códigos reais (50072, 50173, 53003, entre outros) e logs de auditoria |
 | **Azure (básico)** | Grupos de recursos, máquinas virtuais (iniciar, parar, desalocar, excluir) e custo estimado |
 | **Relatórios** | Executivos de Windows e Linux (PDF e CSV), gerados do estado da demonstração |
+| **Pesquisa global e idioma** | Pesquisa já a partir da **primeira letra**, pelo texto exato que aparece na tela (sem diferenciar acento): usuários, dispositivos, grupos, aplicativos, scripts, remediações, políticas, perfis, Entra ID e Azure. O botão **EN** deixa **tudo** em inglês, inclusive os dados fictícios, os scripts de exemplo e as consultas KQL |
 
 Os portais são **interligados**: o mesmo usuário aparece no Entra, no Intune e na pesquisa global; o estado de conformidade do dispositivo no Intune influencia o acesso condicional, e a ficha do usuário mostra funções, políticas aplicáveis, dispositivos, grupos e licenças.
 
@@ -169,6 +170,7 @@ Building a real Intune, Entra ID and Azure environment to study or rehearse is *
 | **Entra ID · Logs** | Sign-in logs with real codes (50072, 50173, 53003, among others) and audit logs |
 | **Azure (basic)** | Resource groups, virtual machines (start, stop, deallocate, delete) and estimated cost |
 | **Reports** | Windows and Linux executive reports (PDF and CSV) built from the demo state |
+| **Global search and language** | Search starts at the **first letter** and matches the text exactly as shown on screen (accent-insensitive): users, devices, groups, apps, scripts, remediations, policies, profiles, Entra ID and Azure. The **EN** button puts **everything** in English, including the fictitious data, sample scripts and KQL queries |
 
 The portals are **linked**: the same user appears in Entra, Intune and global search; device compliance in Intune affects Conditional Access, and the user page shows roles, applicable policies, devices, groups and licenses.
 

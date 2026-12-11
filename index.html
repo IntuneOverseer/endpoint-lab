@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Endpoint Lab v2.6.1 — simulador de gestão de endpoints</title>
+<title>Endpoint Lab v2.6.2 — simulador de gestão de endpoints</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -2656,13 +2656,34 @@ A.swGo=h=>{sw.hidden=true;$('wfBtn').setAttribute('aria-expanded','false');locat
 document.addEventListener('click',e=>{if(!e.target.closest('#swm,#wfBtn')){sw.hidden=true;$('wfBtn').setAttribute('aria-expanded','false')}if(!e.target.closest('.gs'))$('gsr').hidden=true});
 sw.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset.act){e.preventDefault();A[e.target.dataset.act](e.target.dataset.arg)}});
 function gsRender(){
-  const q=(UI.gq||'').trim().toLowerCase(),box=$('gsr');
-  if(q.length<2){box.hidden=true;box.innerHTML='';return}
-  const us=S.users.filter(u=>[u.name,u.upn,u.dept].join(' ').toLowerCase().includes(q)).slice(0,6);
-  const ds=S.devices.filter(d=>[d.name,d.serial,d.model,(userOf(d.user)||{}).name,(userOf(d.user)||{}).upn].join(' ').toLowerCase().includes(q)).slice(0,6);
-  const U='<h4>'+L('Usuários (Entra ID)','Users (Entra ID)')+'</h4>'+(us.length?us.map(u=>'<a data-act="gsGo" data-arg="entra/user/'+u.id+'" tabindex="0"><b>'+esc(u.name)+'</b><small>'+esc(u.upn)+' · '+mfaPill(u).replace(/<[^>]+>/g,'')+'</small></a>').join(''):'<a style="cursor:default" class="muted">'+L('Nenhum usuário','No users')+'</a>');
-  const D='<h4>'+L('Dispositivos (Intune)','Devices (Intune)')+'</h4>'+(ds.length?ds.map(d=>'<a data-act="gsGo" data-arg="device/'+d.id+'" tabindex="0"><b>'+esc(d.name)+'</b><small>'+esc(PLAT[d.os])+' · '+esc(d.serial||'')+' · '+esc((userOf(d.user)||{}).upn||'—')+'</small></a>').join(''):'<a style="cursor:default" class="muted">'+L('Nenhum dispositivo','No devices')+'</a>');
-  box.innerHTML=inEntra()?U+D:D+U;box.hidden=false;
+  const raw=(UI.gq||'').trim(),box=$('gsr');
+  if(raw.length<1){box.hidden=true;box.innerHTML='';return}
+  const TT=x=>(lang==='en'&&window.__tr)?window.__tr(x):x;
+  const nz=t=>String(t==null?'':TT(t)).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+  const q=nz(raw);
+  /* pontuação literal: 0 começa com a busca · 1 alguma palavra do nome começa · 2 nome contém (2+ letras) · 3 outros campos contêm (3+ letras) */
+  const sc=(name,extra)=>{const n=nz(name);if(n.startsWith(q))return 0;if(n.split(/[^a-z0-9]+/).some(w=>w.startsWith(q)))return 1;if(q.length>=2&&n.includes(q))return 2;if(q.length>=3&&extra&&(Array.isArray(extra)?extra:[extra]).some(x=>nz(x).includes(q)))return 3;return -1};
+  const pick=(arr,nameF,extraF,max)=>arr.map(x=>({x,s:sc(nameF(x),extraF?extraF(x):'')})).filter(o=>o.s>=0).sort((a,b)=>a.s-b.s||nz(nameF(a.x)).localeCompare(nz(nameF(b.x)))).slice(0,max).map(o=>o.x);
+  const row=(h,t,sub)=>'<a data-act="gsGo" data-arg="'+h+'" tabindex="0"><b>'+esc(t)+'</b><small>'+esc(sub)+'</small></a>';
+  const sec=(title,rows,always,emptyTxt)=>rows.length?'<h4>'+title+'</h4>'+rows.join(''):(always?'<h4>'+title+'</h4><a style="cursor:default" class="muted">'+emptyTxt+'</a>':'');
+  const us=pick(S.users,u=>u.name,u=>[u.upn.split('@')[0],u.dept,u.title],8);
+  const ds=pick(S.devices,d=>d.name,d=>[d.serial,d.model,(userOf(d.user)||{}).name,((userOf(d.user)||{}).upn||'').split('@')[0]],8);
+  const U=sec(L('Usuários (Entra ID)','Users (Entra ID)'),us.map(u=>row('entra/user/'+u.id,u.name,u.upn+' · '+mfaPill(u).replace(/<[^>]+>/g,''))),true,L('Nenhum usuário','No users'));
+  const D=sec(L('Dispositivos (Intune)','Devices (Intune)'),ds.map(d=>row('device/'+d.id,d.name,PLAT[d.os]+' · '+(d.serial||'')+' · '+((userOf(d.user)||{}).upn||'—'))),true,L('Nenhum dispositivo','No devices'));
+  const P=S.p3||{ca:[],apps:[],roles:[],az:{vms:[],rgs:[]}};
+  const pt=lang==='pt';
+  let O='';
+  O+=sec(L('Grupos','Groups'),pick(S.groups,x=>x.name,x=>x.desc,5).map(x=>row('groups',x.name,L('Grupo','Group'))));
+  O+=sec(L('Aplicativos (Intune)','Apps (Intune)'),pick(S.apps,x=>x.name,x=>x.publisher,5).map(x=>row('apps/all',x.name,(x.publisher||'')+(x.platform?' · '+x.platform:''))));
+  O+=sec(L('Scripts e remediações','Scripts and remediations'),pick(S.scripts,x=>x.name,null,3).map(x=>row('devices/scripts',x.name,L('Script de plataforma','Platform script'))).concat(pick(S.rems,x=>x.name,null,3).map(x=>row('devices/remediations',x.name,L('Remediação','Remediation')))));
+  O+=sec(L('Políticas e perfis','Policies and profiles'),pick(S.policies,x=>x.name,null,3).map(x=>row('devices/compliance',x.name,L('Política de conformidade','Compliance policy'))).concat(pick(S.profiles,x=>x.name,null,3).map(x=>row('devices/config',x.name,L('Perfil de configuração','Configuration profile')))));
+  O+=sec(L('Entra ID e Azure','Entra ID and Azure'),pick(P.ca,x=>x.name,null,3).map(x=>row('entra/ca',x.name,L('Acesso condicional (Entra ID)','Conditional Access (Entra ID)'))).concat(
+    pick(P.apps,x=>x.name,null,3).map(x=>row('entra/app/'+x.id,x.name,L('Registro de aplicativo','App registration'))),
+    pick(P.roles,x=>x.name,x=>pt?x.pt:'',3).map(x=>row('entra/roles/'+x.id,x.name,L('Função de diretório','Directory role'))),
+    pick(P.az.vms,x=>x.name,x=>x.rg,3).map(x=>row('azure/vms',x.name,'Azure VM · '+x.rg)),
+    pick(P.az.rgs,x=>x.name,null,2).map(x=>row('azure/rgs',x.name,L('Grupo de recursos (Azure)','Resource group (Azure)')))));
+  const body=inEntra()?U+D:D+U;
+  box.innerHTML=body+O;box.hidden=false;
 }
 IN.gs=v=>{UI.gq=v;gsRender()};
 A.gsGo=h=>{$('gsr').hidden=true;$('gsIn').value='';UI.gq='';location.hash='#'+h};
@@ -2677,12 +2698,12 @@ render=function(){
     const h=(location.hash||'#entra').slice(1).split('/');const cur=ENAV.find(n=>n[0]==='entra/'+(h[1]==='user'?'users':h[1]));
     let c=[['entra','Entra ID']];if(cur&&h[1])c.push([cur[0],cur[2]().replace(/ ·.*$/,'')]);if(h[1]==='user'){const u=userOf(h[2]);if(u)c.push([location.hash.slice(1),u.name])}
     $('crumb').innerHTML=crumbs(c)}
-  $('ghTtl').innerHTML='Endpoint Lab <small>'+(e?'Entra ID':'Intune')+' · '+L('simulação','simulation')+' · v2.6.1</small>';
+  $('ghTtl').innerHTML='Endpoint Lab <small>'+(e?'Entra ID':'Intune')+' · '+L('simulação','simulation')+' · v2.6.2</small>';
   $('ghTtl').setAttribute('href',e?'#entra':'#home');
   $('ghWho').textContent=ME;
   $('gsIn').placeholder=L('Pesquisar usuários, dispositivos…','Search users, devices…');
   $('wfBtn').setAttribute('aria-label',L('Trocar de portal','Switch portal'));
-  document.title='Endpoint Lab v2.6.1 — '+(e?'Entra ID':'Intune')+' · '+L('simulador de gestão de endpoints','endpoint management simulator');
+  document.title='Endpoint Lab v2.6.2 — '+(e?'Entra ID':'Intune')+' · '+L('simulador de gestão de endpoints','endpoint management simulator');
 };
 
 /* ---------- tema Portal (padrão na primeira abertura da v2) ---------- */
@@ -3081,9 +3102,9 @@ render=function(){
     $('nav').innerHTML=ANAV.map(n=>{const on=n[0]==='azure'?h==='azure':h===n[0]||h.indexOf(n[0]+'/')===0;return '<a href="#'+n[0]+'" class="'+(on?'on':'')+'" title="'+esc(n[2]())+'">'+IC[n[1]]+'<span>'+n[2]()+'</span></a>'}).join('');
     $('sub').innerHTML='';$('sub').hidden=true;
     const nm=(ANAV.find(n=>n[0]===h)||[])[2];$('crumb').innerHTML=crumbs([['azure','Azure']].concat(nm&&h!=='azure'?[[h,nm()]]:[]));
-    $('ghTtl').innerHTML='Endpoint Lab <small>Azure · '+L('simulação','simulation')+' · v2.6.1</small>';$('ghTtl').setAttribute('href','#azure');
-    document.title='Endpoint Lab v2.6.1 — Azure · '+L('simulador de gestão de endpoints','endpoint management simulator');
-  }else{$('ghTtl').innerHTML=$('ghTtl').innerHTML.replace('v2.1.0','v2.6.1');document.title=document.title.replace('v2.1.0','v2.6.1')}
+    $('ghTtl').innerHTML='Endpoint Lab <small>Azure · '+L('simulação','simulation')+' · v2.6.2</small>';$('ghTtl').setAttribute('href','#azure');
+    document.title='Endpoint Lab v2.6.2 — Azure · '+L('simulador de gestão de endpoints','endpoint management simulator');
+  }else{$('ghTtl').innerHTML=$('ghTtl').innerHTML.replace('v2.1.0','v2.6.2');document.title=document.title.replace('v2.1.0','v2.6.2')}
   if(!inEntra()&&!inAzure()&&$('nav')&&!$('nav').querySelector('[data-ca]')){
     const x=[['entra/ca','def',L('Acesso condicional','Conditional Access')],['entra','user','Entra ID'],['azure','tenant','Azure']];
     $('nav').insertAdjacentHTML('beforeend','<div style="height:1px;background:var(--line);margin:8px 10px"></div>'+x.map(n=>'<a href="#'+n[0]+'" data-ca="1" title="'+esc(n[2])+'">'+IC[n[1]]+'<span>'+n[2]+'</span></a>').join(''));
@@ -3138,16 +3159,7 @@ render=function(){
 /* login simulado: dispositivo padrão = estado real do aparelho do usuário no Intune */
 const _es=A.entraSim;
 A.entraSim=function(id){_es.apply(this,arguments);const ds=S.devices.filter(d=>d.user===id);const s=$('sgD');if(s){const bad=ds.some(d=>d.issues.length);s.value=!ds.length?'unmanaged':bad?'noncompliant':'compliant'}};
-/* busca global ampliada */
-const _gs=IN.gs;
-IN.gs=function(v){_gs.apply(this,arguments);const q=(v||'').trim().toLowerCase(),box=$('gsr');if(q.length<2)return;
-  const P=S.p3;if(!P)return;const row=(h,t,s)=>'<a data-act="gsGo" data-arg="'+h+'" tabindex="0"><b>'+esc(t)+'</b><small>'+esc(s)+'</small></a>';
-  const g=S.groups.filter(x=>x.name.toLowerCase().includes(q)).slice(0,4).map(x=>row('groups',x.name,L('Grupo','Group'))),
-  c=P.ca.filter(x=>x.name.toLowerCase().includes(q)).slice(0,3).map(x=>row('entra/ca',x.name,L('Acesso condicional (Entra ID)','Conditional Access (Entra ID)'))),
-  a=P.apps.filter(x=>x.name.toLowerCase().includes(q)).slice(0,3).map(x=>row('entra/app/'+x.id,x.name,L('Registro de aplicativo','App registration'))),
-  r=P.roles.filter(x=>(x.name+x.pt).toLowerCase().includes(q)).slice(0,3).map(x=>row('entra/roles/'+x.id,x.name,L('Função de diretório','Directory role'))),
-  z=P.az.vms.filter(x=>(x.name+' '+x.rg).toLowerCase().includes(q)).slice(0,3).map(x=>row('azure/vms',x.name,'Azure VM · '+x.rg)).concat(P.az.rgs.filter(x=>x.name.toLowerCase().includes(q)).slice(0,2).map(x=>row('azure/rgs',x.name,L('Grupo de recursos (Azure)','Resource group (Azure)'))));
-  const all=[].concat(g,c,a,r,z);if(all.length){box.insertAdjacentHTML('beforeend','<h4>'+L('Outros recursos','Other resources')+'</h4>'+all.join(''));box.hidden=false}};
+/* busca global unificada: ver gsRender */
 addEventListener('hashchange',()=>{const b=$('gsr');if(b)b.hidden=true});
 render();
 })();
@@ -3754,13 +3766,13 @@ window.V2KQL={run,SCH};
 
 /* ---------- consultas de exemplo ---------- */
 const Q=[
- ['top',()=>L('1 · Processos que mais geram arquivos no servidor','1 · Processes generating the most files on the server'),'DeviceFileEvents\n| where Timestamp > ago(24h) and DeviceName == "LAB-SRV-ARQ01"\n| summarize Eventos = count() by InitiatingProcessFileName\n| top 5 by Eventos desc'],
- ['path',()=>L('2 · Pastas com mais arquivos criados','2 · Folders with the most files created'),'DeviceFileEvents\n| where Timestamp > ago(24h) and DeviceName == "LAB-SRV-ARQ01" and ActionType == "FileCreated"\n| summarize Arquivos = count() by FolderPath\n| top 5 by Arquivos desc'],
- ['time',()=>L('3 · Volume ao longo do tempo (a cada 30 min)','3 · Volume over time (every 30 min)'),'DeviceFileEvents\n| where Timestamp > ago(24h) and DeviceName == "LAB-SRV-ARQ01"\n| summarize Eventos = count() by bin(Timestamp, 30m)\n| sort by Timestamp asc'],
- ['bkp',()=>L('4 · Quanto vem da extensão .bkp','4 · How much comes from the .bkp extension'),'DeviceFileEvents\n| where DeviceName == "LAB-SRV-ARQ01"\n| summarize Total = count(), Bkp = countif(FileName endswith ".bkp")'],
+ ['top',()=>L('1 · Processos que mais geram arquivos no servidor','1 · Processes generating the most files on the server'),'DeviceFileEvents\n| where Timestamp > ago(24h) and DeviceName == "LAB-SRV-ARQ01"\n| summarize Events = count() by InitiatingProcessFileName\n| top 5 by Events desc'],
+ ['path',()=>L('2 · Pastas com mais arquivos criados','2 · Folders with the most files created'),'DeviceFileEvents\n| where Timestamp > ago(24h) and DeviceName == "LAB-SRV-ARQ01" and ActionType == "FileCreated"\n| summarize Files = count() by FolderPath\n| top 5 by Files desc'],
+ ['time',()=>L('3 · Volume ao longo do tempo (a cada 30 min)','3 · Volume over time (every 30 min)'),'DeviceFileEvents\n| where Timestamp > ago(24h) and DeviceName == "LAB-SRV-ARQ01"\n| summarize Events = count() by bin(Timestamp, 30m)\n| sort by Timestamp asc'],
+ ['bkp',()=>L('4 · Quanto vem da extensão .bkp','4 · How much comes from the .bkp extension'),'DeviceFileEvents\n| where DeviceName == "LAB-SRV-ARQ01"\n| summarize Total = count(), Backup = countif(FileName endswith ".bkp")'],
  ['ps',()=>L('5 · PowerShell baixando conteúdo','5 · PowerShell downloading content'),'DeviceProcessEvents\n| where FileName =~ "powershell.exe" and ProcessCommandLine has_any ("DownloadString", "Invoke-WebRequest")\n| project Timestamp, DeviceName, AccountName, InitiatingProcessFileName, ProcessCommandLine'],
- ['rdp',()=>L('6 · Quem conecta por RDP no servidor','6 · Who connects over RDP to the server'),'DeviceNetworkEvents\n| where DeviceName == "LAB-SRV-ARQ01" and LocalPort == 3389\n| summarize Conexoes = count() by RemoteIP\n| sort by Conexoes desc'],
- ['logon',()=>L('7 · Falhas de logon (possível força bruta)','7 · Logon failures (possible brute force)'),'DeviceLogonEvents\n| where ActionType == "LogonFailed"\n| summarize Falhas = count(), Contas = dcount(AccountName) by RemoteIP, DeviceName\n| top 10 by Falhas desc'],
+ ['rdp',()=>L('6 · Quem conecta por RDP no servidor','6 · Who connects over RDP to the server'),'DeviceNetworkEvents\n| where DeviceName == "LAB-SRV-ARQ01" and LocalPort == 3389\n| summarize Connections = count() by RemoteIP\n| sort by Connections desc'],
+ ['logon',()=>L('7 · Falhas de logon (possível força bruta)','7 · Logon failures (possible brute force)'),'DeviceLogonEvents\n| where ActionType == "LogonFailed"\n| summarize Failures = count(), Accounts = dcount(AccountName) by RemoteIP, DeviceName\n| top 10 by Failures desc'],
  ['det',()=>L('8 · Detecções do antivírus e ASR','8 · Antivirus detections and ASR'),'DeviceEvents\n| where ActionType in ("AntivirusDetection", "AsrRuleAudited")\n| project Timestamp, DeviceName, ActionType, FileName, FolderPath, ThreatName\n| sort by Timestamp desc'],
  ['fp',()=>L('9 · Falso positivo: onde o LabInventario.exe foi detectado','9 · False positive: where LabInventario.exe was detected'),'DeviceEvents\n| where ActionType == "AntivirusDetection" and FileName =~ "LabInventario.exe"\n| project Timestamp, DeviceName, FolderPath, SHA256, ThreatName']
 ];
@@ -3836,9 +3848,9 @@ function searchPage(){
   const q=(UI.sq||'').trim();let body='';
   if(q){
     const k=kind(q),pl=plan(q,k);let tot=0;
-    const blocks=pl.map(([t,c])=>{const base=t+'\n| where '+c;let sm,rows;try{sm=run(base+'\n| summarize Eventos = count(), Dispositivos = dcount(DeviceName), Primeiro = min(Timestamp), Ultimo = max(Timestamp)').rows[0];rows=run(base+'\n| sort by Timestamp desc\n| take 5')}catch(e){return ''}
-      tot+=sm.Eventos;if(!sm.Eventos)return '';
-      return '<div class="card" style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><h3 style="margin:0">'+t+'</h3><button class="btn sm" type="button" data-act="sHunt" data-arg="'+encodeURIComponent(base)+'">'+L('Ver na caça avançada','See in advanced hunting')+'</button></div><p class="muted" style="margin:4px 0 8px">'+sm.Eventos+' '+L('evento(s) em','event(s) on')+' '+sm.Dispositivos+' '+L('dispositivo(s)','device(s)')+' · '+L('primeiro','first')+' '+fmtV(sm.Primeiro)+' · '+L('último','last')+' '+fmtV(sm.Ultimo)+'</p><div style="overflow-x:auto">'+table(rows.cols.slice(0,7),rows.rows.map(x=>'<tr>'+rows.cols.slice(0,7).map(cn=>'<td class="mono" style="overflow-wrap:anywhere">'+esc(fmtV(x[cn],cn))+'</td>').join('')+'</tr>'))+'</div></div>'}).join('');
+    const blocks=pl.map(([t,c])=>{const base=t+'\n| where '+c;let sm,rows;try{sm=run(base+'\n| summarize Events = count(), Devices = dcount(DeviceName), First = min(Timestamp), Last = max(Timestamp)').rows[0];rows=run(base+'\n| sort by Timestamp desc\n| take 5')}catch(e){return ''}
+      tot+=sm.Events;if(!sm.Events)return '';
+      return '<div class="card" style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><h3 style="margin:0">'+t+'</h3><button class="btn sm" type="button" data-act="sHunt" data-arg="'+encodeURIComponent(base)+'">'+L('Ver na caça avançada','See in advanced hunting')+'</button></div><p class="muted" style="margin:4px 0 8px">'+sm.Events+' '+L('evento(s) em','event(s) on')+' '+sm.Devices+' '+L('dispositivo(s)','device(s)')+' · '+L('primeiro','first')+' '+fmtV(sm.First)+' · '+L('último','last')+' '+fmtV(sm.Last)+'</p><div style="overflow-x:auto">'+table(rows.cols.slice(0,7),rows.rows.map(x=>'<tr>'+rows.cols.slice(0,7).map(cn=>'<td class="mono" style="overflow-wrap:anywhere">'+esc(fmtV(x[cn],cn))+'</td>').join('')+'</tr>'))+'</div></div>'}).join('');
     const iocs=X6.P6().ioc.filter(i=>q.toLowerCase().includes(i.val.toLowerCase())||i.val.toLowerCase().includes(q.toLowerCase())||(i.name&&i.name.toLowerCase()===q.toLowerCase()));
     const ioHtml=iocs.length?'<div class="note warn" style="margin-bottom:10px"><b>'+L('Indicadores aplicados:','Indicators applied:')+'</b> '+iocs.map(i=>esc(i.type)+' · '+esc(i.val.length>24?i.val.slice(0,24)+'…':i.val)+' → <b>'+esc(i.action)+'</b>').join(' ; ')+' · <a href="#defender/ioc">'+L('Abrir indicadores','Open indicators')+'</a></div>':'<div class="note" style="margin-bottom:10px">'+L('Nenhum indicador cadastrado para esta entidade.','No indicator registered for this entity.')+'</div>';
     const prev=tot===0?pill('mute',L('Sem ocorrências','No occurrences')):tot<5?pill('warn',L('Rara','Rare')):pill('info',L('Comum','Common'));
@@ -3877,6 +3889,175 @@ window.V2X7=function(sub,p){
 };
 window.V2NAV7=function(a){return '<h4>'+L('Investigação','Investigation')+'</h4>'+a('defender/hunting','list',L('Caça avançada','Advanced hunting'))+a('defender/search','info',L('Pesquisa de entidades','Entity search'))+a('defender/analyzer','tools',L('Analisador de desempenho','Performance analyzer'))};
 render();
+})();
+
+</script>
+<script>
+/* ===== v2.6.2 · Modo EN 100% em inglês (dados fictícios + rótulos + busca) =====
+   Os dados de demonstração nasceram em português. Aqui um dicionário PT→EN é aplicado à tela
+   quando o idioma é EN, e a busca global passa a procurar pelo texto em inglês. Em PT nada muda. */
+(function(){
+const EXACT={
+/* cargos */
+'Analista de Endpoint':'Endpoint Analyst','Analista de Logística':'Logistics Analyst','Analista de Marketing':'Marketing Analyst','Analista de RH':'HR Analyst','Analista de Suporte':'Support Analyst','Analista Financeira':'Financial Analyst','Advogada':'Lawyer','Coordenador de Infraestrutura':'Infrastructure Coordinator','Diretor de Operações':'Director of Operations','Gerente Comercial':'Sales Manager','Gerente de Loja':'Store Manager','Supervisora de Loja':'Store Supervisor','Vendedor Externo':'Field Sales Rep','Conta de serviço — quiosque':'Service account — kiosk',
+/* áreas */
+'TI':'IT','RH':'HR','Jurídico':'Legal','Logística':'Logistics','Financeiro':'Finance','Operações Loja':'Store Operations','Diretoria':'Executive Board','Comercial':'Sales','Corporativo':'Corporate',
+/* usuários e dispositivos */
+'Quiosque Loja (serviço)':'Store Kiosk (service)','Servidor':'Server','Servidor, Arquivos':'Server, Files','Arquivos':'Files','Agrupamento':'Grouping',
+/* temas e acessibilidade */
+'Vermelho':'Red','Microsoft · azul':'Microsoft · blue','Intune · azul suave':'Intune · soft blue','Menu principal':'Main menu','Detalhe':'Detail','Pesquisa global':'Global search','Idioma / Language':'Language','Tema / Theme':'Theme','Trocar de portal':'Switch portal',
+/* tabelas e rótulos soltos */
+'Atualizações':'Updates','Atualizações de segurança':'Security updates','Crítica':'Critical','Importante':'Important','Estável':'Stable','Canal Empresarial Mensal':'Monthly Enterprise Channel','Positivo':'Positivo','Kernel do Windows':'Windows Kernel','Hash do hardware':'Hardware hash','Pré-provisionamento':'Pre-provisioning','Quiosque':'Kiosk','Exclusões':'Exclusions','Servidores de arquivos':'File servers','Protocolo SMB':'SMB protocol','Windows Hello para Empresas':'Windows Hello for Business','Google Play gerenciado':'Managed Google Play','Personalizado (OMA-URI)':'Custom (OMA-URI)','Proteção de endpoint':'Endpoint protection','Catálogo de configurações':'Settings catalog','EXE silencioso':'Silent EXE','Copiar arquivos / atalho':'Copy files / shortcut','Instalar via winget':'Install via winget','MSI de compartilhamento de rede':'Network share MSI','Criar Temporary Access Pass':'Create Temporary Access Pass','Exigir novo registro de MFA':'Require MFA re-registration','Intune (simulado)':'Intune (simulated)','Portal da Empresa':'Company Portal','Portal RH Interno':'Internal HR Portal','Mac corporativos':'Corporate Macs','Android corporativos':'Corporate Android','iPhone e iPad':'iPhone and iPad','Estações Linux':'Linux workstations',
+/* eventos de auditoria semeados */
+'Aplicativo criado':'App created','Grupo criado':'Group created','Remediação editada':'Remediation edited','Atualização aprovada para o anel':'Update approved for the ring',
+/* regras de firewall */
+'Bloquear Telnet de saída':'Block outbound Telnet','Bloquear porta inválida':'Block invalid port','Permitir DNS de saída':'Allow outbound DNS','Permitir HTTPS de saída':'Allow outbound HTTPS','Permitir RDP da sub-rede de TI':'Allow RDP from the IT subnet','Permitir SMB da rede interna':'Allow SMB from the internal network',
+/* funções de diretório (permissões) */
+'Atribuir qualquer função':'Assign any role','Gerenciar tudo no locatário':'Manage everything in the tenant','Redefinir senha de qualquer usuário':'Reset password of any user','Criar políticas de conformidade':'Create compliance policies','Executar ações de dispositivo (wipe, retire)':'Run device actions (wipe, retire)','Gerenciar dispositivos e apps':'Manage devices and apps','Redefinir senha de não administradores':'Reset passwords of non-administrators','Revogar sessões':'Revoke sessions','Criar e excluir usuários':'Create and delete users','Gerenciar grupos':'Manage groups','Gerenciar licenças':'Manage licenses','Gerenciar grupos de distribuição':'Manage distribution groups','Gerenciar caixas postais':'Manage mailboxes','Regras de transporte':'Transport rules','Ler logs de entrada e auditoria':'Read sign-in and audit logs','Ler logs de entrada':'Read sign-in logs','Ler alertas e incidentes':'Read alerts and incidents'
+};
+const PHR={
+/* descrições longas */
+'Acesso total a todos os recursos e a todos os serviços Microsoft 365. Use no mínimo possível (2 a 4 contas) e com PIM.':'Full access to all resources and all Microsoft 365 services. Use as little as possible (2 to 4 accounts) and with PIM.',
+'Cria e gerencia usuários e grupos, redefine senhas de não administradores.':'Creates and manages users and groups, resets passwords for non-administrators.',
+'Gerencia o Exchange Online: caixas de correio, grupos de e-mail e fluxo de e-mail.':'Manages Exchange Online: mailboxes, email groups and mail flow.',
+'Gerencia todos os recursos do Intune: dispositivos, apps, políticas, scripts e remediações.':'Manages all Intune resources: devices, apps, policies, scripts and remediations.',
+'Leitura de informações e relatórios de segurança. Não altera nada.':'Reads security information and reports. Changes nothing.',
+'Redefine senhas e revoga sessões de usuários não administradores.':'Resets passwords and revokes sessions for non-administrator users.',
+'Vê, define e redefine métodos de autenticação (inclui exigir novo registro de MFA) de usuários não administradores.':'Views, sets and resets authentication methods (including requiring MFA re-registration) for non-administrator users.',
+'Atualiza o Reader apenas onde ele já existe':'Updates Reader only where it is already installed',
+'Detecta Java desatualizado e atualiza; não instala onde não existe':'Detects outdated Java and updates it; does not install where it is not present',
+'Garante fuso horário padrão em notebooks recém-entregues':'Sets the default time zone on newly delivered laptops',
+'Garante que o usuário veja o aviso de reinício pendente':'Makes sure the user sees the pending-restart notice',
+'Limpa %TEMP% e cache do Windows Update quando livre < 15 GB':'Cleans %TEMP% and the Windows Update cache when free space is below 15 GB',
+'Executa no contexto do usuário conectado':'Runs in the signed-in user\'s context',
+'Grava lista de impressoras em C:\\ProgramData\\LabCorp\\impressoras.txt':'Writes the printer list to C:\\ProgramData\\LabCorp\\printers.txt',
+'Anel de homologação — um equipamento de cada área':'Validation ring — one device from each area',
+'Anel piloto — equipamentos da TI recebem primeiro':'Pilot ring — IT devices receive it first',
+'Notebooks corporativos com marca de grupo LAB-SP-Corp (regra dinâmica)':'Corporate laptops with group tag LAB-SP-Corp (dynamic rule)',
+'Quiosques com marca de grupo LAB-KSK (regra dinâmica)':'Kiosks with group tag LAB-KSK (dynamic rule)',
+'Todos os Windows corporativos (regra dinâmica)':'All corporate Windows (dynamic rule)',
+'Grupo de dispositivos da Preparação de dispositivo (Autopilot v2)':'Device group for Device preparation (Autopilot v2)',
+'Licenciamento por grupo — Microsoft 365 E3':'Group-based licensing — Microsoft 365 E3',
+'Windows 11 25H2 — Matriz e CDs':'Windows 11 25H2 — Headquarters and DCs',
+'Windows corporativo apenas — Financeiro':'Corporate Windows only — Finance',
+'Limite padrão (todos os usuários)':'Default limit (all users)','Limite reduzido — Financeiro':'Reduced limit — Finance',
+'Todos os usuários e todos os dispositivos':'All users and all devices','Todos os usuários (padrão)':'All users (default)',
+'Usuários do departamento de TI':'IT department users','Usuários do Financeiro':'Finance users',
+'Mapear unidade de rede do Financeiro':'Map the Finance network drive','Coletar inventário de impressoras':'Collect printer inventory','Definir fuso horário':'Set time zone',
+'Espaço em disco — limpar temporários':'Disk space — clean temp files','Notificação de reinício do Windows Update':'Windows Update restart notification',
+'Adobe Reader — atualizar se instalado':'Adobe Reader — update if installed','Java — atualizar via winget':'Java — update via winget',
+/* anéis */
+'Anel 1 — Piloto':'Ring 1 — Pilot','Anel 2 — Homologação':'Ring 2 — Validation','Anel 3 — Produção':'Ring 3 — Production','Anel 4 — Quiosques lojas':'Ring 4 — Store kiosks','patch de dezembro':'December patch','CVE explorada':'exploited CVE',
+/* políticas e perfis */
+'Android Enterprise — Corporativo':'Android Enterprise — Corporate','Android Enterprise · dispositivo dedicado':'Android Enterprise · dedicated device','Android Enterprise · perfil de trabalho':'Android Enterprise · work profile','Android Enterprise · totalmente gerenciado':'Android Enterprise · fully managed',
+'Android — Restrições do dispositivo':'Android — Device restrictions','Edge — Página inicial e favoritos':'Edge — Home page and favorites','Linux — Criptografia de disco':'Linux — Disk encryption','Modelo · Restrições do dispositivo':'Template · Device restrictions','Modelo · Wi-Fi':'Template · Wi-Fi',
+'Windows — BitLocker silencioso':'Windows — Silent BitLocker','Windows — Linha de base de conformidade':'Windows — Compliance baseline','Windows — Quiosque das lojas (XML)':'Windows — Store kiosk (XML)','macOS — FileVault e firewall':'macOS — FileVault and firewall','iOS — E-mail e restrições':'iOS — Email and restrictions','iOS/iPadOS — Senha e SO mínimo':'iOS/iPadOS — Passcode and minimum OS',
+/* Autopilot */
+'AP — Autoimplantação · Quiosques':'AP — Self-deploying · Kiosks','AP — Pré-provisionamento · Técnico (rascunho)':'AP — Pre-provisioning · Technician (draft)','AP — Usuário · Entra ID · Corporativo':'AP — User-driven · Entra ID · Corporate','ESP — Corporativo SP':'ESP — Corporate SP','ESP — Quiosques':'ESP — Kiosks','Preparação de dispositivo — Usuário (Autopilot v2)':'Device preparation — User (Autopilot v2)',
+'AV · Exclusões · Servidores de arquivos':'AV · Exclusions · File servers','FW · Servidores de arquivos':'FW · File servers','FW · Teste (exemplo com erro)':'FW · Test (example with error)',
+/* conditional access */
+'Exigir MFA para todos os usuários':'Require MFA for all users','Exigir MFA para funções de administrador':'Require MFA for administrator roles','Exigir dispositivo conforme para o Microsoft 365':'Require compliant device for Microsoft 365','Bloquear acesso de locais não confiáveis (piloto)':'Block access from untrusted locations (pilot)',
+/* grupos (nomes) */
+'GRP-AP2-Dispositivos':'GRP-AP2-Devices','GRP-Autopilot-Corporativo':'GRP-Autopilot-Corporate','GRP-Autopilot-Quiosques':'GRP-Autopilot-Kiosks','GRP-Financeiro':'GRP-Finance','GRP-Homologacao':'GRP-Validation','GRP-Kiosk-Lojas':'GRP-Kiosk-Stores','GRP-Licenca-E3':'GRP-License-E3','GRP-Piloto-TI':'GRP-Pilot-IT','GRP-Producao':'GRP-Production','GRP-Usuarios-TI':'GRP-IT-Users',
+/* apps, ferramentas e arquivos de exemplo */
+'Microsoft 365 Apps para empresas':'Microsoft 365 Apps for business','Agente de Impressão Loja':'Store Print Agent','PDV Mobile':'POS Mobile','Ferramenta de Remoção de Software Mal-Intencionado':'Malicious Software Removal Tool','Automação PowerShell (Graph)':'PowerShell automation (Graph)',
+'LabInventario.exe':'LabInventory.exe','LabInventario':'LabInventory','Agente de backup (confiável)':'Backup agent (trusted)','Falso positivo (detecção genérica)':'False positive (generic detection)','Malware fictício do laboratório':'Fictional lab malware','Malware fictício':'Fictional malware',
+'Lab Corp — Visual Studio (fictícia)':'Lab Corp — Visual Studio (fictional)','Lab Corp (fictícia)':'Lab Corp (fictional)','(fictício)':'(fictional)','(fictícia)':'(fictional)',
+'.NET Framework 3.5 e 4.8.1':'.NET Framework 3.5 and 4.8.1',
+'iPhone de Diego':'Diego\'s iPhone','iPhone de Nelson':'Nelson\'s iPhone','10ª geração':'10th generation',
+/* caminhos de exemplo e hostnames */
+'C:\\Pacotes\\saida':'C:\\Packages\\output','C:\\Pacotes':'C:\\Packages','MeuApp':'MyApp','svc-kiosk-loja':'svc-kiosk-store','COLETOR-LOJA-01':'COLLECTOR-STORE-01','iPad-LOJA-01':'iPad-STORE-01',
+/* lojas / PDV */
+'PDV, Loja':'POS, Store','Quiosque Loja (serviço)':'Store Kiosk (service)','Quiosques das lojas':'Store kiosks','Quiosques':'Kiosks','Quiosque':'Kiosk','Lojas':'Stores','Loja':'Store','PDV':'POS',
+/* scripts: comentários, saídas e caminhos */
+'# Instala (ou atualiza) software pelo winget no contexto SYSTEM':'# Installs (or updates) software with winget in the SYSTEM context',
+'winget terminou com código':'winget finished with code',
+'# Copia o .msi do compartilhamento e instala em silêncio':'# Copies the .msi from the share and installs it silently',
+'msiexec saiu com':'msiexec exited with',
+'# Instalador EXE com parâmetro silencioso':'# EXE installer with a silent switch',
+'Write-Output "Instalado"':'Write-Output "Installed"','Write-Output "Falha: ':'Write-Output "Failed: ',
+'# Copia arquivos e cria atalho na área de trabalho pública':'# Copies files and creates a shortcut on the public desktop',
+'Write-Output "Ferramenta copiada"':'Write-Output "Tool copied"',
+'LabCorp\\Pacotes':'LabCorp\\Packages','LabCorp\\Ferramenta':'LabCorp\\Tool','pacotes$\\ferramenta':'packages$\\tool','pacotes$':'packages$','Ferramenta.lnk':'Tool.lnk','ferramenta.exe':'tool.exe','\\Ferramenta"':'\\Tool"',
+'Fuso aplicado:':'Time zone applied:','Inventário gravado':'Inventory saved','impressoras.txt':'printers.txt','Unidade F: mapeada':'Drive F: mapped','\\financeiro"':'\\finance"',
+'# Detecção — Java desatualizado?':'# Detection — is Java outdated?','Write-Output "Java desatualizado"':'Write-Output "Java outdated"','# problema encontrado -> roda remediação':'# issue found -> run remediation','Java atualizado ou ausente':'Java up to date or not installed',
+'# Remediação — atualiza (não instala onde não existe)':'# Remediation — updates (does not install where it is not present)','Write-Output "Java atualizado"':'Write-Output "Java updated"','Falha winget:':'winget failed:',
+'Write-Output "Não instalado"':'Write-Output "Not installed"','Write-Output "Desatualizado:':'Write-Output "Outdated:',
+'Write-Output "Desativado"':'Write-Output "Disabled"','Write-Output "Ativo"':'Write-Output "Enabled"','Write-Output "Ativado"':'Write-Output "Enabled"','Livre:':'Free:'
+};
+/* frases que já contêm " · " valem como texto inteiro, para não serem quebradas ao separar por segmentos */
+Object.keys(PHR).forEach(k=>{if(k.indexOf(' · ')>0){EXACT[k]=PHR[k];delete PHR[k]}});
+const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const keys=Object.keys(PHR).sort((a,b)=>b.length-a.length);
+const RX=new RegExp('(?<![\\p{L}\\p{N}_])(?:'+keys.map(esc).join('|')+')(?![\\p{L}\\p{N}_])','gu');
+const cache=new Map();
+function tr(s){
+  if(s==null)return s;s=String(s);
+  if(cache.has(s))return cache.get(s);
+  let r=s;const t=s.trim();
+  if(EXACT[t]!==undefined)r=s.replace(t,EXACT[t]);
+  else if(/^(› |\| )/.test(s))r=s.replace(/^(› |\| )(.*)$/,(m,a,b)=>a+tr(b));
+  else if(s.indexOf(' · ')>0||s.indexOf(' › ')>0)r=s.split(/( · | › )/).map((p,i)=>i%2?p:tr(p)).join('');
+  else r=s.replace(RX,m=>PHR[m]);
+  if(cache.size>4000)cache.clear();
+  cache.set(s,r);return r;
+}
+window.__tr=tr;
+/* ---- aplicação na tela ---- */
+const TXT=new WeakMap(),ATT=new WeakMap(),LIST=new Set();
+const ATTRS=['placeholder','title','aria-label','alt','value'];
+let busy=false;
+function track(n){LIST.add(new WeakRef(n))}
+function doText(n){
+  const p=n.parentNode;if(!p)return;const tg=p.nodeName;if(tg==='SCRIPT'||tg==='STYLE'||tg==='NOSCRIPT')return;
+  const v=n.nodeValue;if(!v||!/\S/.test(v))return;
+  const m=TXT.get(n);const src=(m&&m.out===v)?m.src:v;const out=tr(src);
+  if(out!==v){n.nodeValue=out;if(!m)track(n);TXT.set(n,{src:src,out:out})}
+}
+function doAttrs(el){
+  for(const a of ATTRS){
+    if(!el.hasAttribute||!el.hasAttribute(a))continue;
+    if(a==='value'&&!(el.nodeName==='INPUT'&&/^(text|search)$/i.test(el.type||'text'))&&el.nodeName!=='OPTION')continue;
+    const v=el.getAttribute(a);const m=ATT.get(el)||{};
+    const src=m[a]&&m[a].out===v?m[a].src:v;const out=tr(src);
+    if(out!==v){el.setAttribute(a,out);m[a]={src:src,out:out};ATT.set(el,m);track(el)}
+  }
+}
+function walk(root){
+  if(!root)return;
+  if(root.nodeType===3){doText(root);return}
+  if(root.nodeType!==1)return;
+  if(root.nodeName==='SCRIPT'||root.nodeName==='STYLE')return;
+  doAttrs(root);
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT);let n;
+  while(n=w.nextNode()){if(n.nodeType===3)doText(n);else if(n.nodeName!=='SCRIPT'&&n.nodeName!=='STYLE')doAttrs(n)}
+}
+function restoreAll(){
+  busy=true;
+  LIST.forEach(ref=>{const n=ref.deref();if(!n){LIST.delete(ref);return}
+    if(n.nodeType===3){const m=TXT.get(n);if(m&&n.nodeValue===m.out)n.nodeValue=m.src;TXT.delete(n)}
+    else{const m=ATT.get(n);if(m){for(const a in m){if(n.getAttribute(a)===m[a].out)n.setAttribute(a,m[a].src)}ATT.delete(n)}}
+  });LIST.clear();busy=false;
+}
+function applyAll(){if(lang!=='en')return;busy=true;try{walk(document.body)}finally{busy=false}}
+const mo=new MutationObserver(ms=>{
+  if(busy||lang!=='en')return;busy=true;
+  try{ms.forEach(m=>{
+    if(m.type==='childList')m.addedNodes.forEach(walk);
+    else if(m.type==='characterData')doText(m.target);
+    else if(m.type==='attributes'&&m.target.nodeType===1)doAttrs(m.target);
+  })}finally{busy=false}
+});
+mo.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['placeholder','title','aria-label','alt']});
+/* troca de idioma: PT restaura o que foi traduzido; EN traduz tudo */
+const _al=A.lang;
+A.lang=function(l){restoreAll();_al.apply(this,arguments);if(l==='en')applyAll()};
+/* modelos de script: o texto vai para o campo por .value, então traduz depois de escolher */
+const _tp=A.dTpl;
+if(_tp)A.dTpl=function(){_tp.apply(this,arguments);if(lang==='en'){const b=document.getElementById('dBody');if(b)b.value=tr(b.value)}};
+applyAll();
+/* rótulos de tema definidos por código */
+try{document.querySelectorAll('.themesel option').forEach(o=>{if(lang==='en')o.textContent=tr(o.textContent)})}catch(e){}
 })();
 
 </script>
