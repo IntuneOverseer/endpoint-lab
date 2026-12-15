@@ -2,7 +2,7 @@
 
 **PT-BR** · [English below](#english)
 
-Simulador de administração de endpoints e identidade (**Intune, Microsoft Entra ID, Exchange Online, SharePoint Online e Azure básico**), em **um único arquivo HTML**. Roda direto no navegador, sem instalação, sem servidor e sem conta. Todos os dados são **fictícios** e ficam salvos só no seu navegador.
+Simulador de administração de endpoints e identidade (**Intune, Microsoft Entra ID, Exchange Online, SharePoint Online e Azure básico, com Terminal PowerShell simulado**), em **um único arquivo HTML**. Roda direto no navegador, sem instalação, sem servidor e sem conta. Todos os dados são **fictícios** e ficam salvos só no seu navegador.
 
 > **Projeto para estudo e demonstração.** Não é produto Microsoft e não administra nenhum ambiente real.
 
@@ -26,6 +26,14 @@ Simulador de administração de endpoints e identidade (**Intune, Microsoft Entr
 <tr>
 <td width="50%" valign="top"><img src="img/6-caca-avancada-v2.6.0.png" alt="Caça avançada em KQL: processo que mais gera arquivos"><br><sub>Caça avançada: o processo que mais gera arquivos</sub></td>
 <td width="50%" valign="top"><img src="img/7-servidor-cpu-v2.6.0.png" alt="Servidor com CPU alta: consumo cai depois da exclusão"><br><sub>Servidor: consumo do antivírus cai após a exclusão estreita</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="img/8-terminal-exchange-pt-v2.12.0.png" alt="Terminal PowerShell simulado: dar acesso total, incluir em grupo e conferir, alterando o simulador de verdade"><br><sub>Terminal PowerShell simulado: dar acesso total, incluir em grupo e conferir, alterando o simulador de verdade</sub></td>
+<td width="50%" valign="top"><img src="img/9-terminal-conectar-pt-v2.12.0.png" alt="Guia &quot;Como conectar&quot; em Exchange, Compliance (DLP), Graph, SharePoint, OneDrive e Teams"><br><sub>Guia &quot;Como conectar&quot; em Exchange, Compliance (DLP), Graph, SharePoint, OneDrive e Teams</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="img/10-comandos-uteis-pt-v2.12.0.png" alt="Catálogo de 84 comandos úteis do dia a dia do administrador 365, com &quot;Abrir no terminal&quot;"><br><sub>Catálogo de 84 comandos úteis do dia a dia do administrador 365, com &quot;Abrir no terminal&quot;</sub></td>
+<td></td>
 </tr>
 </table>
 
@@ -116,7 +124,7 @@ Desenvolvido por **KaLeK** (William Santos).
 
 ## English
 
-Endpoint and identity administration simulator (**Intune, Microsoft Entra ID, Exchange Online, SharePoint Online and basic Azure**) in **a single HTML file**. It runs straight in the browser: no install, no server, no account. All data is **fictitious** and stays only in your browser.
+Endpoint and identity administration simulator (**Intune, Microsoft Entra ID, Exchange Online, SharePoint Online and basic Azure, with a simulated PowerShell terminal**) in **a single HTML file**. It runs straight in the browser: no install, no server, no account. All data is **fictitious** and stays only in your browser.
 
 > **A project for study and demonstration.** Not a Microsoft product; it does not manage any real environment.
 
@@ -140,6 +148,14 @@ Endpoint and identity administration simulator (**Intune, Microsoft Entra ID, Ex
 <tr>
 <td width="50%" valign="top"><img src="img/6-caca-avancada-v2.6.0.png" alt="Advanced hunting in KQL: the process generating the most files"><br><sub>Advanced hunting: the process generating the most files</sub></td>
 <td width="50%" valign="top"><img src="img/7-servidor-cpu-v2.6.0.png" alt="Server with high CPU: usage drops after the exclusion"><br><sub>Server: antivirus usage drops after the narrow exclusion</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="img/8-terminal-exchange-en-v2.12.0.png" alt="Simulated PowerShell terminal: grant Full Access, add to a group and verify, changing the simulator for real"><br><sub>Simulated PowerShell terminal: grant Full Access, add to a group and verify, changing the simulator for real</sub></td>
+<td width="50%" valign="top"><img src="img/9-terminal-conectar-en-v2.12.0.png" alt="&quot;How to connect&quot; guide for Exchange, Compliance (DLP), Graph, SharePoint, OneDrive and Teams"><br><sub>&quot;How to connect&quot; guide for Exchange, Compliance (DLP), Graph, SharePoint, OneDrive and Teams</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="img/10-comandos-uteis-en-v2.12.0.png" alt="Catalog of 84 everyday Microsoft 365 admin commands, with &quot;Open in terminal&quot;"><br><sub>Catalog of 84 everyday Microsoft 365 admin commands, with &quot;Open in terminal&quot;</sub></td>
+<td></td>
 </tr>
 </table>
 
