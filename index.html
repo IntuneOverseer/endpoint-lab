@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Endpoint Lab v2.13.0 — simulador de gestão de endpoints</title>
+<title>Endpoint Lab v2.14.0 — simulador de gestão de endpoints</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -2698,12 +2698,12 @@ render=function(){
     const h=(location.hash||'#entra').slice(1).split('/');const cur=ENAV.find(n=>n[0]==='entra/'+(h[1]==='user'?'users':h[1]));
     let c=[['entra','Entra ID']];if(cur&&h[1])c.push([cur[0],cur[2]().replace(/ ·.*$/,'')]);if(h[1]==='user'){const u=userOf(h[2]);if(u)c.push([location.hash.slice(1),u.name])}
     $('crumb').innerHTML=crumbs(c)}
-  $('ghTtl').innerHTML='Endpoint Lab <small>'+(e?'Entra ID':'Intune')+' · '+L('simulação','simulation')+' · v2.13.0</small>';
+  $('ghTtl').innerHTML='Endpoint Lab <small>'+(e?'Entra ID':'Intune')+' · '+L('simulação','simulation')+' · v2.14.0</small>';
   $('ghTtl').setAttribute('href',e?'#entra':'#home');
   $('ghWho').textContent=ME;
   $('gsIn').placeholder=L('Pesquisar usuários, dispositivos…','Search users, devices…');
   $('wfBtn').setAttribute('aria-label',L('Trocar de portal','Switch portal'));
-  document.title='Endpoint Lab v2.13.0 — '+(e?'Entra ID':'Intune')+' · '+L('simulador de gestão de endpoints','endpoint management simulator');
+  document.title='Endpoint Lab v2.14.0 — '+(e?'Entra ID':'Intune')+' · '+L('simulador de gestão de endpoints','endpoint management simulator');
 };
 
 /* ---------- tema Portal (padrão na primeira abertura da v2) ---------- */
@@ -3102,9 +3102,9 @@ render=function(){
     $('nav').innerHTML=ANAV.map(n=>{const on=n[0]==='azure'?h==='azure':h===n[0]||h.indexOf(n[0]+'/')===0;return '<a href="#'+n[0]+'" class="'+(on?'on':'')+'" title="'+esc(n[2]())+'">'+IC[n[1]]+'<span>'+n[2]()+'</span></a>'}).join('');
     $('sub').innerHTML='';$('sub').hidden=true;
     const nm=(ANAV.find(n=>n[0]===h)||[])[2];$('crumb').innerHTML=crumbs([['azure','Azure']].concat(nm&&h!=='azure'?[[h,nm()]]:[]));
-    $('ghTtl').innerHTML='Endpoint Lab <small>Azure · '+L('simulação','simulation')+' · v2.13.0</small>';$('ghTtl').setAttribute('href','#azure');
-    document.title='Endpoint Lab v2.13.0 — Azure · '+L('simulador de gestão de endpoints','endpoint management simulator');
-  }else{$('ghTtl').innerHTML=$('ghTtl').innerHTML.replace('v2.1.0','v2.13.0');document.title=document.title.replace('v2.1.0','v2.13.0')}
+    $('ghTtl').innerHTML='Endpoint Lab <small>Azure · '+L('simulação','simulation')+' · v2.14.0</small>';$('ghTtl').setAttribute('href','#azure');
+    document.title='Endpoint Lab v2.14.0 — Azure · '+L('simulador de gestão de endpoints','endpoint management simulator');
+  }else{$('ghTtl').innerHTML=$('ghTtl').innerHTML.replace('v2.1.0','v2.14.0');document.title=document.title.replace('v2.1.0','v2.14.0')}
   if(!inEntra()&&!inAzure()&&$('nav')&&!$('nav').querySelector('[data-ca]')){
     const x=[['entra/ca','def',L('Acesso condicional','Conditional Access')],['entra','user','Entra ID'],['azure','tenant','Azure']];
     $('nav').insertAdjacentHTML('beforeend','<div style="height:1px;background:var(--line);margin:8px 10px"></div>'+x.map(n=>'<a href="#'+n[0]+'" data-ca="1" title="'+esc(n[2])+'">'+IC[n[1]]+'<span>'+n[2]+'</span></a>').join(''));
@@ -6170,7 +6170,7 @@ if(/^#(exo|spo)\//.test(location.hash||'')){try{render()}catch(e){}}
 'use strict';
 const P=window.__PS,SP=window.__SPO,EX=window.__EXO;if(!P||!SP||!EX)return;
 const {def,PSErr,tbl,warn,DOC,PD,PS,lc,isFalse,ME,DOM,anyUser,mailUser,guidOf,C,EXTRA_CH,ALIAS}=P;
-const VER='v2.13.0',D=DOM,HOST=SP.HOST,ADMIN='https://labcorp-admin.sharepoint.example',APOLLO=HOST+'/sites/project-apollo';
+const VER='v2.14.0',D=DOM,HOST=SP.HOST,ADMIN='https://labcorp-admin.sharepoint.example',APOLLO=HOST+'/sites/project-apollo';
 const X=id=>document.getElementById(id);
 const svcNow=P.svcNow;
 const PATH={exo:'exo',spo:'spo',teams:'teams',dlp:'purview',mg:'entra'};
@@ -6701,6 +6701,7 @@ function purviewOverview(){
 const histPage=s=>ph(esc(SVCNAME[s])+' · '+L('Comandos (PowerShell)','Commands (PowerShell)'),L('Os comandos mais usados neste serviço, prontos para copiar ou abrir no terminal.','The most used commands for this service, ready to copy or open in the terminal.'),openTerm(PATH[s]))+catHtml(s);
 V.teams=function(sub){return sub==='terminal'?pageSvc():sub==='history'?histPage('teams'):teamsOverview()};
 V.purview=function(sub){return sub==='terminal'?pageSvc():sub==='history'?histPage('dlp'):purviewOverview()};
+window.__V213={NAVP,PORT,px,teamGroups,tmAll,dlpL,csAll,EXTRA_CAT,CHIPS_BY};
 /* Exchange e SharePoint: a página "Comandos (PowerShell)" mostra só o catálogo do próprio serviço */
 ['exo','spo'].forEach(k=>{const o=V[k];V[k]=function(sub){const h=o.apply(this,arguments);return sub==='history'?h+catHtml(k):h}});
 /* Entra ID: terminal e comandos do Graph */
@@ -6729,6 +6730,430 @@ render=function(){
   document.title='Endpoint Lab '+VER+' — '+p.name+' · '+L('simulador de gestão de endpoints','endpoint management simulator');
 };
 if(/^#(teams|purview|exo|spo)(\/|$)|^#entra\/(terminal|commands)/.test(location.hash||'')){try{render()}catch(e){}}
+})();
+</script>
+<script>
+/* ===== v2.14 · Telas manuais em Teams e Purview (DLP) =====
+   Cada tela faz a mesma coisa que o comando PowerShell equivalente (usa os mesmos cmdlets e o mesmo estado),
+   então o que você muda aqui aparece no terminal e vice-versa. Dados fictícios (labcorp.example). */
+(function(){
+'use strict';
+const P=window.__PS,EX=window.__EXO,W=window.__V213;if(!P||!EX||!W)return;
+const {def,PSErr,tbl,DOC,PD,lc,isFalse,ME,DOM,mailUser,guidOf,C}=P;
+const {NAVP,px,teamGroups,tmAll,dlpL:dlpL0,csAll,EXTRA_CAT,CHIPS_BY}=W;
+const SIT_CPF='Brazil CPF Number',SIT_CARD='Credit Card Number';
+const dlpL=()=>{const l=dlpL0();l.forEach(x=>{if(x.fixed||x.sit)return;x.fixed=true;
+ if(x.n==='Bloqueio de CPF e cartão'){x.sits=[SIT_CPF,SIT_CARD];x.block=true;x.scope='NotInOrganization'}
+ else if(x.n==='Contratos confidenciais'){x.kw=['contrato','confidencial'];x.block=false;x.scope='NotInOrganization'}
+ else if(x.n==='Dados de saúde'){x.kw=['laudo','diagnóstico','cid-10'];x.block=false}});return l};
+const $=id=>document.getElementById(id);
+const A2=(pt,en,x)=>Object.assign({d:[pt,en]},x||{});
+const save2=()=>{try{save()}catch(e){}};
+const badVal=(p,v,list)=>new PSErr(`Cannot validate argument on parameter '${p}'. The argument "${v}" does not belong to the set "${list}" specified by the ValidateSet attribute.`);
+const tb=(h,r,e)=>table(h,[].concat(r).filter(x=>x!==''),e);
+const realUsers=()=>S.users.filter(u=>EX.realUser(u));
+const doms=v=>(String(v==null?'':v).match(/[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+/g)||[]).map(x=>lc(x));
+const mails=v=>(String(v==null?'':v).match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g)||[]).map(x=>lc(x));
+const q=l=>l.map(x=>'"'+x+'"').join(',');
+const at=l=>'@('+q(l)+')';
+
+/* =================== CMDLETS NOVOS / AJUSTADOS =================== */
+/* ---- Teams: criar, excluir e listar equipes com visibilidade ---- */
+const tvis=()=>{const x=px();if(!x.tvis)x.tvis={};return x.tvis};
+def('Get-Team','teams',{p:['GroupId','DisplayName'],
+ run(a){let l=teamGroups();if(a.groupid){const k=lc(String(a.groupid).trim());const g=l.find(g=>lc(g.smtp)===k||lc(g.smtp.split('@')[0])===k||lc(EX.nm(g.name))===k||lc(guidOf('grp-'+g.id))===k);if(!g)throw new PSErr(`Get-Team: Team with GroupId '${a.groupid}' was not found. (simulated)`);l=[g]}
+  if(a.displayname){const k=lc(a.displayname);l=l.filter(g=>lc(EX.nm(g.name)).includes(k.replace(/\*/g,'')))}
+  return tbl(['GroupId','DisplayName','Visibility','Archived','MailNickName'],l.map(g=>({GroupId:guidOf('grp-'+g.id),DisplayName:EX.nm(g.name),Visibility:tvis()[g.id]||'Private',Archived:false,MailNickName:g.smtp.split('@')[0]})))}});
+def('New-Team','teams',{p:['DisplayName','MailNickName','Visibility','Owner'],req:['DisplayName'],pos:['DisplayName'],mut:1,
+ rb:a=>`Remove-Team -GroupId ${String(a.mailnickname||String(a.displayname).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''))}@${DOM}`,
+ run(a){const nm=String(a.displayname).trim();const al=String(a.mailnickname||nm.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')).toLowerCase();
+  if(!al)throw new PSErr('The team name has no valid characters for the address. (simulated)');
+  let v='Private';if(a.visibility!==undefined){v=({public:'Public',private:'Private'})[lc(a.visibility)];if(!v)throw badVal('Visibility',a.visibility,'Public, Private')}
+  let ow=null;if(a.owner){ow=mailUser(a.owner);if(!ow)throw new PSErr(`Couldn't find user "${a.owner}". Check the address. (simulated)`)}
+  const g=EX.newGrp(nm,al,'m365');if(!g)throw new PSErr(`The address ${al}@${DOM} is already in use by another group or team. (simulated)`);
+  if(ow)g.owners=[ow.id];tvis()[g.id]=v;audit(L('Teams · equipe criada','Teams · team created'),nm+' ('+v+')');save2();
+  return tbl(['GroupId','DisplayName','Visibility','MailNickName'],[{GroupId:guidOf('grp-'+g.id),DisplayName:nm,Visibility:v,MailNickName:al}])}});
+def('Remove-Team','teams',{p:['GroupId'],pos:['GroupId'],req:['GroupId'],mut:1,
+ conf:a=>`Removing team "${a.groupid}" and its Microsoft 365 group. Continue?`,
+ rb:a=>`New-Team -DisplayName "${a.groupid}"   # ${L('recria vazia; o conteúdo volta só da lixeira do grupo (30 dias)','recreates it empty; content only comes back from the group recycle bin (30 days)')}`,
+ run(a){const k=lc(String(a.groupid).trim()),ens=EX.ens(),i=ens.grp.findIndex(g=>g.type==='m365'&&(lc(g.smtp)===k||lc(g.smtp.split('@')[0])===k||lc(EX.nm(g.name))===k||lc(guidOf('grp-'+g.id))===k));
+  if(i<0)throw new PSErr(`Team with GroupId '${a.groupid}' was not found. (simulated)`);
+  const g=ens.grp.splice(i,1)[0];delete tvis()[g.id];audit(L('Teams · equipe excluída','Teams · team deleted'),EX.nm(g.name));save2();return null}});
+
+/* ---- Teams: federação com lista de bloqueio ---- */
+const fed=()=>{const x=px();if(!x.fed)x.fed={on:true,allow:[]};if(!x.fed.block)x.fed.block=[];return x.fed};
+def('Get-CsTenantFederationConfiguration','teams',{p:[],run(){const f=fed();
+ return tbl(['Identity','AllowFederatedUsers','AllowedDomains','BlockedDomains','AllowPublicUsers'],[{Identity:'Global',AllowFederatedUsers:f.on,AllowedDomains:f.allow.length?'Microsoft.Rtc.Management.WritableConfig.Settings.Edge.AllowList ('+f.allow.join(', ')+')':'AllowAllKnownDomains',BlockedDomains:f.block.length?'{'+f.block.join(', ')+'}':'{}',AllowPublicUsers:true}],'list')}});
+{const d=C['set-cstenantfederationconfiguration'],o=d.run,orb=d.rb;d.p=d.p.concat(['BlockedDomains']);
+ d.rb=a=>{const f=P.__fedprev;if(a.blockeddomains!==undefined&&f)return 'Set-CsTenantFederationConfiguration -BlockedDomains '+at(f.block||[]);return orb?orb(a):null};
+ d.run=function(a){const f=fed();const old=f.block.slice();
+  if(a.blockeddomains!==undefined){const raw=String(a.blockeddomains).trim(),l=doms(raw);
+   if(!l.length&&!/^(@\(\s*\)|\$null)$/i.test(raw))throw new PSErr('-BlockedDomains expects a list of domains, for example @("competitor.example").');
+   if(f.allow.length&&l.length)throw new PSErr('BlockedDomains can only be used while AllowedDomains is AllowAllKnownDomains. Clear the allow list first (-AllowedDomainsAsAList @()). (simulated)');
+   P.__fedprev={on:f.on,allow:f.allow.slice(),block:f.block.slice()};f.block=[...new Set(l)];audit(L('Teams · Domínios bloqueados alterados','Teams · Blocked domains changed'),f.block.join(', ')||L('(lista vazia)','(empty list)'));save2()}
+  const bl=f.block.slice();const r=o.apply(this,arguments);if(f.allow.length)f.block=[];else if(a.alloweddomainsasalist===undefined)f.block=bl;P.__fedprev.block=old;return r}}
+
+/* ---- DLP: exceções na regra, escopo, override, quarentena ---- */
+{const d=C['new-dlpcompliancerule'],o=d.run;d.p=d.p.concat(['AccessScope','NotifyAllowOverride']);
+ d.run=function(a){const blk=a.blockaccess!==undefined&&!isFalse(a.blockaccess);
+  if(a.notifyallowoverride!==undefined&&!blk)throw new PSErr('-NotifyAllowOverride requires -BlockAccess $true. (simulated)');
+  let sc=null;if(a.accessscope!==undefined){sc=({notinorganization:'NotInOrganization',inorganization:'InOrganization'})[lc(a.accessscope)];if(!sc)throw badVal('AccessScope',a.accessscope,'InOrganization, NotInOrganization')}
+  let ov=null;if(a.notifyallowoverride!==undefined){ov=({withoutjustification:'WithoutJustification',withjustification:'WithJustification',falsepositives:'FalsePositives'})[lc(a.notifyallowoverride)];if(!ov)throw badVal('NotifyAllowOverride',a.notifyallowoverride,'WithoutJustification, WithJustification, FalsePositives')}
+  const r=o.apply(this,arguments);const x=dlpL().find(y=>lc(y.n)===lc(a.policy));if(x){x.scope=sc;x.ovr=ov;x.exDom=x.exDom||[];x.exAddr=x.exAddr||[]}return r}}
+const ruleOf=n=>dlpL().find(x=>x.r&&lc(x.r)===lc(n));
+def('Get-DlpComplianceRule','ipps',{p:['Policy'],run(a){let l=dlpL().filter(x=>x.r);if(a.policy)l=l.filter(x=>lc(x.n)===lc(a.policy));
+ return tbl(['Name','ParentPolicyName','Mode','Disabled','BlockAccess','AccessScope','ExceptIfRecipientDomainIs','ExceptIfSentTo'],l.map(x=>({Name:x.r,ParentPolicyName:x.n,Mode:x.mode,Disabled:x.mode==='Disable',BlockAccess:!!x.block,AccessScope:x.scope||'(any)',ExceptIfRecipientDomainIs:(x.exDom||[]).length?'{'+x.exDom.join(', ')+'}':'{}',ExceptIfSentTo:(x.exAddr||[]).length?'{'+x.exAddr.join(', ')+'}':'{}'})))}});
+def('Set-DlpComplianceRule','ipps',{p:['Identity','ExceptIfRecipientDomainIs','ExceptIfSentTo','BlockAccess','NotifyAllowOverride'],pos:['Identity'],req:['Identity'],mut:1,
+ rb:a=>P.__dlprprev?`Set-DlpComplianceRule -Identity "${a.identity}" -ExceptIfRecipientDomainIs ${at(P.__dlprprev.exDom)} -ExceptIfSentTo ${at(P.__dlprprev.exAddr)}`:null,
+ run(a){const x=ruleOf(a.identity);if(!x)throw new PSErr(`Couldn't find object "${a.identity}". Please make sure that it was spelled correctly or specify a different object.`);
+  P.__dlprprev={exDom:(x.exDom||[]).slice(),exAddr:(x.exAddr||[]).slice()};
+  const rawEmpty=v=>/^(@\(\s*\)|\$null)$/i.test(String(v).trim());
+  if(a.exceptifrecipientdomainis!==undefined){const l=doms(a.exceptifrecipientdomainis);if(!l.length&&!rawEmpty(a.exceptifrecipientdomainis))throw new PSErr('-ExceptIfRecipientDomainIs expects domains, for example "partner.example".');x.exDom=[...new Set(l)];audit(L('DLP · exceção por domínio do destinatário','DLP · exception by recipient domain'),x.r+' → '+(x.exDom.join(', ')||L('(vazia)','(empty)')))}
+  if(a.exceptifsentto!==undefined){const l=mails(a.exceptifsentto);if(!l.length&&!rawEmpty(a.exceptifsentto))throw new PSErr('-ExceptIfSentTo expects e-mail addresses, for example "finance@partner.example".');x.exAddr=[...new Set(l)];audit(L('DLP · exceção por destinatário','DLP · exception by recipient'),x.r+' → '+(x.exAddr.join(', ')||L('(vazia)','(empty)')))}
+  if(a.blockaccess!==undefined){x.block=!isFalse(a.blockaccess);if(!x.block)x.ovr=null;audit(L('DLP · ação da regra alterada','DLP · rule action changed'),x.r+' → BlockAccess='+x.block)}
+  if(a.notifyallowoverride!==undefined){if(!x.block)throw new PSErr('-NotifyAllowOverride requires -BlockAccess $true. (simulated)');const v=({withoutjustification:'WithoutJustification',withjustification:'WithJustification',falsepositives:'FalsePositives'})[lc(a.notifyallowoverride)];if(!v)throw badVal('NotifyAllowOverride',a.notifyallowoverride,'WithoutJustification, WithJustification, FalsePositives');x.ovr=v}
+  save2();return null}});
+const qL=()=>{const x=px();if(!x.dlpq)x.dlpq=[];return x.dlpq};
+def('Get-QuarantineMessage','ipps',{p:['Identity'],pos:['Identity'],run(a){let l=qL();if(a.identity){l=l.filter(y=>lc(y.id)===lc(a.identity));if(!l.length)throw new PSErr(`Couldn't find quarantine message "${a.identity}". (simulated)`)}
+ if(!l.length)return null;return tbl(['Identity','SenderAddress','RecipientAddress','Subject','Type','ReleaseStatus'],l.map(y=>({Identity:y.id,SenderAddress:y.from,RecipientAddress:y.to,Subject:y.subj,Type:'TransportRule',ReleaseStatus:y.st==='Released'?'RELEASED':'NOTRELEASED'})))}});
+def('Release-QuarantineMessage','ipps',{p:['Identity','ReleaseToAll'],sw:['ReleaseToAll'],pos:['Identity'],req:['Identity'],mut:1,
+ rb:()=>L('Não há "desfazer": o e-mail já foi entregue. Para o próximo, ajuste a regra.','There is no "undo": the e-mail was already delivered. Adjust the rule for the next one.'),
+ run(a){const y=qL().find(z=>lc(z.id)===lc(a.identity));if(!y)throw new PSErr(`Couldn't find quarantine message "${a.identity}". (simulated)`);if(y.st==='Released')throw new PSErr('This message was already released. (simulated)');
+  y.st='Released';audit(L('DLP · e-mail liberado da quarentena','DLP · e-mail released from quarantine'),y.from+' → '+y.to);save2();return null}});
+Object.assign(PD,{blockeddomains:['Domínios bloqueados no chat externo. Só vale quando a lista de permitidos está vazia.','Domains blocked for external chat. Only applies while the allow list is empty.'],
+ visibility:['Public (qualquer um entra) ou Private (só quem um proprietário adicionar).','Public (anyone can join) or Private (only people an owner adds).'],
+ owner:['Usuário que será proprietário da equipe.','User who will own the team.'],mailnickname:['Parte do endereço antes do @.','Part of the address before the @.'],
+ exceptifrecipientdomainis:['Domínios de destinatário que ficam FORA da regra (o e-mail passa).','Recipient domains that are EXEMPT from the rule (the e-mail goes through).'],
+ exceptifsentto:['Endereços de destinatário que ficam FORA da regra.','Recipient addresses that are EXEMPT from the rule.'],
+ notifyallowoverride:['WithJustification: o remetente pode liberar com justificativa. Exige -BlockAccess $true.','WithJustification: the sender can override with a justification. Requires -BlockAccess $true.'],
+ accessscope:['NotInOrganization: a regra só vale para quem é de fora da organização.','NotInOrganization: the rule only applies to people outside the organization.']});
+Object.assign(DOC,{
+ 'New-Team':A2('Cria uma equipe no Teams (e o grupo do Microsoft 365 por trás). Quem cria vira proprietário.','Creates a Teams team (and the Microsoft 365 group behind it). The creator becomes the owner.',{imp:['A equipe aparece no Teams de quem for proprietário ou membro.','The team shows up in Teams for its owners and members.'],tip:['Public: qualquer pessoa da organização entra. Private: só entra quem um proprietário adicionar.','Public: anyone in the organization can join. Private: only people an owner adds.']}),
+ 'Remove-Team':A2('Exclui a equipe e o grupo do Microsoft 365 dela.','Deletes the team and its Microsoft 365 group.',{imp:['Chats e arquivos da equipe deixam de estar acessíveis; o grupo fica 30 dias na lixeira.','Team chats and files stop being reachable; the group stays 30 days in the recycle bin.']}),
+ 'Set-DlpComplianceRule':A2('Muda uma regra de DLP: exceções (domínio ou endereço do destinatário) e a ação de bloqueio.','Changes a DLP rule: exceptions (recipient domain or address) and the block action.',{imp:['O e-mail para o destino da exceção sai SEM bloqueio, mesmo com dado sensível.','E-mail to the exempt destination goes out WITHOUT blocking, even with sensitive data.'],tip:['Prefira exceção por domínio de parceiro conhecido; exceção por endereço é mais restrita.','Prefer an exception for a known partner domain; an address exception is narrower.']}),
+ 'Get-QuarantineMessage':A2('Lista os e-mails que ficaram na quarentena.','Lists the e-mails held in quarantine.'),
+ 'Release-QuarantineMessage':A2('Libera um e-mail da quarentena para o destinatário.','Releases an e-mail from quarantine to the recipient.',{imp:['O e-mail com dado sensível é entregue. Confirme o destinatário antes.','The e-mail with sensitive data is delivered. Check the recipient first.']})});
+/* chips e catálogo de comandos */
+{const T=CHIPS_BY.teams,Dd=CHIPS_BY.dlp;
+ T.splice(Math.max(0,T.length-1),0,['Criar equipe','Create a team','New-Team -DisplayName "Projeto Atlas" -Visibility Private -Owner ana.ribeiro@'+DOM],['Excluir equipe','Delete a team','Remove-Team -GroupId projeto-atlas@'+DOM+' -Confirm:$false'],['Bloquear um domínio','Block a domain','Set-CsTenantFederationConfiguration -BlockedDomains @("competitor.example")']);
+ Dd.splice(Math.max(0,Dd.length-1),0,['Liberar domínio na regra (exceção)','Exempt a domain in the rule','Set-DlpComplianceRule -Identity "Bloquear CPF e cartão enviados para fora" -ExceptIfRecipientDomainIs "partner.example"'],['Liberar um e-mail na regra (exceção)','Exempt an address in the rule','Set-DlpComplianceRule -Identity "Bloquear CPF e cartão enviados para fora" -ExceptIfSentTo "finance@partner.example"'],['Ver a quarentena','See the quarantine','Get-QuarantineMessage']);
+ EXTRA_CAT.teams[0][2].push(['Criar equipe privada','Create a private team','New-Team -DisplayName "Projeto Atlas" -Visibility Private -Owner ana.ribeiro@'+DOM],['Excluir equipe','Delete a team','Remove-Team -GroupId projeto-atlas@'+DOM+' -Confirm:$false']);
+ EXTRA_CAT.teams[1][2].push(['Bloquear um domínio no chat externo','Block a domain for external chat','Set-CsTenantFederationConfiguration -BlockedDomains @("competitor.example")'],['Limpar a lista de bloqueados','Clear the blocked list','Set-CsTenantFederationConfiguration -BlockedDomains @()']);
+ EXTRA_CAT.dlp.push(['DLP · exceções e quarentena','DLP · exceptions and quarantine',[
+  ['Liberar um domínio de destinatário','Exempt a recipient domain','Set-DlpComplianceRule -Identity "Bloquear CPF e cartão enviados para fora" -ExceptIfRecipientDomainIs "partner.example"'],
+  ['Liberar um endereço de destinatário','Exempt a recipient address','Set-DlpComplianceRule -Identity "Bloquear CPF e cartão enviados para fora" -ExceptIfSentTo "finance@partner.example"'],
+  ['Tirar as exceções','Remove the exceptions','Set-DlpComplianceRule -Identity "Bloquear CPF e cartão enviados para fora" -ExceptIfRecipientDomainIs @() -ExceptIfSentTo @()'],
+  ['Ver a quarentena','See the quarantine','Get-QuarantineMessage']]])
+ /* ordem segura: cada comando pronto roda de cima para baixo sem erro */
+ {const pn=()=>L('Teste CPF','Test CPF'),pc=()=>L('Teste cartão','Test card');
+  EXTRA_CAT.dlp[0][2].splice(0,EXTRA_CAT.dlp[0][2].length,
+   ['Ver os tipos de informação sensível','See the sensitive information types','Get-DlpSensitiveInformationType'],
+   ['Criar política em modo de teste (só registra)','Create a policy in test mode (log only)',()=>`New-DlpCompliancePolicy -Name "${pn()}" -ExchangeLocation All -SharePointLocation All -Mode TestWithoutNotifications`],
+   ['Criar regra que detecta CPF e bloqueia','Create a rule that detects CPF and blocks',()=>`New-DlpComplianceRule -Name "${L('Regra CPF','CPF rule')}" -Policy "${pn()}" -ContentContainsSensitiveInformation @{Name="Brazil CPF Number"; minCount="1"} -BlockAccess $true`],
+   ['Criar outra política (para cartão)','Create another policy (for cards)',()=>`New-DlpCompliancePolicy -Name "${pc()}" -ExchangeLocation All -Mode TestWithoutNotifications`],
+   ['Criar regra que detecta cartão de crédito','Create a rule that detects credit cards',()=>`New-DlpComplianceRule -Name "${L('Regra cartão','Card rule')}" -Policy "${pc()}" -ContentContainsSensitiveInformation @{Name="Credit Card Number"; minCount="1"}`],
+   ['Excluir a política de cartão','Delete the card policy',()=>`Remove-DlpCompliancePolicy -Identity "${pc()}" -Confirm:$false`])}
+ /* Teams: dono sem erro e bloqueio depois de limpar a lista de permitidos */
+ {const ow='Add-TeamUser -GroupId project-apollo@'+DOM+' -User diego.souza@'+DOM+' -Role Owner',clr=['Voltar a permitir todos os domínios','Back to allowing all domains','Set-CsTenantFederationConfiguration -AllowedDomainsAsAList @()'];
+  [CHIPS_BY.teams,EXTRA_CAT.teams[0][2]].forEach(l=>l.forEach(c=>{if(typeof c[2]==='string'&&/-Role Owner$/.test(c[2])&&/^Add-TeamUser/.test(c[2]))c[2]=ow}));
+  [CHIPS_BY.teams,EXTRA_CAT.teams[1][2]].forEach(l=>{const i=l.findIndex(c=>/-BlockedDomains @\("competitor/.test(String(c[2])));if(i>=0)l.splice(i,0,clr)})}}
+
+
+/* ---- comandos prontos sem erro: pré-requisitos na ordem certa (Exchange e SharePoint) ---- */
+{const man=['Passar a cota para o modo Manual (antes de definir a cota do site)','Switch quota to Manual mode (before setting a site quota)','Set-SPOTenant -StorageQuotaAllocationManagement ManualMode'];
+ const all=[];
+ const fixQ=l=>{const i=l.findIndex(c=>/Set-SPOSite[^\n]*-StorageQuota \d/.test(String(typeof c[2]==='function'?c[2]():c[2])));if(i>=0&&!l.some(c=>/StorageQuotaAllocationManagement ManualMode/.test(String(c[2]))))l.splice(i,0,man)};
+ fixQ(CHIPS_BY.spo);(EXTRA_CAT.spo||[]).forEach(g=>fixQ(g[2]));(P.CAT||[]).forEach(g=>fixQ(g[2]));
+ /* Exchange: o mesmo acesso não pode ser dado duas vezes ao mesmo usuário */
+ const users=['olivia.santos','bruno.carvalho','carla.mendes'];let n=0;
+ const fixE=l=>l.forEach(c=>{const t=c[2];if(typeof t!=='string'||/WhatIf/.test(t))return;
+  if(/^Add-MailboxPermission .*FullAccess/.test(t)||/^Add-MailboxFolderPermission .*AccessRights Editor/.test(t)){n++;if(n>1&&/^Add-MailboxPermission/.test(t))c[2]=t.replace('diego.souza',users[(n-2)%users.length]);else if(/^Add-MailboxFolderPermission/.test(t))c[2]=t.replace('diego.souza','olivia.santos')}});
+ fixE(CHIPS_BY.exo);(EXTRA_CAT.exo||[]).forEach(g=>fixE(g[2]));(P.CAT||[]).forEach(g=>fixE(g[2]))}
+
+/* =================== BLOCO "COMANDO EQUIVALENTE" =================== */
+const EQ=[];
+const pk=()=>/^#purview/.test(location.hash||'')?'purview':'teams';
+function eqSet(k,cmds){UI.eq=UI.eq||{};UI.eq[k]=[].concat(cmds).map(c=>{EQ.push(c);return EQ.length-1})}
+const eqBox=k=>{const l=(UI.eq&&UI.eq[k])||[];
+ return '<div class="card v14eq"><h3>'+L('Comando equivalente no PowerShell','Equivalent PowerShell command')+'</h3>'+(l.length?l.map(i=>'<div class="v14c"><code>'+esc(EQ[i])+'</code><div class="v14b"><button class="btn sm" type="button" data-act="v14Open" data-arg="'+i+'">'+L('Abrir no terminal','Open in terminal')+'</button><button class="btn sm" type="button" data-act="v14Copy" data-arg="'+i+'">'+L('Copiar','Copy')+'</button></div></div>').join(''):'<p class="muted" style="margin:0">'+L('Faça uma ação nesta tela e o comando que faz a mesma coisa aparece aqui.','Do an action on this screen and the command that does the same thing shows up here.')+'</p>')+'</div>'};
+A.v14Open=i=>{if(!EQ[+i])return;UI.psPre=EQ[+i];location.hash='#'+pk()+'/terminal'};
+A.v14Copy=i=>{const t=EQ[+i];if(!t)return;try{navigator.clipboard.writeText(t).then(()=>toast(L('Comando copiado.','Command copied.')),()=>toast(L('Não consegui copiar. Selecione o texto.','Could not copy. Select the text.')))}catch(e){toast(L('Não consegui copiar. Selecione o texto.','Could not copy. Select the text.'))}};
+/* executa o cmdlet de verdade (mesmo estado do terminal) */
+function go(k,name,args,text,quiet){let ok=true;try{C[lc(name)].run(args)}catch(e){ok=false;toast(String((e&&e.message)||e).split('\n')[0].slice(0,220))}
+ if(ok){eqSet(k,text);save2();if(!quiet)render()}return ok}
+const opt=(v,t,sel)=>'<option value="'+esc(v)+'"'+(sel?' selected':'')+'>'+esc(t)+'</option>';
+const userOpts=(sel,ex)=>realUsers().filter(u=>!ex||!ex.includes(u.id)).map(u=>opt(u.upn,u.name+' · '+u.upn,u.upn===sel)).join('');
+const fld=(lb,id,v,ph2,type)=>'<div class="field"><label for="'+id+'">'+lb+'</label><input id="'+id+'" type="text" value="'+esc(v||'')+'" placeholder="'+esc(ph2||'')+'" autocomplete="off" autocapitalize="off" spellcheck="false"></div>';
+const sel=(lb,id,o)=>'<div class="field"><label for="'+id+'">'+lb+'</label><select id="'+id+'">'+o+'</select></div>';
+const btn=(act,arg,t,cls)=>'<button class="btn '+(cls||'sm')+'" type="button" data-act="'+act+'"'+(arg!==undefined?' data-arg="'+esc(arg)+'"':'')+'>'+t+'</button>';
+const sec=(t,sub,body)=>'<div class="card v14s"><h3>'+t+'</h3>'+(sub?'<p class="muted v14p">'+sub+'</p>':'')+body+'</div>';
+const chips=a=>'<div class="v14chips">'+a.join('')+'</div>';
+
+/* =================== TEAMS =================== */
+const tv=g=>tvis()[g.id]||'Private';
+const roleOf=(g,u)=>(g.owners||[]).includes(u.id)?'owner':(g.mem||[]).includes(u.id)?'member':null;
+const gById=id=>teamGroups().find(g=>g.id===id);
+function pTeams(){const tl=teamGroups(),t=UI.tvr;
+ const rows=tl.map(g=>{const o=(g.owners||[]).filter(i=>EX.uOf(i)).length,m=(g.mem||[]).filter(i=>EX.uOf(i)&&!(g.owners||[]).includes(i)).length;
+  return '<tr><td><b>'+esc(EX.nm(g.name))+'</b><div class="mono muted">'+esc(g.smtp)+'</div></td><td>'+(tv(g)==='Public'?pill('warn',L('Pública','Public')):pill('ok',L('Privada','Private')))+'</td><td>'+o+'</td><td>'+m+'</td><td><div class="v14b">'+btn('v14TMem',g.id,L('Acesso','Access'))+btn('v14TDelAsk',g.id,L('Excluir','Delete'),'sm danger')+'</div></td></tr>'}).join('');
+ let vres='';if(t){vres='<div class="v14res" id="v14vres">'+t.checks.map(c=>'<div class="v14chk">'+(c[0]?pill('ok','✓'):pill('bad','✗'))+'<span>'+c[1]+'</span></div>').join('')+'<div class="note'+(t.sees?'':' warn')+'" style="margin-top:8px">'+t.sum+'</div></div>'}
+ const gs=tl.map(g=>opt(g.id,EX.nm(g.name),t&&t.g===g.id)).join('');
+ return ph('Teams · '+L('Equipes e acesso','Teams and access'),L('Crie equipes, dê e tire acesso e valide quem enxerga o quê. Dados fictícios.','Create teams, grant and remove access and validate who sees what. Fictitious data.'),btn('v14TNew','',L('Nova equipe','New team'),'pri')+btn('v14TDemo','',L('Criar equipe de exemplo','Create a sample team'),''))+
+ eqBox('teams')+
+ '<div class="card v14s"><h3>'+L('Equipes','Teams')+'</h3>'+tb([L('Equipe','Team'),L('Visibilidade','Visibility'),L('Proprietários','Owners'),L('Membros','Members'),L('Ações','Actions')],rows,L('Nenhuma equipe.','No teams.'))+'</div>'+
+ sec(L('Validar o acesso de um usuário','Validate a user\'s access'),L('Confere se a equipe existe, qual o papel da pessoa e se ela enxerga a equipe no Teams. É o roteiro de validação da Microsoft.','Checks that the team exists, the person\'s role and whether they see the team in Teams. It follows Microsoft\'s validation checklist.'),
+  '<div class="v14g2">'+sel(L('Usuário','User'),'v14vu',userOpts(t&&t.u))+sel(L('Equipe','Team'),'v14vg',gs)+'</div>'+btn('v14TVal','',L('Validar acesso','Validate access'),'pri')+vres)};
+A.v14TDemo=()=>{const base='Projeto Atlas';let nm=base,al='projeto-atlas',n=2;while(teamGroups().some(g=>g.smtp===al+'@'+DOM)){nm=base+' '+n;al='projeto-atlas-'+n;n++}
+ const ow=(realUsers().find(u=>u.dept==='TI')||realUsers()[0]);
+ go('teams','New-Team',{displayname:nm,mailnickname:al,visibility:'Private',owner:ow.upn},'New-Team -DisplayName "'+nm+'" -MailNickName '+al+' -Visibility Private -Owner '+ow.upn);toast(L('Equipe criada.','Team created.'))};
+A.v14TNew=()=>{const ow=realUsers().find(u=>u.dept==='TI')||realUsers()[0];
+ openModal(L('Nova equipe','New team'),fld(L('Nome da equipe','Team name'),'v14tn','',L('ex.: Projeto Atlas','e.g. Atlas Project'))+fld(L('Apelido (antes do @, opcional)','Alias (before the @, optional)'),'v14ta','',L('automático se vazio','automatic if empty'))+sel(L('Privacidade','Privacy'),'v14tp',opt('Private',L('Privada: só entra quem o proprietário adicionar','Private: only people the owner adds'),1)+opt('Public',L('Pública: qualquer pessoa da organização entra','Public: anyone in the organization can join')))+sel(L('Proprietário','Owner'),'v14to',userOpts(ow&&ow.upn)),
+  btn('closeModal','',L('Cancelar','Cancel'),'')+btn('v14TMake','',L('Criar equipe','Create team'),'pri'))};
+A.v14TMake=()=>{const n=val('v14tn'),a=val('v14ta').toLowerCase().replace(/[^a-z0-9._-]/g,''),p=val('v14tp'),o=val('v14to');if(!n){toast(L('Digite o nome da equipe.','Type the team name.'));return}
+ const args={displayname:n,visibility:p,owner:o};if(a)args.mailnickname=a;
+ if(go('teams','New-Team',args,'New-Team -DisplayName "'+n+'"'+(a?' -MailNickName '+a:'')+' -Visibility '+p+' -Owner '+o,1)){closeModal();render();toast(L('Equipe criada.','Team created.'))}};
+A.v14TDelAsk=id=>{const g=gById(id);if(!g)return;confirmBox(L('Excluir equipe','Delete team'),L('Excluir <b>'+esc(EX.nm(g.name))+'</b>? Chats e arquivos deixam de estar acessíveis. (simulado)','Delete <b>'+esc(EX.nm(g.name))+'</b>? Chats and files stop being reachable. (simulated)'),L('Excluir','Delete'),'v14TDel',id,1)};
+A.v14TDel=id=>{const g=gById(id);if(!g)return;closeModal();go('teams','Remove-Team',{groupid:g.smtp},'Remove-Team -GroupId '+g.smtp+' -Confirm:$false')};
+function memModal(id){const g=gById(id);if(!g){closeModal();return}
+ const ow=(g.owners||[]).filter(i=>EX.uOf(i)),me=(g.mem||[]).filter(i=>EX.uOf(i)&&!ow.includes(i)),all=ow.concat(me);
+ const rows=ow.map(i=>[i,'owner']).concat(me.map(i=>[i,'member'])).map(r=>{const u=EX.uOf(r[0]);return '<tr><td>'+esc(u.name)+'<div class="mono muted">'+esc(u.upn)+'</div></td><td>'+(r[1]==='owner'?pill('info',L('Proprietário','Owner')):pill('mute',L('Membro','Member')))+'</td><td>'+btn('v14TRm',id+'|'+r[0]+'|'+r[1],L('Tirar acesso','Remove'),'sm danger')+'</td></tr>'});
+ const free=realUsers().filter(u=>!all.includes(u.id));
+ openModal(L('Acesso · ','Access · ')+esc(EX.nm(g.name)),(tv(g)==='Public'?'<div class="note warn" style="margin-bottom:10px">'+L('Equipe pública: qualquer pessoa da organização pode entrar sozinha.','Public team: anyone in the organization can join on their own.')+'</div>':'')+tb([L('Pessoa','Person'),L('Papel','Role'),''],rows,L('Sem membros.','No members.'))+
+  '<h3 class="v14h">'+L('Dar acesso','Grant access')+'</h3>'+(free.length?chips(free.slice(0,3).map(u=>btn('v14TAddQ',id+'|'+u.upn,'+ '+esc(u.name.split(' ')[0])))):'')+
+  '<div class="v14g2">'+sel(L('Pessoa','Person'),'v14au',userOpts('',all))+sel(L('Papel','Role'),'v14ar',opt('Member',L('Membro','Member'))+opt('Owner',L('Proprietário','Owner')))+'</div>',
+  btn('closeModal','',L('Fechar','Close'),'')+btn('v14TAdd',id,L('Adicionar','Add'),'pri'))}
+A.v14TMem=id=>memModal(id);
+function tAdd(id,upn,role){const g=gById(id);if(!g)return;if(go('teams','Add-TeamUser',{groupid:g.smtp,user:upn,role:role},'Add-TeamUser -GroupId '+g.smtp+' -User '+upn+(role==='Owner'?' -Role Owner':''),1)){render();memModal(id);toast(L('Acesso dado.','Access granted.'))}}
+A.v14TAdd=id=>{const u=val('v14au');if(!u){toast(L('Todos já estão na equipe.','Everyone is already in the team.'));return}tAdd(id,u,val('v14ar'))};
+A.v14TAddQ=a=>{const p=a.split('|');tAdd(p[0],p[1],'Member')};
+A.v14TRm=a=>{const p=a.split('|'),g=gById(p[0]),u=EX.uOf(p[1]);if(!g||!u)return;const own=p[2]==='owner';
+ if(go('teams','Remove-TeamUser',{groupid:g.smtp,user:u.upn,role:own?'Owner':'Member'},'Remove-TeamUser -GroupId '+g.smtp+' -User '+u.upn+(own?' -Role Owner':'')+' -Confirm:$false',1)){render();memModal(p[0]);toast(L('Acesso removido.','Access removed.'))}};
+A.v14TVal=()=>{const g=gById(val('v14vg')),u=mailUser(val('v14vu'));if(!g||!u)return;const r=roleOf(g,u),pub=tv(g)==='Public';
+ const checks=[[true,L('O grupo do Microsoft 365 da equipe existe: ','The team\'s Microsoft 365 group exists: ')+'<code>'+esc(g.smtp)+'</code>'],[true,L('A equipe aparece no centro de administração do Teams.','The team shows in the Teams admin center.')],
+  [!!r,r==='owner'?L('Papel de '+esc(u.name)+': <b>proprietário</b>.','Role of '+esc(u.name)+': <b>owner</b>.'):r==='member'?L('Papel de '+esc(u.name)+': <b>membro</b>.','Role of '+esc(u.name)+': <b>member</b>.'):L(esc(u.name)+' <b>não é proprietário nem membro</b>.',esc(u.name)+' is <b>neither owner nor member</b>.')],
+  [pub||!!r,pub?L('Visibilidade pública: qualquer pessoa da organização consegue achar e entrar.','Public visibility: anyone in the organization can find and join.'):L('Visibilidade privada: só aparece para quem um proprietário adicionou.','Private visibility: only shows for people an owner added.')]];
+ const sees=!!r;UI.tvr={g:g.id,u:u.upn,checks,sees,sum:sees?L(esc(u.name)+' <b>vê a equipe</b> no Teams (pode levar alguns minutos para aparecer no cliente).',esc(u.name)+' <b>sees the team</b> in Teams (it can take a few minutes to show in the client).'):pub?L(esc(u.name)+' <b>não vê a equipe</b> na lista, mas pode achá-la em "Participar de uma equipe".',esc(u.name)+' <b>does not see the team</b> in the list, but can find it under "Join a team".'):L(esc(u.name)+' <b>não enxerga a equipe</b>. Falta um proprietário adicionar a pessoa.',esc(u.name)+' <b>cannot see the team</b>. An owner has to add the person.')};
+ eqSet('teams',['Get-TeamUser -GroupId '+g.smtp,'Get-Team -GroupId '+g.smtp]);render();setTimeout(()=>{const e=$('v14vres');if(e)e.scrollIntoView({block:'center'})},40)};
+
+/* ---- Reuniões ---- */
+function pMeet(){const pol=tmAll(),as=px().tmAsg||{},uo=userOpts(),po=pol.map(p=>opt(p.id,p.id)).join('');
+ const rows=pol.map(p=>'<tr><td class="mono">'+esc(p.id)+'</td><td>'+(p.rec?pill('ok',L('Permitida','Allowed')):pill('mute',L('Bloqueada','Blocked')))+'</td><td>'+(p.tr?pill('ok',L('Permitida','Allowed')):pill('mute',L('Bloqueada','Blocked')))+'</td><td class="mono">'+esc(p.aa)+'</td><td>'+(p.an?pill('warn',L('Podem entrar','Can join')):pill('ok',L('Bloqueados','Blocked')))+'</td></tr>');
+ const asg=Object.keys(as).map(k=>'<tr><td class="mono">'+esc(k)+'</td><td class="mono">'+esc(as[k])+'</td></tr>');
+ return ph('Teams · '+L('Políticas de reunião','Meeting policies'),L('Ligue ou desligue gravação, transcrição e entrada de anônimos, e dê uma política a um usuário.','Turn recording, transcription and anonymous join on or off, and give a policy to a user.'))+eqBox('teams')+
+ '<div class="card v14s"><h3>'+L('Políticas','Policies')+'</h3>'+tb([L('Política','Policy'),L('Gravação','Recording'),L('Transcrição','Transcription'),L('Quem entra direto','Who joins directly'),L('Anônimos','Anonymous')],rows)+'</div>'+
+ sec(L('Mudar uma política','Change a policy'),L('Escolha a política e marque o que ela deve permitir. Mudanças podem levar até 24 horas para valer no mundo real.','Pick the policy and tick what it should allow. Changes can take up to 24 hours to apply in real life.'),
+  chips([btn('v14MPre','safe',L('Modo seguro','Safe mode')),btn('v14MPre','open',L('Reunião aberta','Open meeting')),btn('v14MPre','rec',L('Só desligar gravação','Only turn recording off'))])+
+  '<div class="v14g2">'+sel(L('Política','Policy'),'v14mp',po)+sel(L('Quem entra direto (lobby)','Who joins directly (lobby)'),'v14ma',['EveryoneInCompany','Everyone','EveryoneInCompanyExcludingGuests','OrganizerOnly','InvitedUsers'].map(v=>opt(v,v)).join(''))+'</div>'+
+  '<div class="v14chk2"><label><input type="checkbox" id="v14mr" checked> '+L('Permitir gravação em nuvem','Allow cloud recording')+'</label><label><input type="checkbox" id="v14mt"> '+L('Permitir transcrição','Allow transcription')+'</label><label><input type="checkbox" id="v14mn"> '+L('Anônimos podem entrar sem verificação','Anonymous users can join unverified')+'</label></div>'+btn('v14MApply','',L('Aplicar na política','Apply to the policy'),'pri'))+
+ sec(L('Dar uma política a um usuário','Give a policy to a user'),'','<div class="v14g2">'+sel(L('Usuário','User'),'v14gu',uo)+sel(L('Política','Policy'),'v14gp',pol.filter(p=>p.id!=='Global').map(p=>opt(p.id,p.id)).join(''))+'</div>'+btn('v14MGrant','',L('Dar política','Give policy'),'pri')+
+  (asg.length?'<div style="margin-top:12px">'+tb([L('Usuário','User'),L('Política dada','Policy given')],asg)+'</div>':''))};
+A.v14MPre=k=>{const m={safe:[0,0,0,'OrganizerOnly'],open:[1,1,1,'Everyone'],rec:[0,null,null,null]}[k];if(!m)return;$('v14mr').checked=!!m[0];if(m[1]!==null){$('v14mt').checked=!!m[1];$('v14mn').checked=!!m[2];$('v14ma').value=m[3]}};
+A.v14MApply=()=>{const id=val('v14mp'),r=$('v14mr').checked,t=$('v14mt').checked,n=$('v14mn').checked,a=val('v14ma'),b=x=>x?'$true':'$false';
+ go('teams','Set-CsTeamsMeetingPolicy',{identity:id,allowcloudrecording:b(r),allowtranscription:b(t),allowanonymoususerstojoinmeeting:b(n),autoadmittedusers:a},'Set-CsTeamsMeetingPolicy -Identity '+id+' -AllowCloudRecording '+b(r)+' -AllowTranscription '+b(t)+' -AllowAnonymousUsersToJoinMeeting '+b(n)+' -AutoAdmittedUsers '+a);toast(L('Política alterada.','Policy changed.'))};
+A.v14MGrant=()=>{const u=val('v14gu'),p=val('v14gp');go('teams','Grant-CsTeamsMeetingPolicy',{identity:u,policyname:p},'Grant-CsTeamsMeetingPolicy -Identity '+u+' -PolicyName '+p);toast(L('Política dada.','Policy given.'))};
+
+/* ---- Acesso externo (federação) e convidados ---- */
+function fedCheck(d){d=lc(String(d).trim().replace(/^.*@/,''));const f=fed();
+ if(!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(d))return{ok:null,t:L('Digite um domínio, como parceiro.example.','Type a domain, like partner.example.')};
+ if(!f.on)return{ok:false,t:L('<b>Bloqueado.</b> O acesso externo está desligado para todos os domínios.','<b>Blocked.</b> External access is off for every domain.')};
+ if(f.allow.length)return f.allow.includes(d)?{ok:true,t:L('<b>Liberado.</b> O domínio está na lista de permitidos.','<b>Allowed.</b> The domain is on the allow list.')}:{ok:false,t:L('<b>Bloqueado.</b> Só os domínios da lista de permitidos podem conversar; todos os outros ficam de fora.','<b>Blocked.</b> Only domains on the allow list can chat; all others are out.')};
+ if(f.block.includes(d))return{ok:false,t:L('<b>Bloqueado.</b> O domínio está na lista de bloqueados.','<b>Blocked.</b> The domain is on the block list.')};
+ const par=f.block.find(b=>d.endsWith('.'+b));if(par)return{ok:true,t:L('<b>Liberado.</b> Só <code>'+esc(par)+'</code> está bloqueado; subdomínios não são bloqueados junto (a menos que -BlockAllSubdomains seja $true).','<b>Allowed.</b> Only <code>'+esc(par)+'</code> is blocked; subdomains are not blocked with it (unless -BlockAllSubdomains is $true).')};
+ return{ok:true,t:L('<b>Liberado.</b> Nenhuma regra bloqueia este domínio (o outro lado também precisa permitir o seu).','<b>Allowed.</b> No rule blocks this domain (the other side must also allow yours).')}}
+function pExt(){const f=fed(),tc=px().tcc||{guest:true},r=UI.fdr;
+ const mode=!f.on?[ 'bad',L('Bloquear todos','Block all')]:f.allow.length?['warn',L('Só domínios permitidos','Only specific domains')]:f.block.length?['info',L('Bloquear domínios específicos','Block specific domains')]:['ok',L('Permitir todos os domínios','Allow all domains')];
+ const tags=(l,act)=>l.length?'<div class="v14tags">'+l.map(d=>'<span class="v14tag">'+esc(d)+'<button type="button" aria-label="'+L('Remover','Remove')+'" data-act="'+act+'" data-arg="'+esc(d)+'">×</button></span>').join('')+'</div>':'<p class="muted v14p">'+L('Lista vazia.','Empty list.')+'</p>';
+ return ph('Teams · '+L('Acesso externo','External access'),L('Escolha com quais organizações o seu pessoal pode conversar e ligar pelo Teams. Dados fictícios.','Choose which organizations your people can chat and call with in Teams. Fictitious data.'))+eqBox('teams')+
+ '<div class="card v14s"><h3>'+L('Situação atual','Current setting')+'</h3><p style="margin:0 0 10px">'+pill(mode[0],mode[1])+'</p>'+chips([btn('v14FMode','all',L('Permitir todos','Allow all')),btn('v14FMode','off',L('Bloquear todos','Block all')),btn('v14FMode','clear',L('Limpar as duas listas','Clear both lists'))])+'</div>'+
+ sec(L('Domínios permitidos','Allowed domains'),L('Com a lista preenchida, só estes domínios conseguem conversar com você. Todos os outros ficam bloqueados.','With this list filled, only these domains can chat with you. Every other one is blocked.'),tags(f.allow,'v14FRmA'))+
+ sec(L('Domínios bloqueados','Blocked domains'),L('Só funciona com a lista de permitidos vazia. Bloquear contoso.com não bloqueia subdomínios.','Only works while the allow list is empty. Blocking contoso.com does not block subdomains.'),tags(f.block,'v14FRmB'))+
+ sec(L('Adicionar um domínio','Add a domain'),'',chips([btn('v14FPre','A|parceiro.example',L('Permitir parceiro.example','Allow partner.example')),btn('v14FPre','A|fornecedor.example',L('Permitir fornecedor.example','Allow supplier.example')),btn('v14FPre','B|concorrente.example',L('Bloquear concorrente.example','Block competitor.example'))])+
+  fld(L('Domínio','Domain'),'v14fd','',L('ex.: parceiro.example','e.g. partner.example'))+'<div class="v14b">'+btn('v14FAdd','A',L('Permitir este domínio','Allow this domain'),'sm pri')+btn('v14FAdd','B',L('Bloquear este domínio','Block this domain'),'sm danger')+'</div>')+
+ sec(L('Testar um domínio','Test a domain'),L('Veja se a pessoa de um domínio conseguiria conversar com você agora.','See whether a person from a domain could chat with you right now.'),fld(L('Domínio ou e-mail','Domain or e-mail'),'v14ft',r?r.d:'','nome@parceiro.example')+btn('v14FTest','',L('Testar','Test'),'pri')+(r?'<div class="note'+(r.ok===false?' warn':'')+'" style="margin-top:10px">'+r.t+'</div>':''))+
+ sec(L('Convidados no Teams','Guests in Teams'),L('Convidado é uma pessoa de fora que entra nas suas equipes com uma conta de convidado.','A guest is an outside person who joins your teams with a guest account.'),'<p style="margin:0 0 10px">'+(tc.guest?pill('ok',L('Convidados permitidos','Guests allowed')):pill('mute',L('Convidados desligados','Guests off')))+'</p>'+btn('v14GToggle','',tc.guest?L('Desligar convidados','Turn guests off'):L('Ligar convidados','Turn guests on'),'pri'))};
+const setAllow=l=>go('teams','Set-CsTenantFederationConfiguration',{alloweddomainsasalist:at(l)},'Set-CsTenantFederationConfiguration -AllowedDomainsAsAList '+at(l));
+const setBlock=l=>go('teams','Set-CsTenantFederationConfiguration',{blockeddomains:at(l)},'Set-CsTenantFederationConfiguration -BlockedDomains '+at(l));
+A.v14FPre=a=>{const p=a.split('|');$('v14fd').value=p[1];A.v14FAdd(p[0])};
+A.v14FAdd=k=>{const d=doms(val('v14fd'))[0];if(!d){toast(L('Digite um domínio válido.','Type a valid domain.'));return}const f=fed();
+ if(k==='A'){if(f.allow.includes(d)){toast(L('Já está na lista.','Already on the list.'));return}if(!f.on)go('teams','Set-CsTenantFederationConfiguration',{allowfederatedusers:'$true'},'Set-CsTenantFederationConfiguration -AllowFederatedUsers $true',1);
+  if(f.block.length)go('teams','Set-CsTenantFederationConfiguration',{blockeddomains:'@()'},'Set-CsTenantFederationConfiguration -BlockedDomains @()',1);setAllow(f.allow.concat(d))}
+ else{if(f.block.includes(d)){toast(L('Já está na lista.','Already on the list.'));return}if(f.allow.length){toast(L('Há domínios permitidos: neste modo todos os outros já estão bloqueados. Limpe a lista de permitidos para bloquear só alguns.','There are allowed domains: in this mode every other one is already blocked. Clear the allow list to block only some.'));return}setBlock(f.block.concat(d))}};
+A.v14FRmA=d=>setAllow(fed().allow.filter(x=>x!==d));
+A.v14FRmB=d=>setBlock(fed().block.filter(x=>x!==d));
+A.v14FMode=k=>{const f=fed();
+ if(k==='off'){go('teams','Set-CsTenantFederationConfiguration',{allowfederatedusers:'$false'},'Set-CsTenantFederationConfiguration -AllowFederatedUsers $false');return}
+ const cmds=[],D1=C['set-cstenantfederationconfiguration'],r1=(args,t)=>{try{D1.run(args);cmds.push(t)}catch(e){toast(String((e&&e.message)||e).slice(0,200))}};
+ if(!f.on)r1({allowfederatedusers:'$true'},'Set-CsTenantFederationConfiguration -AllowFederatedUsers $true');
+ if(f.block.length)r1({blockeddomains:'@()'},'Set-CsTenantFederationConfiguration -BlockedDomains @()');
+ if(f.allow.length)r1({alloweddomainsasalist:'@()'},'Set-CsTenantFederationConfiguration -AllowedDomainsAsAList @()');
+ eqSet('teams',cmds.length?cmds:'Get-CsTenantFederationConfiguration');save2();render()};
+A.v14FTest=()=>{const v=val('v14ft');UI.fdr=Object.assign({d:v},fedCheck(v));eqSet('teams','Get-CsTenantFederationConfiguration');render()};
+A.v14GToggle=()=>{const on=(px().tcc||{guest:true}).guest;go('teams','Set-CsTeamsClientConfiguration',{allowguestuser:on?'$false':'$true'},'Set-CsTeamsClientConfiguration -AllowGuestUser '+(on?'$false':'$true'))};
+
+/* =================== PURVIEW (DLP) =================== */
+const MODEPILL={Enable:['ok',()=>L('Ligada (bloqueia)','On (blocks)')],TestWithNotifications:['warn',()=>L('Teste com aviso','Test with warnings')],TestWithoutNotifications:['info',()=>L('Teste (só registra)','Test (log only)')],Disable:['mute',()=>L('Desligada','Off')]};
+const SITS=['Brazil CPF Number','Brazil Legal Entity Number (CNPJ)','Credit Card Number','U.S. Social Security Number (SSN)','International Banking Account Number (IBAN)'];
+const sitTxt=x=>(x.sits||[x.sit]).filter(Boolean).join(' + ')||(x.kw?L('palavras: ','words: ')+x.kw.join(', '):'');
+const actTxt=x=>!x.block?L('Só registra (auditoria)','Audit only'):x.ovr?L('Bloqueia, mas o remetente pode liberar ('+x.ovr+')','Blocks, but the sender can override ('+x.ovr+')'):L('Bloqueia','Blocks');
+function pPol(){const l=dlpL();
+ const rows=l.map((x,i)=>{const m=MODEPILL[x.mode]||MODEPILL.Disable;const ex=(x.exDom||[]).length+(x.exAddr||[]).length;
+  return '<tr><td><b>'+esc(x.n)+'</b><div class="muted" style="font-size:12px">'+esc(x.wl)+'</div></td><td>'+pill(m[0],m[1]())+'</td><td>'+(x.r?esc(x.r)+'<div class="muted" style="font-size:12px">'+(sitTxt(x)?esc(sitTxt(x))+' · ':'')+(x.scope==='NotInOrganization'?L('só para fora · ','external only · '):'')+esc(actTxt(x))+'</div>':'<span class="muted">'+L('(sem regra)','(no rule)')+'</span>')+'</td><td>'+ex+'</td><td><div class="v14b">'+btn('v14PMode',i+'|Enable',L('Ligar','On'))+btn('v14PMode',i+'|TestWithNotifications',L('Teste','Test'))+btn('v14PMode',i+'|Disable',L('Desligar','Off'))+btn('v14PDelAsk',i,L('Excluir','Delete'),'sm danger')+'</div></td></tr>'}).join('');
+ return ph('Purview · '+L('Políticas de DLP','DLP policies'),L('Uma política diz onde proteger; a regra diz o que procurar e o que fazer. Teste antes de ligar.','A policy says where to protect; the rule says what to look for and what to do. Test before turning it on.'),btn('v14WOpen','',L('Nova política (assistente)','New policy (wizard)'),'pri')+btn('v14PDemo','',L('Criar exemplo pronto','Create a ready example'),''))+eqBox('purview')+
+ '<div class="card v14s"><h3>'+L('Políticas','Policies')+'</h3>'+tb([L('Política','Policy'),L('Modo','Mode'),L('Regra e ação','Rule and action'),L('Exceções','Exceptions'),L('Ações','Actions')],rows,L('Nenhuma política.','No policies.'))+'</div>'+
+ '<div class="note">'+L('Boa prática da Microsoft: comece em modo de simulação (só registra), confira os resultados e só depois ligue para bloquear.','Microsoft best practice: start in simulation mode (log only), check the results and only then turn it on to block.')+'</div>'};
+A.v14PMode=a=>{const p=a.split('|'),x=dlpL()[+p[0]];if(!x)return;go('purview','Set-DlpCompliancePolicy',{identity:x.n,mode:p[1]},'Set-DlpCompliancePolicy -Identity "'+x.n+'" -Mode '+p[1]);toast(L('Modo alterado.','Mode changed.'))};
+A.v14PDelAsk=i=>{const x=dlpL()[+i];if(!x)return;confirmBox(L('Excluir política','Delete policy'),L('Excluir <b>'+esc(x.n)+'</b> e a regra dela? (simulado)','Delete <b>'+esc(x.n)+'</b> and its rule? (simulated)'),L('Excluir','Delete'),'v14PDel',i,1)};
+A.v14PDel=i=>{const x=dlpL()[+i];if(!x)return;closeModal();go('purview','Remove-DlpCompliancePolicy',{identity:x.n},'Remove-DlpCompliancePolicy -Identity "'+x.n+'" -Confirm:$false')};
+A.v14PDemo=()=>{const b=L('Proteção de CPF para externos','CPF protection for externals');let n=b,k=2;while(dlpL().some(x=>lc(x.n)===lc(n)))n=b+' '+k++;
+ const rn=L('Bloquear CPF enviado para fora','Block CPF sent outside')+(k>2?' '+(k-1):'');
+ const c1='New-DlpCompliancePolicy -Name "'+n+'" -ExchangeLocation All -Mode TestWithNotifications',c2='New-DlpComplianceRule -Name "'+rn+'" -Policy "'+n+'" -ContentContainsSensitiveInformation @{Name="Brazil CPF Number"; minCount="1"} -AccessScope NotInOrganization -BlockAccess $true -NotifyAllowOverride WithJustification';
+ if(go('purview','New-DlpCompliancePolicy',{name:n,exchangelocation:'All',mode:'TestWithNotifications'},c1,1)&&go('purview','New-DlpComplianceRule',{name:rn,policy:n,contentcontainssensitiveinformation:'@{Name="Brazil CPF Number"; minCount="1"}',accessscope:'NotInOrganization',blockaccess:'$true',notifyallowoverride:'WithJustification'},[c1,c2],1)){render();toast(L('Política criada em modo de teste.','Policy created in test mode.'))}};
+/* assistente */
+const W0=()=>({step:1,name:'',ex:true,sp:false,od:false,tm:false,rn:'',sit:SITS[0],scope:'NotInOrganization',act:'block',mode:'TestWithNotifications'});
+A.v14WOpen=()=>{UI.dw=W0();wizard()};
+function wRead(){const w=UI.dw;if(!w)return;if(w.step===1){w.name=val('v14wn');w.ex=$('v14we').checked;w.sp=$('v14ws').checked;w.od=$('v14wo').checked;w.tm=$('v14wt').checked}
+ else if(w.step===2){w.rn=val('v14wr');w.sit=val('v14wi');w.scope=val('v14wc')}else if(w.step===3){w.act=val('v14wa');w.mode=val('v14wm')}}
+const wCmds=w=>{const loc=[w.ex&&'-ExchangeLocation All',w.sp&&'-SharePointLocation All',w.od&&'-OneDriveLocation All',w.tm&&'-TeamsLocation All'].filter(Boolean).join(' ');const rn=w.rn||('Regra - '+w.name);
+ return['New-DlpCompliancePolicy -Name "'+w.name+'" '+loc+' -Mode '+w.mode,'New-DlpComplianceRule -Name "'+rn+'" -Policy "'+w.name+'" -ContentContainsSensitiveInformation @{Name="'+w.sit+'"; minCount="1"}'+(w.scope==='NotInOrganization'?' -AccessScope NotInOrganization':'')+(w.act!=='audit'?' -BlockAccess $true':'')+(w.act==='override'?' -NotifyAllowOverride WithJustification':'')]};
+function wizard(){const w=UI.dw;if(!w)return;const dots='<div class="v14dots">'+[1,2,3,4].map(i=>'<span class="'+(i===w.step?'on':i<w.step?'done':'')+'">'+i+'</span>').join('')+'</div>';let body='',foot='';
+ if(w.step===1)body='<h3 class="v14h">'+L('Nome e onde proteger','Name and where to protect')+'</h3>'+fld(L('Nome da política (não dá para mudar depois)','Policy name (cannot be renamed later)'),'v14wn',w.name,L('ex.: Proteção de CPF','e.g. CPF protection'))+
+  '<div class="v14chk2"><label><input type="checkbox" id="v14we"'+(w.ex?' checked':'')+'> Exchange ('+L('e-mail','e-mail')+')</label><label><input type="checkbox" id="v14ws"'+(w.sp?' checked':'')+'> SharePoint</label><label><input type="checkbox" id="v14wo"'+(w.od?' checked':'')+'> OneDrive</label><label><input type="checkbox" id="v14wt"'+(w.tm?' checked':'')+'> Teams</label></div>';
+ else if(w.step===2)body='<h3 class="v14h">'+L('O que procurar','What to look for')+'</h3>'+fld(L('Nome da regra (opcional)','Rule name (optional)'),'v14wr',w.rn,L('automático se vazio','automatic if empty'))+sel(L('Tipo de informação sensível','Sensitive information type'),'v14wi',SITS.map(s=>opt(s,s,s===w.sit)).join(''))+sel(L('Quando vale','When it applies'),'v14wc',opt('NotInOrganization',L('Só quando for compartilhado com pessoas de fora da organização','Only when shared with people outside the organization'),w.scope==='NotInOrganization')+opt('',L('Em qualquer lugar (inclusive dentro da empresa)','Anywhere (inside the company too)'),w.scope===''));
+ else if(w.step===3)body='<h3 class="v14h">'+L('O que fazer e em que modo','What to do and in which mode')+'</h3>'+sel(L('Ação','Action'),'v14wa',opt('audit',L('Só auditar (registra e entrega)','Audit only (log and deliver)'),w.act==='audit')+opt('override',L('Bloquear, com liberação do remetente (com justificativa)','Block, with sender override (with justification)'),w.act==='override')+opt('block',L('Bloquear','Block'),w.act==='block'))+sel(L('Modo da política','Policy mode'),'v14wm',opt('TestWithoutNotifications',L('Simulação: só registra','Simulation: log only'),w.mode==='TestWithoutNotifications')+opt('TestWithNotifications',L('Simulação com dicas de política','Simulation with policy tips'),w.mode==='TestWithNotifications')+opt('Enable',L('Ligar agora','Turn on right away'),w.mode==='Enable')+opt('Disable',L('Manter desligada','Keep it off'),w.mode==='Disable'));
+ else{const c=wCmds(w);body='<h3 class="v14h">'+L('Revisar e criar','Review and create')+'</h3><div class="v14rev"><div><b>'+L('Política','Policy')+':</b> '+esc(w.name)+'</div><div><b>'+L('Onde','Where')+':</b> '+[w.ex&&'Exchange',w.sp&&'SharePoint',w.od&&'OneDrive',w.tm&&'Teams'].filter(Boolean).join(', ')+'</div><div><b>'+L('Procura','Looks for')+':</b> '+esc(w.sit)+'</div><div><b>'+L('Vale','Applies')+':</b> '+(w.scope?L('só para fora da organização','outside the organization only'):L('em qualquer lugar','anywhere'))+'</div><div><b>'+L('Ação','Action')+':</b> '+({audit:L('só audita','audit only'),override:L('bloqueia (remetente pode liberar)','blocks (sender can override)'),block:L('bloqueia','blocks')})[w.act]+'</div><div><b>'+L('Modo','Mode')+':</b> '+esc(w.mode)+'</div></div><p class="muted v14p">'+L('Comandos que isto vai executar:','Commands this will run:')+'</p>'+c.map(x=>'<div class="v14c"><code>'+esc(x)+'</code></div>').join('')}
+ foot=(w.step>1?btn('v14WBack','',L('Voltar','Back'),''):btn('closeModal','',L('Cancelar','Cancel'),''))+(w.step<4?btn('v14WNext','',L('Próximo','Next'),'pri'):btn('v14WMake','',L('Criar política','Create policy'),'pri'));
+ openModal(L('Nova política de DLP','New DLP policy')+' · '+w.step+'/4',dots+body,foot)}
+A.v14WNext=()=>{const w=UI.dw;wRead(w);
+ if(w.step===1){if(!w.name){toast(L('Digite o nome da política.','Type the policy name.'));return}if(dlpL().some(x=>lc(x.n)===lc(w.name))){toast(L('Já existe uma política com esse nome.','A policy with that name already exists.'));return}if(!(w.ex||w.sp||w.od||w.tm)){toast(L('Escolha pelo menos um local.','Choose at least one location.'));return}}
+ w.step++;wizard()};
+A.v14WBack=()=>{const w=UI.dw;wRead(w);w.step--;wizard()};
+A.v14WMake=()=>{const w=UI.dw,c=wCmds(w),rn=w.rn||('Regra - '+w.name),a={name:w.name,mode:w.mode};if(w.ex)a.exchangelocation='All';if(w.sp)a.sharepointlocation='All';if(w.od)a.onedrivelocation='All';if(w.tm)a.teamslocation='All';
+ const b={name:rn,policy:w.name,contentcontainssensitiveinformation:'@{Name="'+w.sit+'"; minCount="1"}'};if(w.scope)b.accessscope=w.scope;if(w.act!=='audit')b.blockaccess='$true';if(w.act==='override')b.notifyallowoverride='WithJustification';
+ if(go('purview','New-DlpCompliancePolicy',a,c,1)&&go('purview','New-DlpComplianceRule',b,c,1)){closeModal();UI.dw=null;render();toast(L('Política criada.','Policy created.'))}};
+
+/* ---- Exceções ---- */
+function pExc(){const l=dlpL().filter(x=>x.r);let cur=l.find(x=>x.n===UI.dx)||l[0];
+ if(!cur)return ph('Purview · '+L('Exceções','Exceptions'),'',''  )+'<div class="card muted">'+L('Crie uma política com regra primeiro.','Create a policy with a rule first.')+'</div>';
+ UI.dx=cur.n;const ed=cur.exDom||[],ea=cur.exAddr||[];
+ const tags=(a,act)=>a.length?'<div class="v14tags">'+a.map(d=>'<span class="v14tag">'+esc(d)+'<button type="button" aria-label="'+L('Remover','Remove')+'" data-act="'+act+'" data-arg="'+esc(d)+'">×</button></span>').join('')+'</div>':'<p class="muted v14p">'+L('Nenhuma.','None.')+'</p>';
+ return ph('Purview · '+L('Exceções da regra','Rule exceptions'),L('Liberar um domínio ou um e-mail para receber mensagens com dado sensível, sem o bloqueio da regra.','Allow a domain or an e-mail to receive messages with sensitive data, without the rule blocking them.'))+eqBox('purview')+
+ '<div class="note warn">'+L('Cuidado: quem está na exceção recebe o dado sensível SEM bloqueio. Libere só destinos conhecidos e com contrato. Prefira domínio de parceiro a endereço solto, e registre o motivo no chamado.','Careful: whoever is on the exception list receives the sensitive data with NO blocking. Only exempt known destinations under contract. Prefer a partner domain over a loose address, and record the reason in the ticket.')+'</div>'+
+ sec(L('Regra','Rule'),L('Escolha a regra que vai receber a exceção.','Pick the rule that will receive the exception.'),'<div class="field"><label for="v14xr">'+L('Regra','Rule')+'</label><select id="v14xr" data-chg="1">'+l.map(x=>opt(x.n,x.r+' · '+x.n,x.n===cur.n)).join('')+'</select></div>'+btn('v14XPick','',L('Usar esta regra','Use this rule'),'sm')+'<p class="muted v14p" style="margin-top:8px">'+esc(sitTxt(cur))+' · '+esc(actTxt(cur))+' · '+(cur.scope==='NotInOrganization'?L('só para fora','external only'):L('qualquer destino','any destination'))+'</p>')+
+ sec(L('Domínios liberados (destinatário)','Exempt domains (recipient)'),'ExceptIfRecipientDomainIs',tags(ed,'v14XRmD'))+
+ sec(L('E-mails liberados (destinatário)','Exempt addresses (recipient)'),'ExceptIfSentTo',tags(ea,'v14XRmA'))+
+ sec(L('Adicionar uma exceção','Add an exception'),'',chips([btn('v14XPre','D|parceiro.example',L('Liberar domínio parceiro.example','Exempt domain partner.example')),btn('v14XPre','D|contabilidade.example',L('Liberar contabilidade.example','Exempt accounting.example')),btn('v14XPre','A|financeiro@fornecedor.example',L('Liberar financeiro@fornecedor.example','Exempt finance@supplier.example'))])+
+  fld(L('Domínio ou e-mail do destinatário','Recipient domain or e-mail'),'v14xv','',L('parceiro.example ou nome@parceiro.example','partner.example or name@partner.example'))+'<div class="v14b">'+btn('v14XAdd','',L('Liberar este destino','Exempt this destination'),'sm pri')+'</div>')};
+A.v14XPick=()=>{UI.dx=val('v14xr');render()};
+const setExc=(x,d,a,txt)=>go('purview','Set-DlpComplianceRule',{identity:x.r,exceptifrecipientdomainis:at(d),exceptifsentto:at(a)},txt);
+const excCmd=(x,d,a)=>'Set-DlpComplianceRule -Identity "'+x.r+'"'+(d.length?' -ExceptIfRecipientDomainIs '+at(d):' -ExceptIfRecipientDomainIs @()')+(a.length?' -ExceptIfSentTo '+at(a):' -ExceptIfSentTo @()');
+A.v14XPre=a=>{const p=a.split('|');$('v14xv').value=p[1];A.v14XAdd()};
+A.v14XAdd=()=>{const x=dlpL().find(y=>y.n===UI.dx);if(!x)return;const v=lc(val('v14xv'));const m=mails(v);let d=(x.exDom||[]).slice(),a=(x.exAddr||[]).slice();
+ if(m.length){if(a.includes(m[0])){toast(L('Já está na lista.','Already on the list.'));return}a.push(m[0])}else{const dm=doms(v)[0];if(!dm){toast(L('Digite um domínio ou e-mail válido.','Type a valid domain or e-mail.'));return}if(d.includes(dm)){toast(L('Já está na lista.','Already on the list.'));return}d.push(dm)}
+ setExc(x,d,a,excCmd(x,d,a));toast(L('Exceção criada.','Exception added.'))};
+A.v14XRmD=v=>{const x=dlpL().find(y=>y.n===UI.dx);if(!x)return;const d=(x.exDom||[]).filter(i=>i!==v),a=(x.exAddr||[]).slice();setExc(x,d,a,excCmd(x,d,a))};
+A.v14XRmA=v=>{const x=dlpL().find(y=>y.n===UI.dx);if(!x)return;const d=(x.exDom||[]).slice(),a=(x.exAddr||[]).filter(i=>i!==v);setExc(x,d,a,excCmd(x,d,a))};
+
+/* ---- Testador de e-mail ---- */
+const luhn=s=>{let t=0,alt=false;for(let i=s.length-1;i>=0;i--){let n=+s[i];if(alt){n*=2;if(n>9)n-=9}t+=n;alt=!alt}return t%10===0};
+const cpfOk=s=>{const d=s.replace(/\D/g,'');if(d.length!==11||/^(\d)\1{10}$/.test(d))return false;let t=0;for(let i=0;i<9;i++)t+=+d[i]*(10-i);if((t*10)%11%10!==+d[9])return false;t=0;for(let i=0;i<10;i++)t+=+d[i]*(11-i);return (t*10)%11%10===+d[10]};
+const cnpjOk=s=>{const d=s.replace(/\D/g,'');if(d.length!==14||/^(\d)\1{13}$/.test(d))return false;const f=(n)=>{let t=0,p=n-7;for(let i=0;i<n;i++){t+=+d[i]*p--;if(p<2)p=9}const r=t%11;return r<2?0:11-r};return f(12)===+d[12]&&f(13)===+d[13]};
+const DET={
+ 'Brazil CPF Number':t=>{const m=t.match(/(?<!\d)\d{3}\.?\d{3}\.?\d{3}-?\d{2}(?!\d)/g)||[];return{n:m.filter(cpfOk).length,bad:m.filter(x=>!cpfOk(x)).length}},
+ 'Brazil Legal Entity Number (CNPJ)':t=>{const m=t.match(/(?<!\d)\d{2}\.?\d{3}\.?\d{3}\/?\d{4}-?\d{2}(?!\d)/g)||[];return{n:m.filter(cnpjOk).length,bad:m.filter(x=>!cnpjOk(x)).length}},
+ 'Credit Card Number':t=>{const m=(t.match(/(?<!\d)(?:\d[ -]?){13,19}(?!\d)/g)||[]).map(x=>x.replace(/\D/g,'')).filter(x=>x.length>=13&&x.length<=19);return{n:m.filter(luhn).length,bad:m.filter(x=>!luhn(x)).length}},
+ 'U.S. Social Security Number (SSN)':t=>({n:(t.match(/(?<!\d)\d{3}-\d{2}-\d{4}(?!\d)/g)||[]).length,bad:0}),
+ 'International Banking Account Number (IBAN)':t=>({n:(t.match(/\b[A-Z]{2}\d{2}[A-Z0-9]{11,30}\b/g)||[]).length,bad:0})};
+function dlpEval(m){const to=lc(m.to.trim()),dom=to.split('@')[1]||'',ext=!!dom&&dom!==lc(DOM)&&!dom.endsWith('.'+lc(DOM)),text=m.subj+'\n'+m.body,rows=[];
+ dlpL().filter(x=>x.r).forEach(x=>{const R={n:x.n,r:x.r,st:'none',t:''};rows.push(R);
+  if(x.mode==='Disable'){R.st='off';R.t=L('Política desligada: ignorada.','Policy is off: ignored.');return}
+  if(!/Exchange/.test(x.wl)){R.st='skip';R.t=L('Não vale para e-mail (só '+x.wl+').','Does not cover e-mail (only '+x.wl+').');return}
+  const sl=(x.sits||[x.sit]).filter(Boolean);let n=0,bad=0;const nm=[];
+  sl.forEach(t=>{const f=DET[t];if(f){const d=f(text);n+=d.n;bad+=d.bad;if(d.n)nm.push(t)}});
+  if(x.kw){const k=x.kw.filter(w=>lc(text).includes(lc(w)));n+=k.length;if(k.length)nm.push(L('palavra: ','word: ')+k.join(', '))}
+  if(!x.kw&&!sl.some(t=>DET[t])){R.st='skip';R.t=L('Tipo "'+sl.join(', ')+'" não é simulado no testador.','Type "'+sl.join(', ')+'" is not simulated in the tester.');return}
+  const lab=nm.join(' + ');
+  if(!n){R.st='none';R.t=bad?L('Parece '+sl.join(' / ')+', mas os dígitos verificadores não batem: o DLP não conta como detectado.','Looks like '+sl.join(' / ')+' but the check digits do not match: DLP does not count it as detected.'):L('Nada que a regra procura no texto.','Nothing the rule looks for in the text.');return}
+  if(x.scope==='NotInOrganization'&&!ext){R.st='scope';R.t=L('Encontrou '+n+' ('+lab+'), mas o destinatário é da organização e a regra só vale para quem é de fora.','Found '+n+' ('+lab+'), but the recipient is inside the organization and the rule only applies to outsiders.');return}
+  if((x.exAddr||[]).includes(to)){R.st='except';R.t=L('Encontrou '+n+' ('+lab+'), mas <b>'+esc(to)+'</b> está na lista de exceção por endereço.','Found '+n+' ('+lab+'), but <b>'+esc(to)+'</b> is on the address exception list.');return}
+  if((x.exDom||[]).includes(dom)){R.st='except';R.t=L('Encontrou '+n+' ('+lab+'), mas o domínio <b>'+esc(dom)+'</b> está na lista de exceção.','Found '+n+' ('+lab+'), but the domain <b>'+esc(dom)+'</b> is on the exception list.');return}
+  const hit=L('Encontrou '+n+' ('+lab+'). ','Found '+n+' ('+lab+'). ');
+  if(/^Test/.test(x.mode)){R.st='test';R.t=hit+L('Política em simulação: o e-mail é entregue e o evento fica no registro'+(x.mode==='TestWithNotifications'?' (com dica de política para o remetente)':'')+'.','Policy in simulation: the e-mail is delivered and the event is logged'+(x.mode==='TestWithNotifications'?' (with a policy tip for the sender)':'')+'.');return}
+  if(!x.block){R.st='audit';R.t=hit+L('Ação só de auditoria: entregue e registrado.','Audit-only action: delivered and logged.');return}
+  if(x.ovr){R.st='override';R.t=hit+L('Bloqueado, mas o remetente pode liberar com justificativa.','Blocked, but the sender can override with a justification.');return}
+  R.st='block';R.t=hit+L('<b>Bloqueado.</b>','<b>Blocked.</b>')});
+ const o=['block','override','audit','test','except'];let v='deliver';for(const s of o)if(rows.some(r=>r.st===s)){v=s;break}
+ return{rows,v,ext,dom}}
+const SCEN={cpf:{to:'contato@parceiro.example',subj:'Dados do cliente',body:'Segue o CPF do cliente: 529.982.247-25. Favor confirmar o cadastro.'},card:{to:'alguem@gmail.example',subj:'Pagamento',body:'Cartão para cobrança: 4111 1111 1111 1111, validade 12/29.'},intern:{to:'olivia.santos@'+DOM,subj:'Cadastro interno',body:'CPF do colaborador: 529.982.247-25.'},fake:{to:'contato@parceiro.example',subj:'Ficha',body:'CPF: 123.456.789-00 (número inventado, dígitos inválidos).'},clean:{to:'contato@parceiro.example',subj:'Reunião',body:'Podemos marcar a reunião na quinta às 10h?'}};
+const VERD={block:['bad',()=>L('Bloqueado','Blocked')],override:['warn',()=>L('Bloqueado (remetente pode liberar)','Blocked (sender can override)')],audit:['info',()=>L('Entregue e auditado','Delivered and audited')],test:['info',()=>L('Entregue (política em teste)','Delivered (policy in test)')],except:['ok',()=>L('Entregue por exceção','Delivered by exception')],deliver:['ok',()=>L('Entregue','Delivered')]};
+function pTest(){const t=UI.dt||(UI.dt={from:'ana.ribeiro@'+DOM,to:'',subj:'',body:''}),r=UI.dtr;
+ let res='';if(r){const vp=VERD[r.v]||VERD.deliver;res='<div class="card v14s" id="v14res" style="margin-top:16px"><h3>'+L('Resultado','Result')+' '+pill(vp[0],vp[1]())+'</h3>'+(r.rows.length?r.rows.map(x=>'<div class="v14chk"><span class="v14st '+x.st+'"></span><span><b>'+esc(x.r)+'</b> <span class="muted">· '+esc(x.n)+'</span><br>'+x.t+'</span></div>').join(''):'<p class="muted">'+L('Nenhuma regra de DLP criada ainda.','No DLP rule created yet.')+'</p>')+
+  ((r.v==='block'||r.v==='override')?'<div class="v14b" style="margin-top:10px">'+btn('v14TSend','',L('Mandar este e-mail (vai para a quarentena)','Send this e-mail (goes to quarantine)'),'sm pri')+btn('v14TExc','',L('Abrir exceção para este destino','Add an exception for this destination'),'sm')+'</div>':'')+'</div>'}
+ return ph('Purview · '+L('Testar um e-mail','Test an e-mail'),L('Digite um e-mail (ou use um exemplo) e veja o que as regras de DLP fariam com ele.','Type an e-mail (or use an example) and see what the DLP rules would do with it.'))+eqBox('purview')+
+ sec(L('Exemplos prontos','Ready examples'),L('Toque para preencher. Os CPFs e cartões são números de teste.','Tap to fill in. The CPFs and cards are test numbers.'),chips([btn('v14TPre','cpf',L('CPF para parceiro','CPF to partner')),btn('v14TPre','card',L('Cartão para Gmail','Card to Gmail')),btn('v14TPre','intern',L('CPF dentro da empresa','CPF inside the company')),btn('v14TPre','fake',L('CPF inventado','Made-up CPF')),btn('v14TPre','clean',L('Sem dado sensível','No sensitive data'))]))+
+ '<div class="card v14s" style="margin-top:16px"><h3>'+L('E-mail','E-mail')+'</h3>'+fld(L('De','From'),'v14tf',t.from,'')+fld(L('Para','To'),'v14tt',t.to,'nome@parceiro.example')+fld(L('Assunto','Subject'),'v14ts',t.subj,'')+'<div class="field"><label for="v14tb">'+L('Texto','Body')+'</label><textarea id="v14tb" style="min-height:110px;font-family:inherit;font-size:14px">'+esc(t.body)+'</textarea></div>'+btn('v14TRun','',L('Testar as regras','Test the rules'),'pri')+'</div>'+res};
+const tRead=()=>{UI.dt={from:val('v14tf'),to:val('v14tt'),subj:val('v14ts'),body:$('v14tb').value}};
+A.v14TPre=k=>{UI.dt=Object.assign({from:'ana.ribeiro@'+DOM},SCEN[k]);UI.dtr=null;render()};
+A.v14TRun=()=>{tRead();const t=UI.dt;if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(t.to)){toast(L('Digite um destinatário válido (nome@dominio).','Type a valid recipient (name@domain).'));return}UI.dtr=dlpEval(t);eqSet('purview',['Get-DlpComplianceRule','Get-DlpCompliancePolicy']);render();setTimeout(()=>{const e=$('v14res');if(e)e.scrollIntoView({block:'start'})},40)};
+A.v14TSend=()=>{tRead();const t=UI.dt,r=dlpEval(t),b=r.rows.find(x=>x.st==='block'||x.st==='override');if(!b)return;const id=guidOf('dlpq-'+Date.now()+t.to);
+ qL().push({id,from:t.from,to:t.to,subj:t.subj||L('(sem assunto)','(no subject)'),n:b.n,r:b.r,st:'Quarantined',at:Date.now()});audit(L('DLP · e-mail retido','DLP · e-mail held'),t.from+' → '+t.to);save2();eqSet('purview','Get-QuarantineMessage');toast(L('E-mail retido na quarentena.','E-mail held in quarantine.'));location.hash='#purview/quar'};
+A.v14TExc=()=>{tRead();const t=UI.dt,r=dlpEval(t),b=r.rows.find(x=>x.st==='block'||x.st==='override');if(b)UI.dx=b.n;location.hash='#purview/except'};
+
+/* ---- Quarentena ---- */
+function pQuar(){const l=qL().slice().reverse();
+ const rows=l.map(y=>'<tr><td class="mono">'+esc(y.from)+' → '+esc(y.to)+'<div class="muted" style="font-family:inherit">'+esc(y.subj)+'</div></td><td>'+esc(y.r)+'</td><td>'+(y.st==='Released'?pill('ok',L('Liberado','Released')):pill('warn',L('Retido','Held')))+'</td><td>'+(y.st==='Released'?'':'<div class="v14b">'+btn('v14QRel',y.id,L('Liberar','Release'),'sm pri')+btn('v14QRelExc',y.id,L('Liberar e abrir exceção','Release and add exception'))+'</div>')+'</td></tr>');
+ return ph('Purview · '+L('Quarentena','Quarantine'),L('E-mails com dado sensível que foram retidos. Daqui o administrador libera para o destinatário.','E-mails with sensitive data that were held. From here the admin releases them to the recipient.'))+eqBox('purview')+
+ '<div class="card v14s"><h3>'+L('E-mails retidos','Held e-mails')+'</h3>'+tb([L('E-mail','E-mail'),L('Regra','Rule'),L('Situação','Status'),L('Ações','Actions')],rows,L('Nenhum e-mail retido. Use "Testar um e-mail" e mande um com dado sensível.','No held e-mails. Use "Test an e-mail" and send one with sensitive data.'))+'</div>'+
+ '<div class="note">'+L('Simplificação didática: no real, o bloqueio de DLP devolve um aviso ao remetente; a quarentena aparece quando a regra manda reter a mensagem. O fluxo de liberação é o mesmo: confira o destinatário, libere, e crie exceção só se for um destino que vai se repetir.','Teaching simplification: in real life a DLP block returns a notice to the sender; quarantine appears when the rule holds the message. The release flow is the same: check the recipient, release, and create an exception only for a destination that will repeat.')+'</div>'};
+A.v14QRel=id=>{go('purview','Release-QuarantineMessage',{identity:id,releasetoall:'$true'},'Release-QuarantineMessage -Identity "'+id+'" -ReleaseToAll');toast(L('E-mail liberado.','E-mail released.'))};
+A.v14QRelExc=id=>{const y=qL().find(z=>z.id===id);if(!y)return;const x=dlpL().find(p=>p.r===y.r);if(!x)return;const a=(x.exAddr||[]).slice();const to=lc(y.to);if(!a.includes(to))a.push(to);const d=(x.exDom||[]).slice();
+ if(go('purview','Release-QuarantineMessage',{identity:id,releasetoall:'$true'},'',1)&&go('purview','Set-DlpComplianceRule',{identity:x.r,exceptifrecipientdomainis:at(d),exceptifsentto:at(a)},['Release-QuarantineMessage -Identity "'+id+'" -ReleaseToAll',excCmd(x,d,a)],1)){render();toast(L('Liberado e exceção criada.','Released and exception added.'))}};
+
+/* ---- eDiscovery ---- */
+function pDisc(){const l=csAll();
+ const rows=l.map((x,i)=>'<tr><td><b>'+esc(x.n)+'</b><div class="mono muted">'+esc(x.q||'')+'</div></td><td>'+(x.st==='Completed'?pill('ok',L('Concluída','Completed')):pill('mute',L('Não iniciada','Not started')))+'</td><td>'+x.items+'</td><td><div class="v14b">'+(x.st==='Completed'?'':btn('v14DRun',i,L('Iniciar','Start'),'sm pri'))+btn('v14DDel',i,L('Excluir','Delete'),'sm danger')+'</div></td></tr>').join('');
+ return ph('Purview · eDiscovery',L('Busque conteúdo nas caixas de e-mail e nos sites. Útil para achar onde um dado sensível foi parar.','Search content in mailboxes and sites. Useful to find where a sensitive item ended up.'))+eqBox('purview')+
+ sec(L('Nova busca','New search'),'',chips([btn('v14DPre','contrato|contrato',L('Buscar "contrato"','Search "contract"')),btn('v14DPre','cpf|"529.982.247-25"',L('Buscar um CPF','Search for a CPF')),btn('v14DPre','envio|from:ana.ribeiro@'+DOM,L('E-mails da Ana','Ana\'s e-mails'))])+fld(L('Nome da busca','Search name'),'v14dn','',L('ex.: Busca de contratos','e.g. Contract search'))+fld(L('Consulta (palavra ou filtro)','Query (word or filter)'),'v14dq','',L('ex.: contrato','e.g. contract'))+sel(L('Onde buscar','Where to search'),'v14dl',opt('ex',L('Caixas de e-mail (Exchange)','Mailboxes (Exchange)'),1)+opt('sp',L('Sites (SharePoint)','Sites (SharePoint)')))+btn('v14DNew','',L('Criar busca','Create search'),'pri'))+
+ '<div class="card v14s" style="margin-top:16px"><h3>'+L('Buscas','Searches')+'</h3>'+tb([L('Busca','Search'),L('Estado','State'),L('Itens','Items'),L('Ações','Actions')],rows,L('Nenhuma busca ainda.','No searches yet.'))+'</div>'};
+A.v14DPre=a=>{const p=a.split('|');$('v14dn').value=({contrato:L('Busca de contratos','Contract search'),cpf:L('Busca de CPF','CPF search'),envio:L('E-mails da Ana','Ana\'s e-mails')})[p[0]];$('v14dq').value=p.slice(1).join('|')};
+A.v14DNew=()=>{const n=val('v14dn'),qq=val('v14dq'),w=val('v14dl');if(!n||!qq){toast(L('Preencha o nome e a consulta.','Fill in the name and the query.'));return}
+ const loc=w==='sp'?'-SharePointLocation All':'-ExchangeLocation All';const a={name:n,contentmatchquery:qq};a[w==='sp'?'sharepointlocation':'exchangelocation']='All';
+ go('purview','New-ComplianceSearch',a,'New-ComplianceSearch -Name "'+n+'" '+loc+' -ContentMatchQuery "'+qq.replace(/"/g,'`"')+'"');toast(L('Busca criada.','Search created.'))};
+A.v14DRun=i=>{const x=csAll()[+i];if(!x)return;go('purview','Start-ComplianceSearch',{identity:x.n},'Start-ComplianceSearch -Identity "'+x.n+'"');toast(L('Busca concluída.','Search completed.'))};
+A.v14DDel=i=>{const x=csAll()[+i];if(!x)return;go('purview','Remove-ComplianceSearch',{identity:x.n},'Remove-ComplianceSearch -Identity "'+x.n+'" -Confirm:$false')};
+
+/* =================== MENU, ROTAS E TÍTULOS =================== */
+const NV={
+ teams:[['teams/teams','group',()=>L('Equipes e acesso','Teams and access')],['teams/meet','tools',()=>L('Políticas de reunião','Meeting policies')],['teams/ext','tenant',()=>L('Acesso externo','External access')]],
+ purview:[['purview/policies','tenant',()=>L('Políticas de DLP','DLP policies')],['purview/except','tools',()=>L('Exceções da regra','Rule exceptions')],['purview/test','info',()=>L('Testar um e-mail','Test an e-mail')],['purview/quar','user',()=>L('Quarentena','Quarantine')],['purview/ediscovery','list',()=>L('eDiscovery','eDiscovery')]]};
+Object.keys(NV).forEach(k=>{NAVP[k].splice(1,0,...NV[k])});
+const PG={teams:{teams:pTeams,meet:pMeet,ext:pExt},purview:{policies:pPol,except:pExc,test:pTest,quar:pQuar,ediscovery:pDisc}};
+const NAMES={teams:{teams:()=>L('Equipes e acesso','Teams and access'),meet:()=>L('Políticas de reunião','Meeting policies'),ext:()=>L('Acesso externo','External access')},purview:{policies:()=>L('Políticas de DLP','DLP policies'),except:()=>L('Exceções da regra','Rule exceptions'),test:()=>L('Testar um e-mail','Test an e-mail'),quar:()=>L('Quarentena','Quarantine'),ediscovery:()=>L('eDiscovery','eDiscovery')}};
+['teams','purview'].forEach(k=>{const o=V[k];V[k]=function(sub){if(PG[k][sub])return PG[k][sub]();const h=o.apply(this,arguments);if(sub)return h;
+ const links=NV[k].map(n=>'<a class="btn" href="#'+n[0]+'">'+n[2]()+'</a>').join('');
+ return h+'<div class="card" style="margin-top:16px"><h3 style="margin-top:0">'+L('Telas para fazer na mão','Hands-on screens')+'</h3><p class="muted v14p">'+L('Prefere clicar a digitar? Cada tela mostra o comando equivalente.','Prefer clicking to typing? Each screen shows the equivalent command.')+'</p><div class="v14chips">'+links+'</div></div>'}});
+const _r14=render;
+render=function(){_r14.apply(this,arguments);const h=(location.hash||'').slice(1),seg=h.split('/'),k=seg[0];
+ if(PG[k]&&PG[k][seg[1]]){const c=[[k,k==='teams'?'Microsoft Teams':'Microsoft Purview (DLP)'],[h,NAMES[k][seg[1]]()]];$('crumb').innerHTML=crumbs(c)}};
+/* campos de seleção que mudam a regra: aplicar ao escolher */
+document.addEventListener('change',e=>{const t=e.target;if(t&&t.id==='v14xr'){UI.dx=t.value;render()}});
+
+/* estilo */
+const st=document.createElement('style');st.textContent=`
+.v14eq h3,.v14s h3{margin:0 0 6px;font-size:15px}.v14s{margin-top:16px}.v14eq{margin:12px 0 0;background:#f6f8fb}
+.v14p{margin:0 0 10px;font-size:13px}.v14h{font-size:14px;margin:12px 0 8px}
+.v14c{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;border-top:1px solid var(--line);padding:8px 0}.v14c:first-of-type{border-top:0}
+.v14c code{flex:1 1 260px;min-width:0;background:#fff;border:1px solid var(--line);border-radius:6px;padding:6px 8px;color:#1b2430;white-space:pre-wrap;overflow-wrap:anywhere}
+.v14b{display:flex;gap:6px;flex-wrap:wrap}.v14chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.v14g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.v14chk2{display:flex;flex-direction:column;gap:8px;margin:0 0 12px}.v14chk2 label{display:flex;gap:8px;align-items:center;font-size:14px}.v14chk2 input{width:18px;height:18px;flex:none}
+.v14tags{display:flex;gap:8px;flex-wrap:wrap}.v14tag{display:inline-flex;align-items:center;gap:6px;background:#eef3f9;border:1px solid #c9d6e6;border-radius:999px;padding:4px 6px 4px 12px;font-size:13px;font-family:var(--mono)}
+.v14tag button{border:0;background:#fff;border-radius:50%;width:24px;height:24px;cursor:pointer;font-size:16px;line-height:1;color:#a4262c}
+.v14res{margin-top:12px}.v14chk{display:flex;gap:10px;align-items:flex-start;padding:6px 0;font-size:14px}.v14chk>span:last-child{min-width:0;overflow-wrap:anywhere}
+.v14st{flex:none;width:10px;height:10px;border-radius:50%;margin-top:6px;background:#98a2b3}.v14st.block{background:#c0392b}.v14st.override{background:#d9822b}.v14st.except,.v14st.none{background:#2e8b57}.v14st.test,.v14st.audit{background:#2f6fb5}
+.v14dots{display:flex;gap:8px;margin-bottom:6px}.v14dots span{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#eef1f5;color:#4b5565;font-weight:700;font-size:13px}.v14dots span.on{background:#0f6cbd;color:#fff}.v14dots span.done{background:#cfe3f6;color:#0b4d87}
+.v14rev{display:grid;gap:4px;font-size:14px;margin-bottom:6px}
+@media(max-width:560px){.v14b .btn.sm{flex:1 1 auto}}`;document.head.appendChild(st);
+const h0=location.hash||'';if(/^#(teams|purview)\/(teams|meet|ext|policies|except|test|quar|ediscovery)/.test(h0)){try{render()}catch(e){}}
 })();
 </script>
 </body>
