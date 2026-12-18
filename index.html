@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Endpoint Lab v2.12.0 — simulador de gestão de endpoints</title>
+<title>Endpoint Lab v2.13.0 — simulador de gestão de endpoints</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -2513,7 +2513,7 @@ A.dxBulkOk=key=>{
 {const o=subNav;subNav=function(sec,cur){let h=o.apply(this,arguments);if(sec==='devices'&&typeof h==='string'&&h)h+='<a href="#devices/actions" class="'+(cur==='devices/actions'?'on':'')+'">'+IC.audit+'<span>'+L('Ações do dispositivo','Device actions')+'</span></a>';return h}}
 
 /* ---------- Entra ID ---------- */
-const ENAV=[['entra','home',()=>L('Visão geral','Overview')],['entra/users','user',()=>L('Usuários','Users')],['entra/groups','group',()=>L('Grupos','Groups')],['entra/devices','dev',()=>L('Dispositivos','Devices')],['entra/soon/apps','apps',()=>L('Aplicativos empresariais','Enterprise apps')+' ·'+L(' em breve',' soon')],['entra/soon/roles','tenant',()=>L('Funções e administradores','Roles and admins')+' ·'+L(' em breve',' soon')],['entra/soon/ca','def',()=>L('Acesso condicional','Conditional Access')+' ·'+L(' em breve',' soon')],['entra/signins','key',()=>L('Logs de entrada','Sign-in logs')],['entra/audit','audit',()=>L('Logs de auditoria','Audit logs')]];
+const ENAV=[['entra','home',()=>L('Visão geral','Overview')],['entra/users','user',()=>L('Usuários','Users')],['entra/groups','group',()=>L('Grupos','Groups')],['entra/devices','dev',()=>L('Dispositivos','Devices')],['entra/soon/apps','apps',()=>L('Aplicativos empresariais','Enterprise apps')+' ·'+L(' em breve',' soon')],['entra/soon/roles','tenant',()=>L('Funções e administradores','Roles and admins')+' ·'+L(' em breve',' soon')],['entra/soon/ca','def',()=>L('Acesso condicional','Conditional Access')+' ·'+L(' em breve',' soon')],['entra/signins','key',()=>L('Logs de entrada','Sign-in logs')],['entra/audit','audit',()=>L('Logs de auditoria','Audit logs')],['entra/terminal','term',()=>L('Terminal PowerShell (Graph)','PowerShell terminal (Graph)')],['entra/commands','script',()=>L('Comandos (PowerShell)','Commands (PowerShell)')]];
 function entraNav(){
   const h=(location.hash||'#entra').slice(1);
   return ENAV.map(n=>{const on=n[0]==='entra'?h==='entra':(h===n[0]||h.indexOf(n[0]+'/')===0||(n[0]==='entra/users'&&h.indexOf('entra/user/')===0));return '<a href="#'+n[0]+'" class="'+(on?'on':'')+'" title="'+esc(n[2]())+'">'+IC[n[1]]+'<span>'+n[2]()+'</span></a>'}).join('');
@@ -2698,12 +2698,12 @@ render=function(){
     const h=(location.hash||'#entra').slice(1).split('/');const cur=ENAV.find(n=>n[0]==='entra/'+(h[1]==='user'?'users':h[1]));
     let c=[['entra','Entra ID']];if(cur&&h[1])c.push([cur[0],cur[2]().replace(/ ·.*$/,'')]);if(h[1]==='user'){const u=userOf(h[2]);if(u)c.push([location.hash.slice(1),u.name])}
     $('crumb').innerHTML=crumbs(c)}
-  $('ghTtl').innerHTML='Endpoint Lab <small>'+(e?'Entra ID':'Intune')+' · '+L('simulação','simulation')+' · v2.12.0</small>';
+  $('ghTtl').innerHTML='Endpoint Lab <small>'+(e?'Entra ID':'Intune')+' · '+L('simulação','simulation')+' · v2.13.0</small>';
   $('ghTtl').setAttribute('href',e?'#entra':'#home');
   $('ghWho').textContent=ME;
   $('gsIn').placeholder=L('Pesquisar usuários, dispositivos…','Search users, devices…');
   $('wfBtn').setAttribute('aria-label',L('Trocar de portal','Switch portal'));
-  document.title='Endpoint Lab v2.12.0 — '+(e?'Entra ID':'Intune')+' · '+L('simulador de gestão de endpoints','endpoint management simulator');
+  document.title='Endpoint Lab v2.13.0 — '+(e?'Entra ID':'Intune')+' · '+L('simulador de gestão de endpoints','endpoint management simulator');
 };
 
 /* ---------- tema Portal (padrão na primeira abertura da v2) ---------- */
@@ -3092,9 +3092,9 @@ render=function(){
   if(inEntra()){
     // menu do Entra com rotas reais
     const h=(location.hash||'#entra').slice(1);
-    const items=[['entra','home',L('Visão geral','Overview')],['entra/users','user',L('Usuários','Users')],['entra/groups','group',L('Grupos','Groups')],['entra/devices','dev',L('Dispositivos','Devices')],['entra/apps','apps',L('Aplicativos','Applications')],['entra/roles','tenant',L('Funções e administradores','Roles and admins')],['entra/ca','def',L('Acesso condicional','Conditional Access')],['entra/signins','key',L('Logs de entrada','Sign-in logs')],['entra/audit','audit',L('Logs de auditoria','Audit logs')]];
+    const items=[['entra','home',L('Visão geral','Overview')],['entra/users','user',L('Usuários','Users')],['entra/groups','group',L('Grupos','Groups')],['entra/devices','dev',L('Dispositivos','Devices')],['entra/apps','apps',L('Aplicativos','Applications')],['entra/roles','tenant',L('Funções e administradores','Roles and admins')],['entra/ca','def',L('Acesso condicional','Conditional Access')],['entra/signins','key',L('Logs de entrada','Sign-in logs')],['entra/audit','audit',L('Logs de auditoria','Audit logs')],['entra/terminal','term',L('Terminal PowerShell (Graph)','PowerShell terminal (Graph)')],['entra/commands','script',L('Comandos (PowerShell)','Commands (PowerShell)')]];
     $('nav').innerHTML=items.map(n=>{const on=n[0]==='entra'?h==='entra':(h===n[0]||h.indexOf(n[0]+'/')===0||(n[0]==='entra/users'&&h.indexOf('entra/user/')===0)||(n[0]==='entra/apps'&&h.indexOf('entra/app/')===0));return '<a href="#'+n[0]+'" class="'+(on?'on':'')+'" title="'+esc(n[2])+'">'+IC[n[1]]+'<span>'+n[2]+'</span></a>'}).join('');
-    const pp=h.split('/');const names={ca:L('Acesso condicional','Conditional Access'),roles:L('Funções e administradores','Roles and admins'),apps:L('Aplicativos','Applications'),app:L('Aplicativos','Applications')};
+    const pp=h.split('/');const names={terminal:L('Terminal PowerShell (Graph)','PowerShell terminal (Graph)'),commands:L('Comandos (PowerShell)','Commands (PowerShell)'),ca:L('Acesso condicional','Conditional Access'),roles:L('Funções e administradores','Roles and admins'),apps:L('Aplicativos','Applications'),app:L('Aplicativos','Applications')};
     if(names[pp[1]]){const c=[['entra','Entra ID'],[pp[1]==='app'?'entra/apps':'entra/'+pp[1],names[pp[1]]]];if(pp[1]==='app'){const a=S.p3.apps.find(x=>x.id===pp[2]);if(a)c.push([h,a.name])}$('crumb').innerHTML=crumbs(c)}
   }
   if(inAzure()){
@@ -3102,9 +3102,9 @@ render=function(){
     $('nav').innerHTML=ANAV.map(n=>{const on=n[0]==='azure'?h==='azure':h===n[0]||h.indexOf(n[0]+'/')===0;return '<a href="#'+n[0]+'" class="'+(on?'on':'')+'" title="'+esc(n[2]())+'">'+IC[n[1]]+'<span>'+n[2]()+'</span></a>'}).join('');
     $('sub').innerHTML='';$('sub').hidden=true;
     const nm=(ANAV.find(n=>n[0]===h)||[])[2];$('crumb').innerHTML=crumbs([['azure','Azure']].concat(nm&&h!=='azure'?[[h,nm()]]:[]));
-    $('ghTtl').innerHTML='Endpoint Lab <small>Azure · '+L('simulação','simulation')+' · v2.12.0</small>';$('ghTtl').setAttribute('href','#azure');
-    document.title='Endpoint Lab v2.12.0 — Azure · '+L('simulador de gestão de endpoints','endpoint management simulator');
-  }else{$('ghTtl').innerHTML=$('ghTtl').innerHTML.replace('v2.1.0','v2.12.0');document.title=document.title.replace('v2.1.0','v2.12.0')}
+    $('ghTtl').innerHTML='Endpoint Lab <small>Azure · '+L('simulação','simulation')+' · v2.13.0</small>';$('ghTtl').setAttribute('href','#azure');
+    document.title='Endpoint Lab v2.13.0 — Azure · '+L('simulador de gestão de endpoints','endpoint management simulator');
+  }else{$('ghTtl').innerHTML=$('ghTtl').innerHTML.replace('v2.1.0','v2.13.0');document.title=document.title.replace('v2.1.0','v2.13.0')}
   if(!inEntra()&&!inAzure()&&$('nav')&&!$('nav').querySelector('[data-ca]')){
     const x=[['entra/ca','def',L('Acesso condicional','Conditional Access')],['entra','user','Entra ID'],['azure','tenant','Azure']];
     $('nav').insertAdjacentHTML('beforeend','<div style="height:1px;background:var(--line);margin:8px 10px"></div>'+x.map(n=>'<a href="#'+n[0]+'" data-ca="1" title="'+esc(n[2])+'">'+IC[n[1]]+'<span>'+n[2]+'</span></a>').join(''));
@@ -4995,7 +4995,8 @@ const X=id=>document.getElementById(id);
 const DOM=EX.DOM,ME='tec.kalek@'+DOM;
 const TENANT='c0ffee00-1a2b-4c3d-8e9f-0a1b2c3d4e5f',APPID='14d82eec-204b-4c2f-b7e8-296a70dab67e';
 const nm=EX.nm,realUser=EX.realUser;
-const isTerm=()=>/^#(exo|spo)\/terminal/.test(location.hash||'');
+const isTerm=()=>/^#(exo|spo|teams|purview|entra)\/terminal/.test(location.hash||'');
+const svcNow=()=>{const h=location.hash||'';return /^#spo(\/|$)/.test(h)?'spo':/^#teams(\/|$)/.test(h)?'teams':/^#purview(\/|$)/.test(h)?'dlp':/^#entra(\/|$)/.test(h)?'mg':'exo'};
 const lc=s=>String(s==null?'':s).toLowerCase();
 /* conta administrativa fictícia: troca a antiga "admin" também no que já estava salvo no navegador */
 try{(S.audit||[]).forEach(a=>{if(a.who==='admin@'+DOM)a.who=ME});(S.rems||[]).forEach(r=>{if(r.author==='admin@'+DOM)r.author=ME})}catch(e){}
@@ -5631,7 +5632,7 @@ const CH=()=>([
  {pt:'Atribua a licença Microsoft 365 E3 (SPE_E3) à Olívia. Dica: ela só consegue com o escopo User.ReadWrite.All.',en:'Assign the Microsoft 365 E3 (SPE_E3) license to Olívia. Hint: she can only get it with the User.ReadWrite.All scope.',tip:`Connect-MgGraph -Scopes "User.ReadWrite.All" -UseDeviceCode\nSet-MgUserLicense -UserId olivia.santos@${DOM} -AddLicenses @{SkuId="${SKU.E3[1]}"} -RemoveLicenses @()`,ok:()=>U('olivia.santos').lic.includes('E3')}
 ]).concat(EXTRA_CH);
 function chHtml(){
-  const l=CH(),done=l.filter(c=>{try{return c.ok()}catch(e){return false}}).length;
+  const l=CH().filter(c=>window.__PS&&window.__PS.chOk?window.__PS.chOk(c):true),done=l.filter(c=>{try{return c.ok()}catch(e){return false}}).length;
   return '<p class="muted" style="margin:0 0 8px">'+done+' / '+l.length+' '+L('concluídos','done')+'</p><ul class="ex-chk">'+l.map((c,i)=>{let ok=false;try{ok=c.ok()}catch(e){}
     return '<li class="'+(ok?'ok':'')+'"><span class="dot" aria-hidden="true">'+(ok?'✓':'')+'</span><div class="tx">'+esc(L(c.pt,c.en))+'<small><details><summary style="cursor:pointer">'+L('Ver a resposta','Show the answer')+'</summary><code class="ex-cmd">'+esc(c.tip)+'</code></details></small></div></li>'}).join('')+'</ul>';
 }
@@ -5677,7 +5678,7 @@ function addDom(x){const b=X('psLines');if(!b)return;b.insertAdjacentHTML('befor
 function paintTerm(){const b=X('psLines');if(!b)return;b.innerHTML=PS.lines.map(lineHtml).join('');scrollEnd()}
 function scrollEnd(){const t=X('psTerm');if(t)t.scrollTop=t.scrollHeight}
 function paintConn(){const b=X('psConn');if(!b)return;
-  b.innerHTML=(PS.exo?pill('ok','Exchange Online · '+esc(PS.upn||ME)):pill('mute',L('Exchange Online · desconectado','Exchange Online · disconnected')))+(PS.mg?pill('ok','Microsoft Graph · '+PS.scopes.length+' '+L('escopo(s)','scope(s)')):pill('mute',L('Microsoft Graph · desconectado','Microsoft Graph · disconnected')))+(PS.spo?pill('ok','SharePoint Online'):pill('mute',L('SharePoint Online · desconectado','SharePoint Online · disconnected')))+(PS.teams?pill('ok','Teams'):pill('mute',L('Teams · desconectado','Teams · disconnected')))+(PS.ipps?pill('ok','Security & Compliance'):pill('mute',L('Compliance (DLP) · desconectado','Compliance (DLP) · disconnected')))+'<span style="flex:1"></span><button class="btn sm" type="button" data-act="psClear">'+L('Limpar tela','Clear screen')+'</button><button class="btn sm" type="button" data-act="psIns" data-arg="11">'+L('Ajuda','Help')+'</button>'}
+  b.innerHTML=(window.__PS&&window.__PS.connPills?window.__PS.connPills():(PS.exo?pill('ok','Exchange Online · '+esc(PS.upn||ME)):pill('mute',L('Exchange Online · desconectado','Exchange Online · disconnected')))+(PS.mg?pill('ok','Microsoft Graph · '+PS.scopes.length+' '+L('escopo(s)','scope(s)')):pill('mute',L('Microsoft Graph · desconectado','Microsoft Graph · disconnected')))+(PS.spo?pill('ok','SharePoint Online'):pill('mute',L('SharePoint Online · desconectado','SharePoint Online · disconnected')))+(PS.teams?pill('ok','Teams'):pill('mute',L('Teams · desconectado','Teams · disconnected')))+(PS.ipps?pill('ok','Security & Compliance'):pill('mute',L('Compliance (DLP) · desconectado','Compliance (DLP) · disconnected'))))+'<span style="flex:1"></span><button class="btn sm" type="button" data-act="psClear">'+L('Limpar tela','Clear screen')+'</button><button class="btn sm" type="button" data-act="psIns" data-arg="help">'+L('Ajuda','Help')+'</button>'}
 function paintDoc(){const b=X('psDoc');if(b)b.innerHTML=docHtml()}
 function paintCh(){const b=X('psCh');if(b){const open=[...b.querySelectorAll('details')].map(d=>d.open);b.innerHTML=chHtml();b.querySelectorAll('details').forEach((d,i)=>{d.open=!!open[i]})}}
 function page(){
@@ -5711,7 +5712,7 @@ document.addEventListener('keydown',e=>{
 });
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#psTerm');if(t&&!e.target.closest('details,a,button')){const i=X('psIn');if(i&&!getSelection().toString())i.focus()}});
 
-window.__PS={page,PS,runLine,C,def,PSErr,tbl,scal,warn,out,outLines,needScope,guidOf,anyUser,mailUser,DOC,PD,CHIPS,EXTRA_CH,ALIAS,GROUPS,MODS,paintConn,paintCh,paintDoc,lc,isFalse,toBool,PENDING,ME,DOM,TENANT,link:(h,pt,en)=>link(h,pt,en),U};
+window.__PS={page,PS,runLine,C,def,PSErr,tbl,scal,warn,out,outLines,needScope,guidOf,anyUser,mailUser,DOC,PD,CHIPS,EXTRA_CH,ALIAS,GROUPS,MODS,paintConn,paintCh,paintDoc,lc,isFalse,toBool,PENDING,ME,DOM,TENANT,svcNow,link:(h,pt,en)=>link(h,pt,en),U};
 const _r12=render;
 render=function(){_r12.apply(this,arguments);if(isTerm())mount()};
 if(isTerm()){try{render()}catch(e){}}
@@ -5792,8 +5793,8 @@ def('New-SPOSite','spo',{p:['Url','Owner','StorageQuota','Title','Template','Res
   link('#spo/site/'+s.id,'Abrir o novo site no portal','Open the new site in the portal');return null}});
 def('Remove-SPOSite','spo',{p:['Identity'],pos:['Identity'],req:['Identity'],mut:1,
  conf:a=>`Removing site ${trimU(a.identity)}. Continue?`,
- rb:a=>'Restore-SPODeletedSite -Identity '+trimU(a.identity)+'   (no real SharePoint, within 93 days; here the site is removed for good)',
- run(a){const s=siteOr(a.identity),sp=ens();sp.sites=sp.sites.filter(x=>x!==s);sp.links=sp.links.filter(l=>l.site!==s.id);
+ rb:a=>'Restore-SPODeletedSite -Identity '+trimU(a.identity)+'',
+ run(a){const s=siteOr(a.identity),sp=ens();sp.deleted=sp.deleted||[];sp.deleted.push({s,t:Date.now(),lk:sp.links.filter(l=>l.site===s.id)});sp.sites=sp.sites.filter(x=>x!==s);sp.links=sp.links.filter(l=>l.site!==s.id);
   SP.log(L('Site excluído','Site deleted'),sUrl(s),'Remove-SPOSite -Identity '+sUrl(s)+' -Confirm:$false');link('#spo/sites','Ver os sites no portal','See the sites in the portal');return null}});
 def('Get-SPOTenant','spo',{p:[],
  run(){const o=orgDefaults();link('#spo/tenant','Ver as configurações da organização no portal','See the organization settings in the portal');
@@ -5956,7 +5957,7 @@ Object.assign(DOC,{
  'Get-SPOSite':A('Lista os sites ou mostra um site. Com -Identity, mostra todas as propriedades.','Lists the sites or shows one site. With -Identity, shows all properties.',{tip:['Use -Limit All em tenants grandes: por padrão a lista é cortada.','Use -Limit All in big tenants: by default the list is cut off.']}),
  'Set-SPOSite':A('Altera um site: compartilhamento, tipo de link, cota e título. Compartilhamento nunca pode passar do nível da organização.','Changes a site: sharing, link type, quota and title. Sharing can never be above the organization level.',{imp:['Restringir o compartilhamento derruba links que dependiam do nível anterior.','Restricting sharing breaks links that depended on the previous level.'],tip:['A cota é em MB e só aceita mudança com o tenant em ManualMode.','Quota is in MB and only changes when the tenant is in ManualMode.']}),
  'New-SPOSite':A('Cria um site novo (equipe ou comunicação, conforme o -Template).','Creates a new site (team or communication, per -Template).',{imp:['Cria um objeto novo.','Creates a new object.']}),
- 'Remove-SPOSite':A('Exclui um site e os links dele.','Deletes a site and its links.',{imp:['No SharePoint real o site vai para a lixeira por 93 dias; aqui é removido de vez.','In real SharePoint the site goes to the recycle bin for 93 days; here it is removed for good.']}),
+ 'Remove-SPOSite':A('Exclui um site e os links dele. O site vai para a lixeira.','Deletes a site and its links. The site goes to the recycle bin.',{imp:['O site fica 93 dias na lixeira: dá para trazer de volta com Restore-SPODeletedSite.','The site stays 93 days in the recycle bin: you can bring it back with Restore-SPODeletedSite.']}),
  'Get-SPOTenant':A('Mostra as configurações da organização: compartilhamento, domínios externos e armazenamento.','Shows the organization settings: sharing, external domains and storage.'),
  'Set-SPOTenant':A('Altera as configurações da organização: nível de compartilhamento, regra de domínios externos e gerenciamento de cota.','Changes the organization settings: sharing level, external-domain rule and quota management.',{imp:['Restringir o nível reduz os sites mais abertos. Regra de domínios afeta quem de fora consegue abrir os links.','Restricting the level lowers the most open sites. The domain rule affects which outsiders can open links.'],tip:['Para liberar um domínio: modo AllowList e a lista no mesmo comando. A lista é substituída por inteiro.','To allow a domain: AllowList mode and the list in the same command. The list is replaced as a whole.']}),
  'Get-SPOUser':A('Lista quem tem acesso ao site e por qual grupo.','Lists who has access to the site and through which group.'),
@@ -6013,13 +6014,14 @@ const dlp=()=>{if(!S.psx)S.psx={};if(!S.psx.dlp)S.psx.dlp=[
  {n:'Bloqueio de CPF e cartão',mode:'Enable',wl:'Exchange, SharePoint, OneDriveForBusiness, Teams',r:'Bloquear CPF e cartão enviados para fora',pri:0},
  {n:'Contratos confidenciais',mode:'TestWithNotifications',wl:'Exchange, SharePoint, OneDriveForBusiness',r:'Avisar ao compartilhar contratos',pri:1},
  {n:'Dados de saúde',mode:'Disable',wl:'Exchange, Teams',r:'Detectar dados de saúde',pri:2}];return S.psx.dlp};
+P.dlp=dlp;
 P.MODS.ipps={f:'ipps',m:()=>'You must call Connect-IPPSSession before running this cmdlet.',t:()=>L('Dica: conecte com Connect-IPPSSession -UserPrincipalName '+ME,'Tip: connect with Connect-IPPSSession -UserPrincipalName '+ME)};
 P.GROUPS.push(['Security & Compliance (DLP)',['ipps0','ipps']]);
 def('Connect-IPPSSession','ipps0',{p:['UserPrincipalName','ShowBanner'],run(a){PS.ipps=true;if(!isFalse(a.showbanner))P.out('Connected to Security & Compliance as '+(a.userprincipalname||ME)+' (simulated).','info');return null}});
 def('Disconnect-IPPSSession','ipps0',{p:[],run(){PS.ipps=false;return null}});
 def('Get-DlpCompliancePolicy','ipps',{p:['Identity'],pos:['Identity'],run(a){let l=dlp();if(a.identity){l=l.filter(x=>lc(x.n)===lc(a.identity));if(!l.length)throw new PSErr(`Couldn't find object "${a.identity}". Please make sure that it was spelled correctly or specify a different object.`)}
  return tbl(['Name','Mode','Workload','Priority'],l.map(x=>({Name:x.n,Mode:x.mode,Workload:x.wl,Priority:x.pri})))}});
-def('Get-DlpComplianceRule','ipps',{p:['Policy'],run(a){let l=dlp();if(a.policy)l=l.filter(x=>lc(x.n)===lc(a.policy));return tbl(['Name','ParentPolicyName','Mode','Disabled'],l.map(x=>({Name:x.r,ParentPolicyName:x.n,Mode:x.mode,Disabled:x.mode==='Disable'})))}});
+def('Get-DlpComplianceRule','ipps',{p:['Policy'],run(a){let l=dlp().filter(x=>x.r);if(a.policy)l=l.filter(x=>lc(x.n)===lc(a.policy));return tbl(['Name','ParentPolicyName','Mode','Disabled'],l.map(x=>({Name:x.r,ParentPolicyName:x.n,Mode:x.mode,Disabled:x.mode==='Disable'})))}});
 def('Set-DlpCompliancePolicy','ipps',{p:['Identity','Mode'],pos:['Identity'],req:['Identity','Mode'],mut:1,
  rb:a=>P.__dlpprev?`Set-DlpCompliancePolicy -Identity "${a.identity}" -Mode ${P.__dlpprev}`:null,
  run(a){const x=dlp().find(y=>lc(y.n)===lc(a.identity));if(!x)throw new PSErr(`Couldn't find object "${a.identity}". Please make sure that it was spelled correctly or specify a different object.`);
@@ -6048,7 +6050,7 @@ GA.psConn=i=>{const c=CONN[+i];const inp=document.getElementById('psIn');if(!c||
 const connCard=()=>'<div class="card" style="margin-top:16px"><h3 style="margin:0 0 4px;font-size:15px">'+L('Como conectar em cada serviço do Microsoft 365','How to connect to each Microsoft 365 service')+'</h3><p class="muted" style="margin:0 0 10px;font-size:13px">'+L('Passo 1: instalar o módulo (uma vez). Passo 2: conectar com a conta administrativa. Passo 3: provar a conexão antes de alterar qualquer coisa. Aqui a instalação é só de exemplo; clique em Conectar para inserir o comando.','Step 1: install the module (once). Step 2: connect with the admin account. Step 3: prove the connection before changing anything. Installing is just an example here; click Connect to insert the command.')+'</p>'+
  CONN.map((c,i)=>'<div style="border-top:1px solid var(--line);padding:10px 0"><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between"><b>'+esc(c[0])+'</b><button class="btn sm" type="button" data-act="psConn" data-arg="'+i+'">'+L('Conectar','Connect')+'</button></div><div class="muted" style="font-size:12.5px;margin:2px 0 6px">'+esc(L(c[1],c[2]))+'</div><code class="ex-cmd" style="margin:0 0 4px">Install-Module '+esc(c[3])+' -Scope CurrentUser</code><code class="ex-cmd" style="margin:0">'+esc(c[4])+'</code></div>').join('')+
  '<div class="note" style="margin-top:10px">'+L('Prova da conexão: Exchange e Compliance com <code>Get-ConnectionInformation</code> no real (aqui, qualquer Get-). Graph com <code>Get-MgContext</code>. No Windows PowerShell 5.1 com política AllSigned o módulo do Exchange pode ser bloqueado: use o PowerShell 7.','Proof of connection: Exchange and Compliance with <code>Get-ConnectionInformation</code> in real life (here, any Get- cmdlet). Graph with <code>Get-MgContext</code>. In Windows PowerShell 5.1 with an AllSigned policy the Exchange module may be blocked: use PowerShell 7.')+'</div></div>';
-{const op=P.page;const np=function(){const h=op();const mk='</div></div><div><div class="card" style="margin-bottom:16px">';const i=h.indexOf(mk);if(i<0)return h+connCard();return h.slice(0,i)+'</div>'+connCard()+h.slice(i+6)};window.__PS.page=np}
+/* v2.13: o cartão "Como conectar" agora é montado por serviço (v2.13) */
 
 /* ---------- catálogo de comandos úteis (páginas "Comandos (PowerShell)") ---------- */
 const D=DOM,H=HOST+'/sites/project-apollo',E3='05e9a617-0261-4cee-bb44-138d3ef5d965';
@@ -6146,7 +6148,7 @@ const CAT=[
   ['Contar resultados','Count results','Get-Mailbox | Measure-Object'],
   ['Ordenar e escolher colunas','Sort and choose columns','Get-MgUser | Sort-Object DisplayName | Select-Object DisplayName,UserPrincipalName']]]
 ];
-const CAT_FLAT=[];CAT.forEach(g=>g[2].forEach(c=>CAT_FLAT.push(c)));
+const CAT_FLAT=[];CAT.forEach(g=>g[2].forEach(c=>CAT_FLAT.push(c)));P.CAT=CAT;
 let _ci=0;
 const catHtml=()=>{_ci=0;return '<div style="margin-top:22px"><h2 style="font-size:17px;margin:0 0 4px">'+L('Comandos úteis (clique para usar)','Useful commands (click to use)')+'</h2><p class="muted" style="margin:0 0 10px;font-size:13px">'+L('Os mais usados na administração do Microsoft 365. “Abrir no terminal” coloca o comando na linha do terminal simulado e é só apertar Enter. Troque os nomes pelos que quiser.','The most used in Microsoft 365 administration. “Open in terminal” puts the command on the simulated terminal line and you only press Enter. Replace the names with any you like.')+'</p>'+
  '<div class="field" style="max-width:420px;margin-bottom:10px"><label for="psCatQ">'+L('Filtrar comandos','Filter commands')+'</label><input id="psCatQ" type="search" data-input="psCat" placeholder="'+esc(L('ex.: licença, grupo, domínio','e.g. license, group, domain'))+'"></div>'+
@@ -6154,11 +6156,580 @@ const catHtml=()=>{_ci=0;return '<div style="margin-top:22px"><h2 style="font-si
 GA.psOpen=i=>{const c=CAT_FLAT[+i];if(!c)return;UI.psPre=c[2];location.hash=/^#spo/.test(location.hash||'')?'#spo/terminal':'#exo/terminal'};
 GA.psCopy=i=>{const c=CAT_FLAT[+i];if(!c)return;try{navigator.clipboard.writeText(c[2]).then(()=>toast(L('Comando copiado.','Command copied.')),()=>toast(L('Não consegui copiar. Selecione o texto.','Could not copy. Select the text.')))}catch(e){toast(L('Não consegui copiar. Selecione o texto.','Could not copy. Select the text.'))}};
 IN.psCat=v=>{const q=lc(v).trim();document.querySelectorAll('.pc-g').forEach(g=>{let n=0;g.querySelectorAll('.pc-row').forEach(r=>{const hit=!q||r.getAttribute('data-q').includes(q);r.hidden=!hit;if(hit)n++});g.hidden=!n;if(q&&n)g.open=true})};
-['exo','spo'].forEach(k=>{const o=V[k];V[k]=function(sub){const h=o.apply(this,arguments);return sub==='history'?h+catHtml():h}});
-{const _rp=render;render=function(){_rp.apply(this,arguments);if(UI.psPre&&/^#(exo|spo)\/terminal/.test(location.hash||'')){const i=document.getElementById('psIn');if(i){i.value=UI.psPre;UI.psPre=null;i.focus();i.setSelectionRange(i.value.length,i.value.length)}}}}
+/* v2.13: o catálogo agora é montado por serviço (v2.13) */
+{const _rp=render;render=function(){_rp.apply(this,arguments);if(UI.psPre&&/^#(exo|spo|teams|purview|entra)\/terminal/.test(location.hash||'')){const i=document.getElementById('psIn');if(i){i.value=UI.psPre;UI.psPre=null;i.focus();i.setSelectionRange(i.value.length,i.value.length)}}}}
 if(/^#(exo|spo)\//.test(location.hash||'')){try{render()}catch(e){}}
 })();
 
+</script>
+<script>
+/* ===== v2.13 · Terminal por portal: Exchange, SharePoint, Teams, Purview (DLP) e Entra (Graph) =====
+   Cada portal tem o próprio terminal, com botões e catálogo só dos comandos dele (o módulo certo, conectado primeiro).
+   Portais novos: Microsoft Teams e Microsoft Purview (DLP). Dados fictícios (labcorp.example). */
+(function(){
+'use strict';
+const P=window.__PS,SP=window.__SPO,EX=window.__EXO;if(!P||!SP||!EX)return;
+const {def,PSErr,tbl,warn,DOC,PD,PS,lc,isFalse,ME,DOM,anyUser,mailUser,guidOf,C,EXTRA_CH,ALIAS}=P;
+const VER='v2.13.0',D=DOM,HOST=SP.HOST,ADMIN='https://labcorp-admin.sharepoint.example',APOLLO=HOST+'/sites/project-apollo';
+const X=id=>document.getElementById(id);
+const svcNow=P.svcNow;
+const PATH={exo:'exo',spo:'spo',teams:'teams',dlp:'purview',mg:'entra'};
+const SVCNAME={exo:'Exchange Online',spo:'SharePoint Online',teams:'Microsoft Teams',dlp:'Microsoft Purview (DLP)',mg:'Microsoft Graph · Entra ID'};
+const R=v=>typeof v==='function'?v():v;
+const px=()=>{if(!S.psx)S.psx={};return S.psx};
+const notFound=id=>new PSErr(`|Microsoft.Exchange.Configuration.Tasks.ManagementObjectNotFoundException|The operation couldn't be performed because object '${id}' couldn't be found on 'LABEXO01.${D}'.`);
+const badVal=(p,v,list)=>new PSErr(`Cannot validate argument on parameter '${p}'. The argument "${v}" does not belong to the set "${list}" specified by the ValidateSet attribute.`);
+const A2=(pt,en,x)=>Object.assign({d:[pt,en]},x||{});
+const hsh=s=>{let h=7;String(s).split('').forEach(c=>{h=(h*31+c.charCodeAt(0))>>>0});return h};
+const fmtDT=t=>new Date(t).toLocaleString('en-US');
+const save2=()=>{try{save()}catch(e){}};
+
+/* ---------- qual serviço um comando pertence ---------- */
+const svcOfCmd=t=>{const m=String(R(t)||'').match(/[A-Za-z]+-[A-Za-z0-9]+/);if(!m)return'exo';const d=C[lc(m[0])];if(!d)return'exo';
+  const k=d.mod.replace(/0$/,'');return k==='ipps'?'dlp':k==='core'?'all':k};
+P.svcOfCmd=svcOfCmd;
+P.chOk=c=>{const s=svcOfCmd(c.tip);return s==='all'||s===svcNow()};
+P.connPills=()=>{const s=svcNow();
+  if(s==='exo')return PS.exo?pill('ok','Exchange Online · '+esc(PS.upn||ME)):pill('mute',L('Exchange Online · desconectado','Exchange Online · disconnected'));
+  if(s==='mg')return PS.mg?pill('ok','Microsoft Graph · '+PS.scopes.length+' '+L('escopo(s)','scope(s)')):pill('mute',L('Microsoft Graph · desconectado','Microsoft Graph · disconnected'));
+  if(s==='spo')return PS.spo?pill('ok','SharePoint Online'):pill('mute',L('SharePoint Online · desconectado','SharePoint Online · disconnected'));
+  if(s==='teams')return PS.teams?pill('ok','Microsoft Teams'):pill('mute',L('Teams · desconectado','Teams · disconnected'));
+  return PS.ipps?pill('ok','Security & Compliance'):pill('mute',L('Compliance (DLP) · desconectado','Compliance (DLP) · disconnected'))};
+
+/* ======================================================================
+   NOVOS COMANDOS
+   ====================================================================== */
+Object.assign(PD,{
+ autoreplystate:['Disabled (desligada), Enabled (ligada) ou Scheduled (só entre as datas).','Disabled (off), Enabled (on) or Scheduled (only between the dates).'],
+ internalmessage:['Texto enviado a quem é da organização.','Text sent to people inside the organization.'],
+ externalmessage:['Texto enviado a quem é de fora.','Text sent to people outside.'],
+ externalaudience:['Quem de fora recebe: None, Known (contatos) ou All.','Who outside receives it: None, Known (contacts) or All.'],
+ senderaddress:['Endereço de quem enviou.','Address of the sender.'],
+ recipientaddress:['Endereço de quem recebeu.','Address of the recipient.'],
+ startdate:['Início do período (data e hora).','Start of the period (date and time).'],
+ enddate:['Fim do período (data e hora).','End of the period (date and time).'],
+ status:['Resultado da entrega: Delivered, Failed, Pending, Quarantined, FilteredAsSpam ou Expanded.','Delivery result: Delivered, Failed, Pending, Quarantined, FilteredAsSpam or Expanded.'],
+ displayname:['Nome de exibição da equipe.','Display name of the team.'],
+ policyname:['Nome da política (ex.: Tag:RestrictedAnonymousAccess).','Policy name (e.g. Tag:RestrictedAnonymousAccess).'],
+ allowcloudrecording:['$false impede gravar reuniões na nuvem.','$false stops recording meetings in the cloud.'],
+ allowtranscription:['$false impede a transcrição das reuniões.','$false stops meeting transcription.'],
+ autoadmittedusers:['Quem entra direto na reunião, sem esperar no lobby.','Who joins the meeting directly, without waiting in the lobby.'],
+ allowanonymoususerstojoinmeeting:['$false impede que quem não tem conta entre na reunião.','$false stops people without an account from joining the meeting.'],
+ allowuserdeletemessage:['$false impede o usuário de apagar as próprias mensagens.','$false stops users from deleting their own messages.'],
+ allowguestuser:['$false desliga o acesso de convidados no Teams.','$false turns guest access off in Teams.'],
+ role:['Papel na equipe: Member ou Owner.','Role in the team: Member or Owner.'],
+ exchangelocation:['Onde a política vale no e-mail: All ou uma lista de caixas.','Where the policy applies in email: All or a list of mailboxes.'],
+ sharepointlocation:['Onde a política vale nos sites do SharePoint: All ou uma lista.','Where the policy applies in SharePoint sites: All or a list.'],
+ onedrivelocation:['Onde a política vale no OneDrive: All ou uma lista.','Where the policy applies in OneDrive: All or a list.'],
+ teamslocation:['Onde a política vale no Teams: All ou uma lista.','Where the policy applies in Teams: All or a list.'],
+ contentcontainssensitiveinformation:['O que a regra detecta: @{Name="Brazil CPF Number"; minCount="1"}. Veja os nomes com Get-DlpSensitiveInformationType.','What the rule detects: @{Name="Brazil CPF Number"; minCount="1"}. See the names with Get-DlpSensitiveInformationType.'],
+ blockaccess:['$true bloqueia o envio ou o compartilhamento quando a regra detecta.','$true blocks sending or sharing when the rule detects a match.'],
+ contentmatchquery:['Palavras ou consulta da busca (ex.: contrato).','Words or search query (e.g. contract).']
+});
+
+/* ---------- conexão (prova) ---------- */
+def('Get-ConnectionInformation','exo0',{p:[],run(){
+  const rows=[];if(PS.exo)rows.push({Name:'ExchangeOnline_'+(hsh('exo'+ME)%9000+1000),UserPrincipalName:PS.upn||ME,State:'Connected',TokenStatus:'Active'});
+  if(PS.ipps)rows.push({Name:'ExchangeOnline_'+(hsh('ipps'+ME)%9000+1000),UserPrincipalName:ME,State:'Connected',TokenStatus:'Active'});
+  if(!rows.length)return null;return tbl(['Name','UserPrincipalName','State','TokenStatus'],rows)}});
+DOC['Get-ConnectionInformation']=A2('Mostra as sessões abertas do Exchange Online e do Compliance. Se não mostrar nada, você ainda não conectou.','Shows the open Exchange Online and Compliance sessions. If it shows nothing, you have not connected yet.');
+
+/* ---------- Exchange: estatística, calendário, resposta automática, rastreio ---------- */
+const mbxFind=s=>{const k=lc(String(s||'').trim());return EX.ens().mbx.find(m=>lc(EX.mSmtp(m))===k||lc(EX.mSmtp(m).split('@')[0])===k||lc(EX.mName(m))===k)||null};
+const mailboxOr=s=>{const m=mbxFind(s);if(m)return{name:EX.mName(m),smtp:EX.mSmtp(m),shared:true};const u=mailUser(s);if(u)return{name:u.name,smtp:u.upn,shared:false};throw notFound(s)};
+def('Get-MailboxStatistics','exo',{p:['Identity'],pos:['Identity'],req:['Identity'],
+ run(a){const m=mailboxOr(a.identity),h=hsh(m.smtp);const n=300+h%9000,mb=(40+h%1800)/10;
+  return tbl(['DisplayName','ItemCount','TotalItemSize','LastLogonTime'],[{DisplayName:m.name,ItemCount:n,TotalItemSize:mb.toFixed(1)+' MB ('+Math.round(mb*1048576).toLocaleString('en-US')+' bytes)',LastLogonTime:fmtDT(Date.now()-(h%48+1)*3600000)}])}});
+DOC['Get-MailboxStatistics']=A2('Mostra o tamanho e a quantidade de itens de uma caixa e o último acesso. Serve para achar caixa cheia ou sem uso.','Shows a mailbox size, item count and last logon. Useful to find full or unused mailboxes.');
+
+const fpAll=()=>{const x=px();if(!x.fp)x.fp={};return x.fp};
+const fpSplit=id=>{const m=String(id||'').match(/^(.+?):[\\/]+(.+)$/);if(!m)throw new PSErr(`The identity "${id}" must be like user@${D}:\\Calendar (mailbox, colon and folder name).`);return{mb:mailboxOr(m[1]),folder:m[2].replace(/^[\\/]+/,'')}};
+const fpKey=f=>lc(f.mb.smtp)+'|'+lc(f.folder);
+const fpRows=f=>{const all=fpAll(),k=fpKey(f);if(!all[k])all[k]=[{u:'Default',r:lc(f.folder)==='calendar'?'AvailabilityOnly':'None'},{u:'Anonymous',r:'None'}];return all[k]};
+const FPR='Owner, PublishingEditor, Editor, PublishingAuthor, Author, NonEditingAuthor, Reviewer, Contributor, AvailabilityOnly, LimitedDetails, None';
+const fpRight=v=>{const r=FPR.split(', ').find(x=>lc(x)===lc(v));if(!r)throw badVal('AccessRights',v,FPR);return r};
+def('Get-MailboxFolderPermission','exo',{p:['Identity','User'],pos:['Identity'],req:['Identity'],
+ run(a){const f=fpSplit(a.identity);let l=fpRows(f);if(a.user){const k=lc(a.user);l=l.filter(x=>lc(x.u)===k||lc(x.u.split('@')[0])===k);if(!l.length)throw new PSErr(`|Microsoft.Exchange.Configuration.Tasks.UserNotFoundInPermissionEntryException|There is no existing permission entry found for user: ${a.user}.`)}
+  return tbl(['FolderName','User','AccessRights'],l.map(x=>({FolderName:f.folder,User:x.u,AccessRights:[x.r]})))}});
+def('Add-MailboxFolderPermission','exo',{p:['Identity','User','AccessRights'],pos:['Identity'],req:['Identity','User','AccessRights'],mut:1,
+ rb:a=>`Remove-MailboxFolderPermission -Identity ${a.identity} -User ${a.user} -Confirm:$false`,
+ run(a){const f=fpSplit(a.identity),u=mailUser(a.user);if(!u)throw new PSErr(`|Microsoft.Exchange.Configuration.Tasks.ManagementObjectNotFoundException|The operation couldn't be performed because object '${a.user}' couldn't be found on 'LABEXO01.${D}'.`);
+  const r=fpRight(a.accessrights),l=fpRows(f);
+  if(l.some(x=>lc(x.u)===lc(u.upn)))throw new PSErr(`|Microsoft.Exchange.Configuration.Tasks.UserAlreadyExistsInPermissionEntryException|The specified user "${u.upn}" already has permissions. Use Set-MailboxFolderPermission instead.`);
+  l.push({u:u.upn,r});SP.log(L('Permissão de pasta concedida','Folder permission granted'),f.mb.smtp+':\\'+f.folder+' → '+u.upn+' ('+r+')','Add-MailboxFolderPermission -Identity '+f.mb.smtp+':\\'+f.folder+' -User '+u.upn+' -AccessRights '+r);save2();
+  return tbl(['FolderName','User','AccessRights'],[{FolderName:f.folder,User:u.upn,AccessRights:[r]}])}});
+def('Remove-MailboxFolderPermission','exo',{p:['Identity','User'],pos:['Identity'],req:['Identity','User'],mut:1,
+ conf:a=>`Remove all permissions of "${a.user}" on folder "${a.identity}".`,
+ rb:a=>`Add-MailboxFolderPermission -Identity ${a.identity} -User ${a.user} -AccessRights Reviewer`,
+ run(a){const f=fpSplit(a.identity),l=fpRows(f),k=lc(a.user),i=l.findIndex(x=>lc(x.u)===k||lc(x.u.split('@')[0])===k);
+  if(i<0||/^(default|anonymous)$/i.test(l[i].u))throw new PSErr(`|Microsoft.Exchange.Configuration.Tasks.UserNotFoundInPermissionEntryException|There is no existing permission entry found for user: ${a.user}.`);
+  const u=l.splice(i,1)[0];SP.log(L('Permissão de pasta removida','Folder permission removed'),f.mb.smtp+':\\'+f.folder+' → '+u.u,'Remove-MailboxFolderPermission -Identity '+f.mb.smtp+':\\'+f.folder+' -User '+u.u+' -Confirm:$false');save2();return null}});
+DOC['Get-MailboxFolderPermission']=A2('Mostra quem tem acesso a uma pasta da caixa (por exemplo o Calendário) e com qual nível.','Shows who has access to a mailbox folder (for example the Calendar) and at what level.',{tip:['O Identity tem o formato caixa:\\Pasta, por exemplo hr-helpdesk@labcorp.example:\\Calendar.','The Identity has the form mailbox:\\Folder, for example hr-helpdesk@labcorp.example:\\Calendar.']});
+DOC['Add-MailboxFolderPermission']=A2('Dá a um usuário acesso a uma pasta da caixa (Reviewer lê, Editor edita, Owner controla).','Gives a user access to a mailbox folder (Reviewer reads, Editor edits, Owner controls).',{imp:['O usuário passa a ver (ou editar) a pasta. Não dá acesso ao resto da caixa.','The user can see (or edit) the folder. It does not give access to the rest of the mailbox.']});
+DOC['Remove-MailboxFolderPermission']=A2('Tira o acesso de um usuário a uma pasta da caixa.','Removes a user\'s access to a mailbox folder.',{imp:['O usuário perde o acesso à pasta.','The user loses access to the folder.']});
+
+const arAll=()=>{const x=px();if(!x.ar)x.ar={};return x.ar};
+const arOf=s=>{const m=mailboxOr(s),all=arAll();if(!all[lc(m.smtp)])all[lc(m.smtp)]={st:'Disabled',im:'',em:'',aud:'None'};return{m,o:all[lc(m.smtp)]}};
+def('Get-MailboxAutoReplyConfiguration','exo',{p:['Identity'],pos:['Identity'],req:['Identity'],
+ run(a){const {m,o}=arOf(a.identity);return tbl(['Identity','AutoReplyState','ExternalAudience','InternalMessage','ExternalMessage'],[{Identity:m.name,AutoReplyState:o.st,ExternalAudience:o.aud,InternalMessage:o.im,ExternalMessage:o.em}],'list')}});
+def('Set-MailboxAutoReplyConfiguration','exo',{p:['Identity','AutoReplyState','InternalMessage','ExternalMessage','ExternalAudience'],pos:['Identity'],req:['Identity'],mut:1,
+ rb:a=>`Set-MailboxAutoReplyConfiguration -Identity ${a.identity} -AutoReplyState ${P.__arprev||'Disabled'}`,
+ run(a){const {m,o}=arOf(a.identity);P.__arprev=o.st;
+  if(a.autoreplystate!==undefined){const s=['Disabled','Enabled','Scheduled'].find(x=>lc(x)===lc(a.autoreplystate));if(!s)throw badVal('AutoReplyState',a.autoreplystate,'Disabled, Enabled, Scheduled');o.st=s}
+  if(a.externalaudience!==undefined){const s=['None','Known','All'].find(x=>lc(x)===lc(a.externalaudience));if(!s)throw badVal('ExternalAudience',a.externalaudience,'None, Known, All');o.aud=s}
+  if(a.internalmessage!==undefined)o.im=String(a.internalmessage);if(a.externalmessage!==undefined)o.em=String(a.externalmessage);
+  SP.log(L('Resposta automática alterada','Automatic reply changed'),m.smtp+' → '+o.st,'Set-MailboxAutoReplyConfiguration -Identity '+m.smtp+' -AutoReplyState '+o.st);save2();return null}});
+DOC['Get-MailboxAutoReplyConfiguration']=A2('Mostra a resposta automática (fora do escritório) de uma caixa.','Shows the automatic reply (out of office) of a mailbox.');
+DOC['Set-MailboxAutoReplyConfiguration']=A2('Liga, desliga ou programa a resposta automática de uma caixa e define os textos.','Turns a mailbox automatic reply on, off or scheduled and sets the texts.',{imp:['Quem escrever para a caixa passa a receber a resposta.','Anyone who writes to the mailbox starts to receive the reply.']});
+
+const TRACE=()=>[
+ [35,'ana.ribeiro','diego.souza',L('Proposta comercial v3','Commercial proposal v3'),'Delivered',182400],
+ [80,'diego.souza','hr-helpdesk',L('Dúvida sobre férias','Question about vacation'),'Delivered',24100],
+ [140,'carla.mendes','olivia.santos',L('Relatório mensal','Monthly report'),'Delivered',311000],
+ [210,'newsletter@promo-news.example','olivia.santos',L('Ganhe 90% de desconto','Win a 90% discount'),'FilteredAsSpam',55200],
+ [390,'olivia.santos','parceiro@partner.example',L('Contrato assinado','Signed contract'),'Delivered',902100],
+ [520,'lucas.martins','all-staff',L('Aviso de manutenção','Maintenance notice'),'Expanded',41200],
+ [800,'ana.ribeiro','cliente@outlook.example',L('Orçamento','Quote'),'Failed',33300],
+ [1300,'financeiro@bank-alert.example','diego.souza',L('Atualize seus dados','Update your details'),'Quarantined',20100]];
+const addrOf=s=>/@/.test(s)?s:s+'@'+D;
+def('Get-MessageTrace','exo',{p:['SenderAddress','RecipientAddress','StartDate','EndDate','Status'],
+ run(a){let l=TRACE().map(r=>({t:Date.now()-r[0]*60000,s:addrOf(r[1]),r:addrOf(r[2]),sub:r[3],st:r[4],sz:r[5]}));
+  if(a.senderaddress)l=l.filter(x=>lc(x.s)===lc(a.senderaddress));
+  if(a.recipientaddress)l=l.filter(x=>lc(x.r)===lc(a.recipientaddress));
+  if(a.status){const s=['Delivered','Expanded','Failed','FilteredAsSpam','GettingStatus','Pending','Quarantined'].find(x=>lc(x)===lc(a.status));if(!s)throw badVal('Status',a.status,'Delivered, Expanded, Failed, FilteredAsSpam, GettingStatus, Pending, Quarantined');l=l.filter(x=>x.st===s)}
+  ['startdate','enddate'].forEach(k=>{if(a[k]!==undefined&&isNaN(Date.parse(a[k])))throw new PSErr(`Cannot convert value "${a[k]}" to type "System.DateTime". Use a date like 2026-12-18.`)});
+  if(a.startdate)l=l.filter(x=>x.t>=Date.parse(a.startdate));if(a.enddate)l=l.filter(x=>x.t<=Date.parse(a.enddate));
+  PS.flags.mtrace=true;
+  if(!l.length)return null;
+  return tbl(['Received','SenderAddress','RecipientAddress','Subject','Status','Size'],l.map(x=>({Received:fmtDT(x.t),SenderAddress:x.s,RecipientAddress:x.r,Subject:x.sub,Status:x.st,Size:x.sz})))}});
+DOC['Get-MessageTrace']=A2('Rastreia as mensagens das últimas 48 horas: quem enviou, quem recebeu e o que aconteceu (entregue, spam, quarentena, falha).','Traces the messages of the last 48 hours: who sent, who received and what happened (delivered, spam, quarantine, failed).',{tip:['Para mensagens mais antigas (até 90 dias) o real usa Start-HistoricalSearch.','For older messages (up to 90 days) the real service uses Start-HistoricalSearch.']});
+
+/* ---------- SharePoint: lixeira de sites ---------- */
+def('Get-SPODeletedSite','spo',{p:['Identity'],pos:['Identity'],
+ run(a){const sp=SP.ens();let l=sp.deleted||[];if(a.identity){const k=lc(String(a.identity).replace(/\/+$/,''));l=l.filter(x=>lc(SP.sUrl(x.s))===k);if(!l.length)throw new PSErr(`Cannot get deleted site ${a.identity}.`)}
+  if(!l.length)return null;
+  return tbl(['Url','Status','DeletionTime','DaysRemaining'],l.map(x=>({Url:SP.sUrl(x.s),Status:'Recycled',DeletionTime:fmtDT(x.t),DaysRemaining:Math.max(0,93-Math.floor((Date.now()-x.t)/864e5))})))}});
+def('Restore-SPODeletedSite','spo',{p:['Identity'],pos:['Identity'],req:['Identity'],mut:1,
+ rb:a=>'Remove-SPOSite -Identity '+String(a.identity).replace(/\/+$/,'')+' -Confirm:$false',
+ run(a){const sp=SP.ens(),k=lc(String(a.identity).replace(/\/+$/,'')),i=(sp.deleted||[]).findIndex(x=>lc(SP.sUrl(x.s))===k);
+  if(i<0)throw new PSErr(`Restore-SPODeletedSite: Cannot find the deleted site ${a.identity}. Check Get-SPODeletedSite.`);
+  const x=sp.deleted.splice(i,1)[0];sp.sites.push(x.s);(x.lk||[]).forEach(l=>sp.links.push(l));PS.flags.spoRestore=true;
+  SP.log(L('Site restaurado','Site restored'),SP.sUrl(x.s),'Restore-SPODeletedSite -Identity '+SP.sUrl(x.s));
+  P.link('#spo/sites','Ver os sites no portal','See the sites in the portal');save2();return null}});
+DOC['Get-SPODeletedSite']=A2('Lista os sites que foram excluídos e ainda estão na lixeira (93 dias para restaurar).','Lists the sites that were deleted and are still in the recycle bin (93 days to restore).');
+DOC['Restore-SPODeletedSite']=A2('Traz de volta um site que está na lixeira, com os links de compartilhamento dele.','Brings back a site from the recycle bin, with its sharing links.',{imp:['O site volta a abrir no mesmo endereço.','The site opens again at the same address.']});
+
+/* ---------- Teams: equipes, membros, políticas ---------- */
+const teamGroups=()=>EX.ens().grp.filter(g=>g.type==='m365');
+const teamOf=s=>{const k=lc(String(s||'').trim());return teamGroups().find(g=>lc(g.smtp)===k||lc(g.smtp.split('@')[0])===k||lc(EX.nm(g.name))===k||lc(guidOf('grp-'+g.id))===k)||null};
+const teamOr=s=>{const g=teamOf(s);if(!g)throw new PSErr(`Get-Team: Team with GroupId '${s}' was not found. (simulated)`);return g};
+def('Get-Team','teams',{p:['GroupId','DisplayName'],
+ run(a){let l=teamGroups();if(a.groupid)l=[teamOr(a.groupid)];if(a.displayname){const k=lc(a.displayname);l=l.filter(g=>lc(EX.nm(g.name)).includes(k.replace(/\*/g,'')))}
+  return tbl(['GroupId','DisplayName','Visibility','Archived','MailNickName'],l.map(g=>({GroupId:guidOf('grp-'+g.id),DisplayName:EX.nm(g.name),Visibility:'Private',Archived:false,MailNickName:g.smtp.split('@')[0]})))}});
+const roleRows=g=>{const o=(g.owners||[]).filter(id=>EX.uOf(id)),m=(g.mem||[]).filter(id=>EX.uOf(id)&&!o.includes(id));
+  return o.map(id=>({id,r:'owner'})).concat(m.map(id=>({id,r:'member'})))};
+def('Get-TeamUser','teams',{p:['GroupId','Role'],req:['GroupId'],pos:['GroupId'],
+ run(a){const g=teamOr(a.groupid);let l=roleRows(g);if(a.role){const r=lc(a.role);if(!/^(owner|member)$/.test(r))throw badVal('Role',a.role,'Member, Owner, Guest');l=l.filter(x=>x.r===r)}
+  return tbl(['UserId','User','Name','Role'],l.map(x=>{const u=EX.uOf(x.id);return{UserId:guidOf(u.id),User:u.upn,Name:u.name,Role:x.r}}))}});
+const tuMut=add=>function(a){const g=teamOr(a.groupid),u=mailUser(a.user);if(!u)throw new PSErr(`Couldn't find user "${a.user}". Check the address. (simulated)`);
+  const own=lc(a.role||'member')==='owner';if(a.role&&!/^(owner|member)$/i.test(a.role))throw badVal('Role',a.role,'Member, Owner');
+  if(!EX.memSet(g,own,u.id,add))throw new PSErr(add?`User ${u.upn} is already in the team.`:`User ${u.upn} is not in the team.`);
+  if(!add&&own)return null;return null};
+def('Add-TeamUser','teams',{p:['GroupId','User','Role'],req:['GroupId','User'],mut:1,
+ rb:a=>`Remove-TeamUser -GroupId ${a.groupid} -User ${a.user}${a.role?' -Role '+a.role:''}`,run:tuMut(true)});
+def('Remove-TeamUser','teams',{p:['GroupId','User','Role'],req:['GroupId','User'],mut:1,
+ rb:a=>`Add-TeamUser -GroupId ${a.groupid} -User ${a.user}${a.role?' -Role '+a.role:''}`,run:tuMut(false)});
+
+const TM_DEF=[
+ {id:'Global',rec:true,tr:false,aa:'EveryoneInCompany',an:true},
+ {id:'Tag:AllOn',rec:true,tr:true,aa:'Everyone',an:true},
+ {id:'Tag:RestrictedAnonymousAccess',rec:true,tr:false,aa:'EveryoneInCompany',an:false},
+ {id:'Tag:RestrictedAnonymousNoRecording',rec:false,tr:false,aa:'EveryoneInCompany',an:false}];
+const tmAll=()=>{const x=px();if(!x.tm)x.tm=JSON.parse(JSON.stringify(TM_DEF));if(!x.tmAsg)x.tmAsg={};return x.tm};
+const tmOf=s=>{const k=lc(String(s||'').replace(/^tag:/i,''));return tmAll().find(p=>lc(p.id.replace(/^Tag:/,''))===k)||null};
+const tmOr=s=>{const p=tmOf(s);if(!p)throw new PSErr(`Management object '${s}' was not found. Check Get-CsTeamsMeetingPolicy. (simulated)`);return p};
+const AAV='EveryoneInCompany, EveryoneInSameAndFederatedCompany, EveryoneInCompanyExcludingGuests, OrganizerOnly, InvitedUsers, Everyone';
+def('Get-CsTeamsMeetingPolicy','teams',{p:['Identity'],pos:['Identity'],
+ run(a){const l=a.identity?[tmOr(a.identity)]:tmAll();return tbl(['Identity','AllowCloudRecording','AllowTranscription','AutoAdmittedUsers','AllowAnonymousUsersToJoinMeeting'],l.map(p=>({Identity:p.id,AllowCloudRecording:p.rec,AllowTranscription:p.tr,AutoAdmittedUsers:p.aa,AllowAnonymousUsersToJoinMeeting:p.an})))}});
+def('Set-CsTeamsMeetingPolicy','teams',{p:['Identity','AllowCloudRecording','AllowTranscription','AutoAdmittedUsers','AllowAnonymousUsersToJoinMeeting'],pos:['Identity'],mut:1,
+ rb:a=>{const o=P.__tmprev;if(!o)return null;const parts=[];if(a.allowcloudrecording!==undefined)parts.push('-AllowCloudRecording $'+o.rec);if(a.allowtranscription!==undefined)parts.push('-AllowTranscription $'+o.tr);if(a.autoadmittedusers!==undefined)parts.push('-AutoAdmittedUsers '+o.aa);if(a.allowanonymoususerstojoinmeeting!==undefined)parts.push('-AllowAnonymousUsersToJoinMeeting $'+o.an);return `Set-CsTeamsMeetingPolicy -Identity ${a.identity||'Global'} ${parts.join(' ')}`},
+ run(a){const p=tmOr(a.identity||'Global');P.__tmprev={rec:p.rec,tr:p.tr,aa:p.aa,an:p.an};
+  if(a.allowcloudrecording!==undefined)p.rec=!isFalse(a.allowcloudrecording);if(a.allowtranscription!==undefined)p.tr=!isFalse(a.allowtranscription);
+  if(a.allowanonymoususerstojoinmeeting!==undefined)p.an=!isFalse(a.allowanonymoususerstojoinmeeting);
+  if(a.autoadmittedusers!==undefined){const v=AAV.split(', ').find(x=>lc(x)===lc(a.autoadmittedusers));if(!v)throw badVal('AutoAdmittedUsers',a.autoadmittedusers,AAV);p.aa=v}
+  audit(L('Teams · política de reunião alterada','Teams · meeting policy changed'),p.id);save2();return null}});
+def('Grant-CsTeamsMeetingPolicy','teams',{p:['Identity','PolicyName'],pos:[],req:['Identity','PolicyName'],mut:1,
+ rb:a=>`Grant-CsTeamsMeetingPolicy -Identity ${a.identity} -PolicyName ${P.__tmasgprev||'$null'}`,
+ run(a){const u=mailUser(a.identity);if(!u)throw new PSErr(`Cannot find the user '${a.identity}'. (simulated)`);const p=tmOr(a.policyname);tmAll();const as=px().tmAsg;
+  P.__tmasgprev=as[u.upn]||null;as[u.upn]=p.id;audit(L('Teams · política de reunião atribuída','Teams · meeting policy assigned'),u.upn+' → '+p.id);save2();return null}});
+const TMSG_DEF=[{id:'Global',del:true,edit:true,chat:true},{id:'Atendimento',del:false,edit:false,chat:true}];
+const tmsgAll=()=>{const x=px();if(!x.tmsg)x.tmsg=JSON.parse(JSON.stringify(TMSG_DEF));return x.tmsg};
+def('Get-CsTeamsMessagingPolicy','teams',{p:['Identity'],pos:['Identity'],
+ run(a){let l=tmsgAll();if(a.identity){const k=lc(a.identity);l=l.filter(p=>lc(p.id)===k);if(!l.length)throw new PSErr(`Management object '${a.identity}' was not found. (simulated)`)}
+  return tbl(['Identity','AllowUserDeleteMessage','AllowUserEditMessage','AllowUserChat'],l.map(p=>({Identity:p.id,AllowUserDeleteMessage:p.del,AllowUserEditMessage:p.edit,AllowUserChat:p.chat})))}});
+def('Set-CsTeamsMessagingPolicy','teams',{p:['Identity','AllowUserDeleteMessage'],pos:['Identity'],mut:1,
+ rb:a=>`Set-CsTeamsMessagingPolicy -Identity ${a.identity||'Global'} -AllowUserDeleteMessage $${P.__tmsgprev}`,
+ run(a){const k=lc(a.identity||'Global'),p=tmsgAll().find(x=>lc(x.id)===k);if(!p)throw new PSErr(`Management object '${a.identity}' was not found. (simulated)`);
+  P.__tmsgprev=p.del;if(a.allowuserdeletemessage!==undefined)p.del=!isFalse(a.allowuserdeletemessage);audit(L('Teams · política de mensagens alterada','Teams · messaging policy changed'),p.id);save2();return null}});
+def('Get-CsOnlineUser','teams',{p:['Identity'],pos:['Identity'],req:['Identity'],
+ run(a){const u=mailUser(a.identity);if(!u)throw new PSErr(`Cannot find the user '${a.identity}'. (simulated)`);tmAll();
+  return tbl(['DisplayName','UserPrincipalName','TeamsMeetingPolicy','TeamsMessagingPolicy','AccountEnabled'],[{DisplayName:u.name,UserPrincipalName:u.upn,TeamsMeetingPolicy:px().tmAsg[u.upn]||'(Global)',TeamsMessagingPolicy:'(Global)',AccountEnabled:!!u.enabled}],'list')}});
+def('Get-CsTenant','teams',{p:[],run(){return tbl(['DisplayName','TenantId','VerifiedDomains'],[{DisplayName:'LabCorp',TenantId:P.TENANT,VerifiedDomains:D}],'list')}});
+const tccGet=()=>{const x=px();if(!x.tcc)x.tcc={guest:true};return x.tcc};
+def('Get-CsTeamsClientConfiguration','teams',{p:[],run(){return tbl(['Identity','AllowGuestUser','AllowEmailIntoChannel'],[{Identity:'Global',AllowGuestUser:tccGet().guest,AllowEmailIntoChannel:true}])}});
+def('Set-CsTeamsClientConfiguration','teams',{p:['Identity','AllowGuestUser'],pos:['Identity'],mut:1,
+ rb:a=>`Set-CsTeamsClientConfiguration -Identity Global -AllowGuestUser $${P.__tccprev}`,
+ run(a){const c=tccGet();P.__tccprev=c.guest;if(a.allowguestuser!==undefined)c.guest=!isFalse(a.allowguestuser);audit(L('Teams · convidados alterados','Teams · guest access changed'),'AllowGuestUser='+c.guest);save2();return null}});
+Object.assign(DOC,{
+ 'Get-Team':A2('Lista as equipes do Teams (cada equipe é um grupo do Microsoft 365).','Lists the Teams teams (each team is a Microsoft 365 group).'),
+ 'Get-TeamUser':A2('Lista os membros e proprietários de uma equipe.','Lists the members and owners of a team.'),
+ 'Add-TeamUser':A2('Inclui um usuário em uma equipe (Member ou Owner).','Adds a user to a team (Member or Owner).',{imp:['O usuário passa a ver os canais, arquivos e e-mail do grupo.','The user gets the group\'s channels, files and email.']}),
+ 'Remove-TeamUser':A2('Tira um usuário de uma equipe.','Removes a user from a team.',{imp:['O usuário perde o acesso à equipe e aos arquivos dela.','The user loses access to the team and its files.']}),
+ 'Get-CsTeamsMeetingPolicy':A2('Mostra as políticas de reunião: gravação, transcrição e quem entra direto.','Shows the meeting policies: recording, transcription and who joins directly.'),
+ 'Set-CsTeamsMeetingPolicy':A2('Altera uma política de reunião (gravação, transcrição, lobby, anônimos).','Changes a meeting policy (recording, transcription, lobby, anonymous).',{imp:['Vale para todos que usam a política. A Global vale para todo mundo que não tem outra.','It applies to everyone using the policy. Global applies to everyone who has no other.'],tip:['Pode levar algumas horas para valer no real.','It can take a few hours to take effect in real life.']}),
+ 'Grant-CsTeamsMeetingPolicy':A2('Atribui uma política de reunião a um usuário (no lugar da Global).','Assigns a meeting policy to a user (instead of Global).',{imp:['Só aquele usuário muda de política.','Only that user changes policy.']}),
+ 'Get-CsTeamsMessagingPolicy':A2('Mostra as políticas de mensagens (apagar, editar, conversar).','Shows the messaging policies (delete, edit, chat).'),
+ 'Set-CsTeamsMessagingPolicy':A2('Altera uma política de mensagens.','Changes a messaging policy.',{imp:['Vale para todos que usam a política.','It applies to everyone using the policy.']}),
+ 'Get-CsOnlineUser':A2('Mostra o usuário no Teams e as políticas atribuídas a ele.','Shows the user in Teams and the policies assigned to them.'),
+ 'Get-CsTenant':A2('Mostra o tenant no Teams. Serve para provar que a conexão está aberta.','Shows the tenant in Teams. Useful to prove the connection is open.'),
+ 'Get-CsTeamsClientConfiguration':A2('Mostra a configuração do cliente Teams, incluindo convidados (acesso de pessoas de fora).','Shows the Teams client configuration, including guests (people from outside).'),
+ 'Set-CsTeamsClientConfiguration':A2('Altera a configuração do cliente Teams (por exemplo, desligar convidados).','Changes the Teams client configuration (for example, turning guests off).',{imp:['Os convidados deixam de usar o Teams da organização.','Guests stop using the organization\'s Teams.']})
+});
+
+/* ---------- Purview: DLP (criar) e eDiscovery ---------- */
+const dlpL=()=>P.dlp();
+const SIT=['Brazil CPF Number','Brazil Legal Entity Number (CNPJ)','Brazil National ID Card (RG)','Credit Card Number','International Banking Account Number (IBAN)','SWIFT Code','U.S. Social Security Number (SSN)','All Full Names','Azure Storage Account Key'];
+def('Get-DlpSensitiveInformationType','ipps',{p:[],run(){return tbl(['Name','Publisher','Type'],SIT.map(n=>({Name:n,Publisher:'Microsoft Corporation',Type:'Entity'})))}});
+const locVal=v=>v===undefined?null:(lc(v)==='all'?'All':String(v));
+def('New-DlpCompliancePolicy','ipps',{p:['Name','ExchangeLocation','SharePointLocation','OneDriveLocation','TeamsLocation','Mode'],req:['Name'],mut:1,
+ rb:a=>`Remove-DlpCompliancePolicy -Identity "${a.name}" -Confirm:$false`,
+ run(a){const l=dlpL();if(l.some(x=>lc(x.n)===lc(a.name)))throw new PSErr(`The DLP policy name "${a.name}" is already in use. Choose a different name.`);
+  const w=[];if(a.exchangelocation!==undefined)w.push('Exchange');if(a.sharepointlocation!==undefined)w.push('SharePoint');if(a.onedrivelocation!==undefined)w.push('OneDriveForBusiness');if(a.teamslocation!==undefined)w.push('Teams');
+  if(!w.length)throw new PSErr('You must choose where the policy applies, for example -ExchangeLocation All.');
+  const m=a.mode===undefined?'Enable':({enable:'Enable',disable:'Disable',testwithnotifications:'TestWithNotifications',testwithoutnotifications:'TestWithoutNotifications'})[lc(a.mode)];
+  if(!m)throw badVal('Mode',a.mode,'Enable, Disable, TestWithNotifications, TestWithoutNotifications');
+  l.push({n:String(a.name),mode:m,wl:w.join(', '),r:'',pri:l.length});audit(L('DLP · política criada','DLP · policy created'),a.name+' ('+m+')');save2();
+  return tbl(['Name','Mode','Workload','Priority'],[{Name:a.name,Mode:m,Workload:w.join(', '),Priority:l.length-1}])}});
+def('New-DlpComplianceRule','ipps',{p:['Name','Policy','ContentContainsSensitiveInformation','BlockAccess'],req:['Name','Policy','ContentContainsSensitiveInformation'],mut:1,
+ rb:a=>`Remove-DlpCompliancePolicy -Identity "${a.policy}" -Confirm:$false   # ${L('ou apague só a regra no portal do Purview','or delete only the rule in the Purview portal')}`,
+ run(a){const x=dlpL().find(y=>lc(y.n)===lc(a.policy));if(!x)throw new PSErr(`Couldn't find object "${a.policy}". Please make sure that it was spelled correctly or specify a different object.`);
+  if(x.r)throw new PSErr(`The policy "${x.n}" already has the rule "${x.r}". In this simulator each policy has one rule.`);
+  const m=String(a.contentcontainssensitiveinformation).match(/Name\s*=\s*["']?([^"';}]+?)["']?\s*(;|}|$)/i);if(!m)throw new PSErr('-ContentContainsSensitiveInformation expects @{Name="Brazil CPF Number"; minCount="1"}.');
+  const s=SIT.find(n=>lc(n)===lc(m[1].trim()));if(!s)throw new PSErr(`The sensitive information type "${m[1].trim()}" was not found. Run Get-DlpSensitiveInformationType to see the names.`);
+  x.r=String(a.name);x.sit=s;x.block=a.blockaccess!==undefined&&!isFalse(a.blockaccess);audit(L('DLP · regra criada','DLP · rule created'),x.r+' → '+x.n);save2();
+  return tbl(['Name','ParentPolicyName','Mode','Disabled'],[{Name:x.r,ParentPolicyName:x.n,Mode:x.mode,Disabled:x.mode==='Disable'}])}});
+def('Remove-DlpCompliancePolicy','ipps',{p:['Identity'],pos:['Identity'],req:['Identity'],mut:1,
+ conf:a=>`Removing DLP policy "${a.identity}" and its rule. Continue?`,
+ rb:a=>`New-DlpCompliancePolicy -Name "${a.identity}" -ExchangeLocation All -Mode TestWithoutNotifications`,
+ run(a){const l=dlpL(),i=l.findIndex(y=>lc(y.n)===lc(a.identity));if(i<0)throw new PSErr(`Couldn't find object "${a.identity}". Please make sure that it was spelled correctly or specify a different object.`);
+  const x=l.splice(i,1)[0];audit(L('DLP · política excluída','DLP · policy deleted'),x.n);save2();return null}});
+const csAll=()=>{const x=px();if(!x.cs)x.cs=[];return x.cs};
+def('New-ComplianceSearch','ipps',{p:['Name','ExchangeLocation','SharePointLocation','ContentMatchQuery'],req:['Name'],mut:1,
+ rb:a=>`Remove-ComplianceSearch -Identity "${a.name}" -Confirm:$false`,
+ run(a){const l=csAll();if(l.some(x=>lc(x.n)===lc(a.name)))throw new PSErr(`A search named "${a.name}" already exists.`);
+  l.push({n:String(a.name),q:a.contentmatchquery||'',loc:[a.exchangelocation!==undefined?'Exchange':'',a.sharepointlocation!==undefined?'SharePoint':''].filter(Boolean).join(', ')||'Exchange',st:'NotStarted',items:0,kb:0});save2();
+  return tbl(['Name','Status','Items','Size'],[{Name:a.name,Status:'NotStarted',Items:0,Size:0}])}});
+def('Start-ComplianceSearch','ipps',{p:['Identity'],pos:['Identity'],req:['Identity'],mut:1,
+ run(a){const x=csAll().find(y=>lc(y.n)===lc(a.identity));if(!x)throw new PSErr(`Couldn't find object "${a.identity}". Please make sure that it was spelled correctly or specify a different object.`);
+  const h=hsh(x.n+x.q);x.st='Completed';x.items=12+h%480;x.kb=200+h%9000;audit(L('eDiscovery · busca iniciada','eDiscovery · search started'),x.n);save2();return null}});
+def('Get-ComplianceSearch','ipps',{p:['Identity'],pos:['Identity'],
+ run(a){let l=csAll();if(a.identity){l=l.filter(y=>lc(y.n)===lc(a.identity));if(!l.length)throw new PSErr(`Couldn't find object "${a.identity}". Please make sure that it was spelled correctly or specify a different object.`)}
+  if(!l.length)return null;return tbl(['Name','Status','Items','Size','ContentMatchQuery'],l.map(x=>({Name:x.n,Status:x.st,Items:x.items,Size:x.kb*1024,ContentMatchQuery:x.q})))}});
+def('Remove-ComplianceSearch','ipps',{p:['Identity'],pos:['Identity'],req:['Identity'],mut:1,
+ conf:a=>`Removing search "${a.identity}". Continue?`,
+ run(a){const l=csAll(),i=l.findIndex(y=>lc(y.n)===lc(a.identity));if(i<0)throw new PSErr(`Couldn't find object "${a.identity}". Please make sure that it was spelled correctly or specify a different object.`);l.splice(i,1);save2();return null}});
+Object.assign(DOC,{
+ 'Get-DlpSensitiveInformationType':A2('Lista os tipos de informação sensível que as regras de DLP sabem detectar (CPF, cartão, CNPJ…).','Lists the sensitive information types DLP rules can detect (CPF, card, CNPJ…).'),
+ 'New-DlpCompliancePolicy':A2('Cria uma política de DLP e define onde ela vale (e-mail, SharePoint, OneDrive, Teams) e o modo.','Creates a DLP policy and sets where it applies (email, SharePoint, OneDrive, Teams) and the mode.',{imp:['Em Enable já começa a bloquear. Comece por TestWithoutNotifications.','With Enable it starts blocking right away. Start with TestWithoutNotifications.'],tip:['Uma política sem regra ainda não detecta nada: crie a regra em seguida.','A policy with no rule detects nothing yet: create the rule next.']}),
+ 'New-DlpComplianceRule':A2('Cria a regra da política: o que detectar (tipo de informação) e o que fazer (bloquear).','Creates the policy rule: what to detect (information type) and what to do (block).',{imp:['Com a política ligada, o envio ou compartilhamento é bloqueado.','With the policy on, sending or sharing is blocked.']}),
+ 'Remove-DlpCompliancePolicy':A2('Exclui uma política de DLP e a regra dela.','Deletes a DLP policy and its rule.',{imp:['Deixa de proteger o que ela cobria.','It stops protecting what it covered.']}),
+ 'New-ComplianceSearch':A2('Cria uma busca de eDiscovery (procurar conteúdo em caixas e sites).','Creates an eDiscovery search (find content in mailboxes and sites).'),
+ 'Start-ComplianceSearch':A2('Executa uma busca criada e conta os itens encontrados.','Runs a created search and counts the items found.'),
+ 'Get-ComplianceSearch':A2('Mostra as buscas, o estado e quantos itens acharam.','Shows the searches, their state and how many items they found.'),
+ 'Remove-ComplianceSearch':A2('Exclui uma busca de eDiscovery.','Deletes an eDiscovery search.',{imp:['Só apaga a busca, não o conteúdo.','It only deletes the search, not the content.']})
+});
+
+/* ======================================================================
+   BOTÕES (CHIPS) POR PORTAL
+   ====================================================================== */
+const CHIPS_BY={
+ exo:[
+  ['Conectar no Exchange Online','Connect to Exchange Online',`Connect-ExchangeOnline -UserPrincipalName ${ME} -ShowBanner:$false`],
+  ['Provar a conexão','Prove the connection','Get-ConnectionInformation'],
+  ['Listar caixas compartilhadas','List shared mailboxes','Get-Mailbox -RecipientTypeDetails SharedMailbox'],
+  ['Ver uma caixa','View a mailbox',`Get-Mailbox -Identity hr-helpdesk@${D}`],
+  ['Tamanho e itens da caixa','Mailbox size and item count',`Get-MailboxStatistics -Identity hr-helpdesk@${D}`],
+  ['Ver quem acessa uma caixa','See who can access a mailbox',`Get-MailboxPermission -Identity hr-helpdesk@${D}`],
+  ['Dar acesso total a uma caixa','Give Full Access to a mailbox',`Add-MailboxPermission -Identity hr-helpdesk@${D} -User diego.souza@${D} -AccessRights FullAccess -InheritanceType All -AutoMapping $true`],
+  ['Ver quem pode enviar como','See who can send as',`Get-RecipientPermission -Identity hr-helpdesk@${D}`],
+  ['Dar permissão de enviar como','Give send-as permission',`Add-RecipientPermission -Identity hr-helpdesk@${D} -Trustee diego.souza@${D} -AccessRights SendAs -Confirm:$false`],
+  ['Dar “enviar em nome de”','Give “send on behalf”',`Set-Mailbox -Identity hr-helpdesk@${D} -GrantSendOnBehalfTo @{Add="carla.mendes@${D}"}`],
+  ['Ver permissões do calendário','See calendar permissions',`Get-MailboxFolderPermission -Identity hr-helpdesk@${D}:\\Calendar`],
+  ['Dar acesso ao calendário','Give calendar access',`Add-MailboxFolderPermission -Identity hr-helpdesk@${D}:\\Calendar -User diego.souza@${D} -AccessRights Reviewer`],
+  ['Ligar a resposta automática (férias)','Turn on the automatic reply (vacation)',()=>`Set-MailboxAutoReplyConfiguration -Identity olivia.santos@${D} -AutoReplyState Enabled -InternalMessage "${L('Estou de ferias e volto em 10 dias.','I am on vacation and will be back in 10 days.')}"`],
+  ['Rastrear mensagens de alguém','Trace someone\'s messages',`Get-MessageTrace -SenderAddress ana.ribeiro@${D}`],
+  ['Membros de um grupo','Members of a group',`Get-DistributionGroupMember -Identity all-staff@${D}`],
+  ['Incluir usuário em grupo','Add a user to a group',`Add-DistributionGroupMember -Identity finance-team@${D} -Member olivia.santos@${D}`],
+  ['Criar grupo de segurança com e-mail','Create a mail-enabled security group',`New-DistributionGroup -Name "Juridico Equipe" -PrimarySmtpAddress juridico-equipe@${D} -Type Security`],
+  ['Listar grupos do Microsoft 365','List Microsoft 365 groups','Get-UnifiedGroup'],
+  ['Ajuda','Help','Get-Help']],
+ spo:[
+  ['Conectar no SharePoint','Connect to SharePoint','Connect-SPOService -Url '+ADMIN],
+  ['Listar os sites','List the sites','Get-SPOSite'],
+  ['Ver um site com tudo','View a site in full','Get-SPOSite -Identity '+APOLLO],
+  ['Procurar sites pelo endereço','Find sites by address','Get-SPOSite -Filter "Url -like \'*apollo*\'"'],
+  ['Sites e OneDrive dos usuários','Sites and users\' OneDrive','Get-SPOSite -IncludePersonalSite $true'],
+  ['Quem tem acesso ao site','Who has access to the site','Get-SPOUser -Site '+APOLLO],
+  ['Grupos de permissão do site','Site permission groups','Get-SPOSiteGroup -Site '+APOLLO],
+  ['Incluir usuário no grupo Membros','Add a user to the Members group','Add-SPOUser -Site '+APOLLO+' -LoginName olivia.santos@'+D+' -Group "Projeto Apollo Members"'],
+  ['Criar um site de equipe','Create a team site','New-SPOSite -Url '+HOST+'/sites/teste -Owner ana.ribeiro@'+D+' -StorageQuota 1048576 -Title Teste -Template STS#3'],
+  ['Restringir o compartilhamento do site','Restrict the site sharing','Set-SPOSite -Identity '+APOLLO+' -SharingCapability Disabled'],
+  ['Definir a cota do site (MB)','Set the site quota (MB)','Set-SPOSite -Identity '+APOLLO+' -StorageQuota 2097152'],
+  ['Excluir um site','Delete a site','Remove-SPOSite -Identity '+HOST+'/sites/teste -Confirm:$false'],
+  ['Ver sites excluídos (lixeira)','See deleted sites (recycle bin)','Get-SPODeletedSite'],
+  ['Restaurar um site excluído','Restore a deleted site','Restore-SPODeletedSite -Identity '+HOST+'/sites/teste'],
+  ['Ver as configurações da organização','See the organization settings','Get-SPOTenant'],
+  ['Liberar só alguns domínios externos','Allow only some external domains','Set-SPOTenant -SharingDomainRestrictionMode AllowList -SharingAllowedDomainList "partner.example"'],
+  ['Ajuda','Help','Get-Help']],
+ teams:[
+  ['Conectar no Teams','Connect to Teams','Connect-MicrosoftTeams'],
+  ['Provar a conexão','Prove the connection','Get-CsTenant'],
+  ['Listar as equipes','List the teams','Get-Team'],
+  ['Membros de uma equipe','Members of a team','Get-TeamUser -GroupId project-apollo@'+D],
+  ['Incluir membro na equipe','Add a member to a team','Add-TeamUser -GroupId project-apollo@'+D+' -User olivia.santos@'+D],
+  ['Ver a federação (chat externo)','See federation (external chat)','Get-CsTenantFederationConfiguration'],
+  ['Permitir domínios no chat externo','Allow domains for external chat','Set-CsTenantFederationConfiguration -AllowedDomainsAsAList @("partner.example","other.example")'],
+  ['Ver as políticas de reunião','See the meeting policies','Get-CsTeamsMeetingPolicy'],
+  ['Desligar a gravação em nuvem','Turn cloud recording off','Set-CsTeamsMeetingPolicy -Identity Global -AllowCloudRecording $false'],
+  ['Dar uma política de reunião a um usuário','Assign a meeting policy to a user','Grant-CsTeamsMeetingPolicy -Identity olivia.santos@'+D+' -PolicyName Tag:RestrictedAnonymousAccess'],
+  ['Ver as políticas de mensagens','See the messaging policies','Get-CsTeamsMessagingPolicy'],
+  ['Ver um usuário e as políticas dele','See a user and their policies','Get-CsOnlineUser -Identity olivia.santos@'+D],
+  ['Convidados no Teams','Guest access in Teams','Get-CsTeamsClientConfiguration'],
+  ['Ajuda','Help','Get-Help']],
+ dlp:[
+  ['Conectar no Compliance (DLP)','Connect to Compliance (DLP)','Connect-IPPSSession -UserPrincipalName '+ME],
+  ['Provar a conexão','Prove the connection','Get-ConnectionInformation'],
+  ['Listar as políticas de DLP','List the DLP policies','Get-DlpCompliancePolicy'],
+  ['Ver as regras de DLP','See the DLP rules','Get-DlpComplianceRule'],
+  ['Ver os tipos de informação sensível','See the sensitive information types','Get-DlpSensitiveInformationType'],
+  ['Criar política em modo de teste','Create a policy in test mode',()=>`New-DlpCompliancePolicy -Name "${L('Teste CPF','Test CPF')}" -ExchangeLocation All -SharePointLocation All -Mode TestWithoutNotifications`],
+  ['Criar regra que detecta CPF','Create a rule that detects CPF',()=>`New-DlpComplianceRule -Name "${L('Regra CPF','CPF rule')}" -Policy "${L('Teste CPF','Test CPF')}" -ContentContainsSensitiveInformation @{Name="Brazil CPF Number"; minCount="1"} -BlockAccess $true`],
+  ['Ligar uma política','Turn a policy on',()=>`Set-DlpCompliancePolicy -Identity "${L('Teste CPF','Test CPF')}" -Mode Enable`],
+  ['Testar com aviso (sem bloquear)','Test with warnings (no blocking)','Set-DlpCompliancePolicy -Identity "Contratos confidenciais" -Mode TestWithNotifications'],
+  ['Excluir uma política','Delete a policy',()=>`Remove-DlpCompliancePolicy -Identity "${L('Teste CPF','Test CPF')}" -Confirm:$false`],
+  ['Criar busca de eDiscovery','Create an eDiscovery search',()=>`New-ComplianceSearch -Name "${L('Busca contrato','Contract search')}" -ExchangeLocation All -ContentMatchQuery "${L('contrato','contract')}"`],
+  ['Iniciar a busca','Start the search',()=>`Start-ComplianceSearch -Identity "${L('Busca contrato','Contract search')}"`],
+  ['Ver as buscas','See the searches','Get-ComplianceSearch'],
+  ['Ajuda','Help','Get-Help']],
+ mg:[
+  ['Conectar no Graph (escopo mínimo)','Connect to Graph (minimal scope)','Connect-MgGraph -Scopes "User.Read.All","Organization.Read.All" -UseDeviceCode'],
+  ['Provar a conexão','Prove the connection','Get-MgContext'],
+  ['Listar usuários','List users','Get-MgUser'],
+  ['Usuário com campos extras','User with extra fields',`Get-MgUser -UserId ana.ribeiro@${D} -Property Department,JobTitle | Format-List`],
+  ['Licenças de um usuário','A user\'s licenses',`Get-MgUserLicenseDetail -UserId olivia.santos@${D}`],
+  ['Licenças compradas (SKUs)','Purchased licenses (SKUs)','Get-MgSubscribedSku'],
+  ['Em quais grupos o usuário está','Which groups the user is in',`Get-MgUserMemberOf -UserId ana.ribeiro@${D}`],
+  ['Listar grupos do Entra','List Entra groups','Get-MgGroup'],
+  ['Membros de um grupo do Entra','Members of an Entra group','Get-MgGroupMember -GroupId GRP-Piloto-TI'],
+  ['Conectar para alterar (escopos de escrita)','Connect to make changes (write scopes)','Connect-MgGraph -Scopes "User.ReadWrite.All","Group.ReadWrite.All" -UseDeviceCode'],
+  ['Atribuir licença E3','Assign an E3 license',`Set-MgUserLicense -UserId olivia.santos@${D} -AddLicenses @{SkuId="05e9a617-0261-4cee-bb44-138d3ef5d965"} -RemoveLicenses @()`],
+  ['Desabilitar a conta (bloqueia o login)','Disable the account (blocks sign-in)',`Update-MgUser -UserId olivia.santos@${D} -AccountEnabled:$false`],
+  ['Derrubar as sessões do usuário','End the user\'s sessions',`Revoke-MgUserSignInSession -UserId olivia.santos@${D}`],
+  ['Incluir usuário em grupo do Entra','Add a user to an Entra group',`New-MgGroupMember -GroupId GRP-Piloto-TI -DirectoryObjectId olivia.santos@${D}`],
+  ['Ajuda','Help','Get-Help']]
+};
+P.CHIPS_BY=CHIPS_BY;
+A.psIns=i=>{const inp=X('psIn');if(!inp)return;let cmd;if(i==='help')cmd='Get-Help';else{const c=(CHIPS_BY[svcNow()]||[])[+i];if(!c)return;cmd=R(c[2])}
+  inp.value=cmd;inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length)};
+
+/* ======================================================================
+   DESAFIOS NOVOS
+   ====================================================================== */
+const olivia=D2=>'olivia.santos@'+D2;
+[
+ {pt:'Dê acesso de leitura (Reviewer) ao calendário de hr-helpdesk@ para o Diego Souza.',en:'Give read access (Reviewer) to the hr-helpdesk@ calendar to Diego Souza.',tip:`Add-MailboxFolderPermission -Identity hr-helpdesk@${D}:\\Calendar -User diego.souza@${D} -AccessRights Reviewer`,ok:()=>(fpAll()['hr-helpdesk@'+D+'|calendar']||[]).some(x=>lc(x.u)==='diego.souza@'+D)},
+ {pt:'Ligue a resposta automática de férias da Olívia Santos.',en:'Turn on Olívia Santos\'s vacation automatic reply.',tip:`Set-MailboxAutoReplyConfiguration -Identity olivia.santos@${D} -AutoReplyState Enabled -InternalMessage "Estou de ferias e volto em 10 dias."`,ok:()=>((arAll()[olivia(D)]||{}).st)==='Enabled'},
+ {pt:'Rastreie as mensagens enviadas pela Ana Ribeiro.',en:'Trace the messages sent by Ana Ribeiro.',tip:`Get-MessageTrace -SenderAddress ana.ribeiro@${D}`,ok:()=>!!PS.flags.mtrace},
+ {pt:'Crie o site /sites/teste, exclua e depois restaure da lixeira.',en:'Create the /sites/teste site, delete it and then restore it from the recycle bin.',tip:`New-SPOSite -Url ${HOST}/sites/teste -Owner ana.ribeiro@${D} -StorageQuota 1048576 -Title Teste -Template STS#3\nRemove-SPOSite -Identity ${HOST}/sites/teste -Confirm:$false\nRestore-SPODeletedSite -Identity ${HOST}/sites/teste`,ok:()=>!!PS.flags.spoRestore},
+ {pt:'Desligue a gravação em nuvem na política de reunião Global.',en:'Turn cloud recording off in the Global meeting policy.',tip:'Connect-MicrosoftTeams\nSet-CsTeamsMeetingPolicy -Identity Global -AllowCloudRecording $false',ok:()=>{const p=tmOf('Global');return !!p&&p.rec===false}},
+ {pt:'Inclua a Olívia na equipe Projeto Apollo (project-apollo@).',en:'Add Olívia to the Project Apollo team (project-apollo@).',tip:`Connect-MicrosoftTeams\nAdd-TeamUser -GroupId project-apollo@${D} -User olivia.santos@${D}`,ok:()=>{const g=teamOf('project-apollo@'+D),u=anyUser('olivia.santos');return !!(g&&u&&roleRows(g).some(x=>x.id===u.id))}},
+ {pt:'Crie a política de DLP "Teste CPF" só para registrar (sem avisos) e a regra que detecta CPF.',en:'Create the DLP policy "Test CPF" in log-only mode (no notifications) and the rule that detects CPF.',tip:`Connect-IPPSSession -UserPrincipalName ${ME}\nNew-DlpCompliancePolicy -Name "Teste CPF" -ExchangeLocation All -Mode TestWithoutNotifications\nNew-DlpComplianceRule -Name "Regra CPF" -Policy "Teste CPF" -ContentContainsSensitiveInformation @{Name="Brazil CPF Number"; minCount="1"} -BlockAccess $true`,ok:()=>dlpL().some(x=>/^(teste|test) cpf$/i.test(x.n)&&x.mode==='TestWithoutNotifications'&&!!x.r)},
+ {pt:'Crie e execute uma busca de eDiscovery pela palavra "contrato".',en:'Create and run an eDiscovery search for the word "contract".',tip:`Connect-IPPSSession -UserPrincipalName ${ME}\nNew-ComplianceSearch -Name "Busca contrato" -ExchangeLocation All -ContentMatchQuery "contrato"\nStart-ComplianceSearch -Identity "Busca contrato"`,ok:()=>csAll().some(x=>x.st==='Completed')}
+].forEach(c=>EXTRA_CH.push(c));
+
+/* ======================================================================
+   "COMO CONECTAR" E CATÁLOGO DE COMANDOS POR SERVIÇO
+   ====================================================================== */
+const CONN2={
+ exo:[['Exchange Online','e-mail, caixas, grupos','mail, mailboxes, groups','ExchangeOnlineManagement',`Connect-ExchangeOnline -UserPrincipalName ${ME} -ShowBanner:$false`]],
+ dlp:[['Security & Compliance (DLP)','DLP, eDiscovery, retenção','DLP, eDiscovery, retention','ExchangeOnlineManagement','Connect-IPPSSession -UserPrincipalName '+ME]],
+ mg:[['Microsoft Graph','Entra ID, Intune, usuários, licenças','Entra ID, Intune, users, licenses','Microsoft.Graph','Connect-MgGraph -Scopes "User.Read.All" -UseDeviceCode']],
+ spo:[['SharePoint Online','sites, compartilhamento, cota','sites, sharing, quota','Microsoft.Online.SharePoint.PowerShell','Connect-SPOService -Url '+ADMIN],['OneDrive','mesmo módulo do SharePoint (sites pessoais)','same module as SharePoint (personal sites)','Microsoft.Online.SharePoint.PowerShell','Get-SPOSite -IncludePersonalSite $true']],
+ teams:[['Microsoft Teams','equipes, federação, políticas','teams, federation, policies','MicrosoftTeams','Connect-MicrosoftTeams']]
+};
+const PROOF={exo:['Get-ConnectionInformation','Get-ConnectionInformation'],dlp:['Get-ConnectionInformation','Get-ConnectionInformation'],mg:['Get-MgContext','Get-MgContext'],spo:['qualquer Get-SPO… (ex.: Get-SPOTenant)','any Get-SPO… cmdlet (e.g. Get-SPOTenant)'],teams:['Get-CsTenant','Get-CsTenant']};
+A.psConn2=a=>{const p=String(a).split('|'),c=(CONN2[p[0]]||[])[+p[1]],inp=X('psIn');if(!c||!inp)return;inp.value=c[4];inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length)};
+const connCard=s=>'<div class="card" style="margin-top:16px"><h3 style="margin:0 0 4px;font-size:15px">'+L('Como conectar neste serviço','How to connect to this service')+'</h3><p class="muted" style="margin:0 0 6px;font-size:13px">'+L('Passo 1: instalar o módulo (uma vez). Passo 2: conectar. Sem o passo 2, os comandos deste serviço respondem com erro de conexão.','Step 1: install the module (once). Step 2: connect. Without step 2, this service\'s commands answer with a connection error.')+'</p>'+
+ (CONN2[s]||[]).map((c,i)=>'<div style="border-top:1px solid var(--line);padding:10px 0"><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between"><b>'+esc(c[0])+'</b><button class="btn sm" type="button" data-act="psConn2" data-arg="'+s+'|'+i+'">'+L('Colocar no terminal','Put in the terminal')+'</button></div><div class="muted" style="font-size:12.5px;margin:2px 0 6px">'+esc(L(c[1],c[2]))+'</div><code class="ex-cmd" style="margin:0 0 4px">Install-Module '+esc(c[3])+' -Scope CurrentUser</code><code class="ex-cmd" style="margin:0">'+esc(c[4])+'</code></div>').join('')+
+ '<div class="note" style="margin-top:10px">'+L('Prova da conexão: ','Proof of connection: ')+'<code>'+esc(L(PROOF[s][0],PROOF[s][1]))+'</code>.'+((s==='exo'||s==='dlp')?' '+L('No Windows PowerShell 5.1 com política AllSigned o módulo do Exchange pode ser bloqueado: use o PowerShell 7.','In Windows PowerShell 5.1 with an AllSigned policy the Exchange module may be blocked: use PowerShell 7.'):'')+'</div></div>';
+
+const EXTRA_CAT={
+ exo:[['Exchange · calendário, resposta automática e rastreio','Exchange · calendar, automatic reply and tracing',[
+  ['Tamanho e itens de uma caixa','Size and item count of a mailbox',`Get-MailboxStatistics -Identity hr-helpdesk@${D}`],
+  ['Ver quem acessa o calendário','See who can access the calendar',`Get-MailboxFolderPermission -Identity hr-helpdesk@${D}:\\Calendar`],
+  ['Dar acesso de leitura ao calendário','Give read access to the calendar',`Add-MailboxFolderPermission -Identity hr-helpdesk@${D}:\\Calendar -User diego.souza@${D} -AccessRights Reviewer`],
+  ['Dar acesso de edição ao calendário','Give edit access to the calendar',`Add-MailboxFolderPermission -Identity hr-helpdesk@${D}:\\Calendar -User diego.souza@${D} -AccessRights Editor`],
+  ['Tirar o acesso ao calendário','Remove calendar access',`Remove-MailboxFolderPermission -Identity hr-helpdesk@${D}:\\Calendar -User diego.souza@${D} -Confirm:$false`],
+  ['Ver a resposta automática','See the automatic reply',`Get-MailboxAutoReplyConfiguration -Identity olivia.santos@${D}`],
+  ['Ligar a resposta automática (férias)','Turn on the automatic reply (vacation)',()=>`Set-MailboxAutoReplyConfiguration -Identity olivia.santos@${D} -AutoReplyState Enabled -InternalMessage "${L('Estou de ferias e volto em 10 dias.','I am on vacation and will be back in 10 days.')}" -ExternalAudience All`],
+  ['Desligar a resposta automática','Turn off the automatic reply',`Set-MailboxAutoReplyConfiguration -Identity olivia.santos@${D} -AutoReplyState Disabled`],
+  ['Rastrear mensagens de quem enviou','Trace messages by sender',`Get-MessageTrace -SenderAddress ana.ribeiro@${D}`],
+  ['Rastrear mensagens recebidas','Trace received messages',`Get-MessageTrace -RecipientAddress olivia.santos@${D}`],
+  ['Achar mensagens que falharam','Find messages that failed','Get-MessageTrace -Status Failed'],
+  ['Achar mensagens que foram para spam','Find messages filtered as spam','Get-MessageTrace -Status FilteredAsSpam']]]],
+ spo:[['SharePoint · lixeira de sites','SharePoint · site recycle bin',[
+  ['Ver os sites excluídos','See the deleted sites','Get-SPODeletedSite'],
+  ['Restaurar um site excluído','Restore a deleted site','Restore-SPODeletedSite -Identity '+HOST+'/sites/teste']]]],
+ teams:[['Teams · equipes e membros','Teams · teams and members',[
+  ['Listar as equipes','List the teams','Get-Team'],
+  ['Ver uma equipe','View a team','Get-Team -GroupId project-apollo@'+D],
+  ['Membros de uma equipe','Members of a team','Get-TeamUser -GroupId project-apollo@'+D],
+  ['Só os proprietários da equipe','Only the team owners','Get-TeamUser -GroupId project-apollo@'+D+' -Role Owner'],
+  ['Incluir membro na equipe','Add a member to a team','Add-TeamUser -GroupId project-apollo@'+D+' -User olivia.santos@'+D],
+  ['Incluir proprietário na equipe','Add an owner to a team','Add-TeamUser -GroupId project-apollo@'+D+' -User ana.ribeiro@'+D+' -Role Owner'],
+  ['Tirar membro da equipe','Remove a member from a team','Remove-TeamUser -GroupId project-apollo@'+D+' -User olivia.santos@'+D+' -Confirm:$false']]],
+ ['Teams · políticas, usuários e convidados','Teams · policies, users and guests',[
+  ['Ver as políticas de reunião','See the meeting policies','Get-CsTeamsMeetingPolicy'],
+  ['Desligar a gravação em nuvem','Turn cloud recording off','Set-CsTeamsMeetingPolicy -Identity Global -AllowCloudRecording $false'],
+  ['Desligar a transcrição','Turn transcription off','Set-CsTeamsMeetingPolicy -Identity Global -AllowTranscription $false'],
+  ['Só o organizador libera o lobby','Only the organizer admits from the lobby','Set-CsTeamsMeetingPolicy -Identity Global -AutoAdmittedUsers OrganizerOnly'],
+  ['Impedir que anônimos entrem','Stop anonymous users from joining','Set-CsTeamsMeetingPolicy -Identity Global -AllowAnonymousUsersToJoinMeeting $false'],
+  ['Dar uma política de reunião a um usuário','Assign a meeting policy to a user','Grant-CsTeamsMeetingPolicy -Identity olivia.santos@'+D+' -PolicyName Tag:RestrictedAnonymousAccess'],
+  ['Ver as políticas de mensagens','See the messaging policies','Get-CsTeamsMessagingPolicy'],
+  ['Impedir apagar mensagens','Stop users from deleting messages','Set-CsTeamsMessagingPolicy -Identity Global -AllowUserDeleteMessage $false'],
+  ['Ver um usuário e as políticas dele','See a user and their policies','Get-CsOnlineUser -Identity olivia.santos@'+D],
+  ['Ver a configuração de convidados','See the guest configuration','Get-CsTeamsClientConfiguration'],
+  ['Desligar convidados no Teams','Turn guests off in Teams','Set-CsTeamsClientConfiguration -AllowGuestUser $false']]]],
+ dlp:[['DLP · criar política e regra','DLP · create a policy and a rule',[
+  ['Ver os tipos de informação sensível','See the sensitive information types','Get-DlpSensitiveInformationType'],
+  ['Criar política em modo de teste (só registra)','Create a policy in test mode (log only)',()=>`New-DlpCompliancePolicy -Name "${L('Teste CPF','Test CPF')}" -ExchangeLocation All -SharePointLocation All -Mode TestWithoutNotifications`],
+  ['Criar regra que detecta CPF e bloqueia','Create a rule that detects CPF and blocks',()=>`New-DlpComplianceRule -Name "${L('Regra CPF','CPF rule')}" -Policy "${L('Teste CPF','Test CPF')}" -ContentContainsSensitiveInformation @{Name="Brazil CPF Number"; minCount="1"} -BlockAccess $true`],
+  ['Criar regra que detecta cartão de crédito','Create a rule that detects credit cards',()=>`New-DlpComplianceRule -Name "${L('Regra cartão','Card rule')}" -Policy "${L('Teste CPF','Test CPF')}" -ContentContainsSensitiveInformation @{Name="Credit Card Number"; minCount="1"}`],
+  ['Excluir uma política','Delete a policy',()=>`Remove-DlpCompliancePolicy -Identity "${L('Teste CPF','Test CPF')}" -Confirm:$false`]]],
+ ['eDiscovery · buscas de conteúdo','eDiscovery · content searches',[
+  ['Criar uma busca','Create a search',()=>`New-ComplianceSearch -Name "${L('Busca contrato','Contract search')}" -ExchangeLocation All -ContentMatchQuery "${L('contrato','contract')}"`],
+  ['Iniciar a busca','Start the search',()=>`Start-ComplianceSearch -Identity "${L('Busca contrato','Contract search')}"`],
+  ['Ver as buscas','See the searches','Get-ComplianceSearch'],
+  ['Excluir a busca','Delete the search',()=>`Remove-ComplianceSearch -Identity "${L('Busca contrato','Contract search')}" -Confirm:$false`]]]]
+};
+const catFor=s=>{const out=[];
+  (P.CAT||[]).forEach(g=>{const items=g[2].filter(c=>{const k=svcOfCmd(c[2]);return k==='all'||k===s});if(!items.length)return;
+    let t0=g[0],t1=g[1];
+    if(g[0]==='Teams e DLP'){t0=s==='teams'?'Teams · federação':'DLP · políticas e regras';t1=s==='teams'?'Teams · federation':'DLP · policies and rules'}
+    if(g[0]==='Conectar e provar a conexão'){const pc=PROOF[s][1].split(' ')[0];if(!items.some(c=>String(R(c[2])).indexOf(pc)===0)&&/^Get-/.test(pc))items.push(['Provar a conexão','Prove the connection',pc])}
+    out.push([t0,t1,items])});
+  (EXTRA_CAT[s]||[]).forEach((g,i)=>out.splice(1+i,0,g));
+  return out};
+const CATFLAT={};
+const catHtml=s=>{const cat=catFor(s);CATFLAT[s]=[];cat.forEach(g=>g[2].forEach(c=>CATFLAT[s].push(c)));let ci=0;
+ return '<div style="margin-top:22px"><h2 style="font-size:17px;margin:0 0 4px">'+L('Comandos úteis (clique para usar)','Useful commands (click to use)')+'</h2><p class="muted" style="margin:0 0 10px;font-size:13px">'+L('Só os comandos de ','Only the commands for ')+esc(SVCNAME[s])+'. '+L('“Abrir no terminal” coloca o comando na linha do terminal simulado e é só apertar Enter. Troque os nomes pelos que quiser.','“Open in terminal” puts the command on the simulated terminal line and you only press Enter. Replace the names with any you like.')+'</p>'+
+ '<div class="field" style="max-width:420px;margin-bottom:10px"><label for="psCatQ">'+L('Filtrar comandos','Filter commands')+'</label><input id="psCatQ" type="search" data-input="psCat" placeholder="'+esc(L('ex.: licença, grupo, domínio','e.g. license, group, domain'))+'"></div>'+
+ cat.map((g,gi)=>'<details class="pc-g" '+(gi===0?'open':'')+' style="background:#fff;border:1px solid var(--line);border-radius:8px;margin-bottom:8px"><summary style="cursor:pointer;padding:10px 14px;font-weight:600">'+esc(L(g[0],g[1]))+' <span class="muted" style="font-weight:400">('+g[2].length+')</span></summary><div style="padding:0 14px 6px">'+g[2].map(c=>{const i=ci++,cmd=R(c[2]);return '<div class="pc-row" data-q="'+esc(lc(c[0]+' '+c[1]+' '+cmd))+'" style="border-top:1px solid var(--line);padding:9px 0"><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between"><span>'+esc(L(c[0],c[1]))+'</span><span style="display:flex;gap:6px"><button class="btn sm" type="button" data-act="psCopy" data-arg="'+s+'|'+i+'">'+L('Copiar','Copy')+'</button><button class="btn sm pri" type="button" data-act="psOpen" data-arg="'+s+'|'+i+'">'+L('Abrir no terminal','Open in terminal')+'</button></span></div><code class="ex-cmd" style="margin:6px 0 0;overflow-wrap:anywhere;white-space:pre-wrap">'+esc(cmd)+'</code></div>'}).join('')+'</div></details>').join('')+'</div>'};
+A.psOpen=a=>{const p=String(a).split('|'),c=(CATFLAT[p[0]]||[])[+p[1]];if(!c)return;UI.psPre=R(c[2]);location.hash='#'+PATH[p[0]]+'/terminal'};
+A.psCopy=a=>{const p=String(a).split('|'),c=(CATFLAT[p[0]]||[])[+p[1]];if(!c)return;const t=R(c[2]);
+  try{navigator.clipboard.writeText(t).then(()=>toast(L('Comando copiado.','Command copied.')),()=>toast(L('Não consegui copiar. Selecione o texto.','Could not copy. Select the text.')))}catch(e){toast(L('Não consegui copiar. Selecione o texto.','Could not copy. Select the text.'))}};
+
+/* ======================================================================
+   PÁGINA DO TERMINAL (uma por serviço)
+   ====================================================================== */
+const INTRO={
+ exo:['Comandos do Exchange Online PowerShell: caixas, permissões, grupos de e-mail, calendário, resposta automática e rastreio. Conecte primeiro com Connect-ExchangeOnline.','Exchange Online PowerShell commands: mailboxes, permissions, email groups, calendar, automatic reply and tracing. Connect first with Connect-ExchangeOnline.'],
+ spo:['Comandos do SharePoint Online (módulo SPO): sites, permissões, compartilhamento, cota e lixeira. Conecte primeiro com Connect-SPOService.','SharePoint Online (SPO module) commands: sites, permissions, sharing, quota and recycle bin. Connect first with Connect-SPOService.'],
+ teams:['Comandos do Microsoft Teams PowerShell: equipes, membros, federação, políticas de reunião e de mensagens, convidados. Conecte primeiro com Connect-MicrosoftTeams.','Microsoft Teams PowerShell commands: teams, members, federation, meeting and messaging policies, guests. Connect first with Connect-MicrosoftTeams.'],
+ dlp:['Comandos do Security & Compliance (Purview): políticas e regras de DLP e buscas de eDiscovery. Conecte primeiro com Connect-IPPSSession.','Security & Compliance (Purview) commands: DLP policies and rules and eDiscovery searches. Connect first with Connect-IPPSSession.'],
+ mg:['Comandos do Microsoft Graph PowerShell para o Entra ID: usuários, licenças e grupos. Conecte primeiro com Connect-MgGraph, só com os escopos da tarefa.','Microsoft Graph PowerShell commands for Entra ID: users, licenses and groups. Connect first with Connect-MgGraph, with only the scopes the task needs.']
+};
+const PROMPT='PS C:\\> ';
+function pageSvc(){
+  const s=svcNow(),chips=CHIPS_BY[s]||[];
+  return ph(esc(SVCNAME[s])+' · '+L('Terminal PowerShell (simulado)','PowerShell terminal (simulated)'),L(INTRO[s][0],INTRO[s][1])+' '+L('O que você roda aqui altera o simulador e aparece nas outras telas e na Auditoria. Nada é executado fora do navegador.','What you run here changes the simulator and shows up in the other screens and in Audit. Nothing runs outside the browser.'))+
+  '<div class="ps-grid"><div><div class="ps-bar" id="psConn"></div>'+
+  '<div class="ps-term" id="psTerm" role="group" aria-label="'+esc(L('Terminal PowerShell simulado','Simulated PowerShell terminal'))+'"><div id="psLines" aria-live="polite"></div><div class="ps-row"><span class="ps-pr" id="psPr">'+esc(PROMPT)+'</span><input id="psIn" class="ps-in" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="'+esc(L('Digite o comando e pressione Enter','Type the command and press Enter'))+'"></div></div>'+
+  '<p class="muted" style="margin:6px 0 0;font-size:12.5px">'+L('Tab completa · seta para cima repete · Ctrl+L limpa · Enter executa','Tab completes · Up arrow repeats · Ctrl+L clears · Enter runs')+'</p>'+
+  '<h3 style="font-size:14px;margin:14px 0 0">'+L('Clique para inserir um comando (depois é só apertar Enter)','Click to insert a command (then just press Enter)')+' · '+esc(SVCNAME[s])+'</h3><div class="ps-chips">'+chips.map((c,i)=>'<button class="btn sm" type="button" data-act="psIns" data-arg="'+i+'" title="'+esc(R(c[2]))+'">'+esc(L(c[0],c[1]))+'</button>').join('')+'</div>'+
+  connCard(s)+'</div>'+
+  '<div><div class="card" style="margin-bottom:16px"><h3 style="margin:0 0 8px;font-size:15px">'+L('O que esse comando faz','What this command does')+'</h3><div id="psDoc"></div></div>'+
+  '<div class="card"><h3 style="margin:0 0 8px;font-size:15px">'+L('Desafios','Challenges')+'</h3><div id="psCh"></div></div></div></div>';
+}
+P.page=pageSvc;
+
+/* cada portal guarda o próprio histórico da tela (as conexões continuam valendo) */
+const isTermHash=()=>/^#(exo|spo|teams|purview|entra)\/terminal/.test(location.hash||'');
+function swapLines(){const s=svcNow();if(PS.svc===s)return;PS.svcLines=PS.svcLines||{};if(PS.svc)PS.svcLines[PS.svc]=PS.lines;PS.svc=s;PS.lines=PS.svcLines[s]||[];PS.started=PS.lines.length>0;PS.last=null}
+
+/* ======================================================================
+   PORTAIS NOVOS: TEAMS E PURVIEW (DLP) · TERMINAL E COMANDOS NO ENTRA
+   ====================================================================== */
+const PORT={
+ teams:{path:'teams',name:'Microsoft Teams',ic:'Tm',bg:'#464eb8',svc:'teams',desc:['Equipes, federação, políticas e convidados','Teams, federation, policies and guests']},
+ purview:{path:'purview',name:'Microsoft Purview (DLP)',ic:'Pv',bg:'#a4262c',svc:'dlp',desc:['DLP, tipos de informação sensível e eDiscovery','DLP, sensitive information types and eDiscovery']}
+};
+const portKey=()=>{const h=location.hash||'';return /^#teams(\/|$)/.test(h)?'teams':/^#purview(\/|$)/.test(h)?'purview':null};
+const NAVP={
+ teams:[['teams','home',()=>L('Visão geral','Overview')],['teams/history','script',()=>L('Comandos (PowerShell)','Commands (PowerShell)')],['teams/terminal','term',()=>L('Terminal PowerShell','PowerShell terminal')]],
+ purview:[['purview','home',()=>L('Visão geral','Overview')],['purview/history','script',()=>L('Comandos (PowerShell)','Commands (PowerShell)')],['purview/terminal','term',()=>L('Terminal PowerShell','PowerShell terminal')]]
+};
+const kpi=(v,l)=>'<div class="card kpi"><div class="l">'+l+'</div><div class="v">'+v+'</div></div>';
+const openTerm=k=>'<a class="btn pri" href="#'+k+'/terminal">'+L('Abrir o terminal','Open the terminal')+'</a>';
+function teamsOverview(){
+  const fed=(px().fed)||{on:true,allow:[]},tl=teamGroups(),pol=tmAll(),g=pol.find(p=>p.id==='Global');
+  return ph('Microsoft Teams',L('Visão geral simulada. Tudo que você mudar no terminal aparece aqui.','Simulated overview. Everything you change in the terminal shows up here.'),openTerm('teams'))+
+  '<div class="grid" style="margin-bottom:16px">'+kpi(tl.length,L('Equipes','Teams'))+kpi(fed.on?L('Ligada','On'):L('Desligada','Off'),L('Federação (chat externo)','Federation (external chat)'))+kpi(fed.allow.length||L('Todos','All'),L('Domínios permitidos','Allowed domains'))+kpi(g&&g.rec?L('Ligada','On'):L('Desligada','Off'),L('Gravação em nuvem (Global)','Cloud recording (Global)'))+'</div>'+
+  '<div class="card" style="margin-bottom:16px"><h3 style="margin-top:0">'+L('Equipes','Teams')+'</h3>'+table([L('Equipe','Team'),L('Endereço','Address'),L('Proprietários','Owners'),L('Membros','Members')],tl.map(t=>'<tr><td>'+esc(EX.nm(t.name))+'</td><td class="mono">'+esc(t.smtp)+'</td><td>'+(t.owners||[]).filter(id=>EX.uOf(id)).length+'</td><td>'+(t.mem||[]).filter(id=>EX.uOf(id)).length+'</td></tr>'),L('Nenhuma equipe.','No teams.'))+'</div>'+
+  '<div class="card" style="margin-bottom:16px"><h3 style="margin-top:0">'+L('Políticas de reunião','Meeting policies')+'</h3>'+table([L('Política','Policy'),L('Gravação','Recording'),L('Transcrição','Transcription'),L('Quem entra direto','Who joins directly'),L('Anônimos','Anonymous')],pol.map(p=>'<tr><td class="mono">'+esc(p.id)+'</td><td>'+(p.rec?pill('ok',L('Permitida','Allowed')):pill('mute',L('Bloqueada','Blocked')))+'</td><td>'+(p.tr?pill('ok',L('Permitida','Allowed')):pill('mute',L('Bloqueada','Blocked')))+'</td><td class="mono">'+esc(p.aa)+'</td><td>'+(p.an?pill('warn',L('Podem entrar','Can join')):pill('ok',L('Bloqueados','Blocked')))+'</td></tr>'))+'</div>'+
+  '<div class="card"><h3 style="margin-top:0">'+L('Para treinar','To practice')+'</h3><p style="margin:0">'+L('Conecte com <code>Connect-MicrosoftTeams</code>, liste as equipes com <code>Get-Team</code>, desligue a gravação com <code>Set-CsTeamsMeetingPolicy</code> e volte aqui para ver a mudança.','Connect with <code>Connect-MicrosoftTeams</code>, list the teams with <code>Get-Team</code>, turn recording off with <code>Set-CsTeamsMeetingPolicy</code> and come back here to see the change.')+'</p></div>';
+}
+function purviewOverview(){
+  const l=dlpL(),cs=csAll(),on=l.filter(x=>x.mode==='Enable').length,tst=l.filter(x=>/^Test/.test(x.mode)).length;
+  const MODE={Enable:['ok',()=>L('Ligada (bloqueia)','On (blocks)')],TestWithNotifications:['warn',()=>L('Teste com aviso','Test with warnings')],TestWithoutNotifications:['info',()=>L('Teste (só registra)','Test (log only)')],Disable:['mute',()=>L('Desligada','Off')]};
+  return ph('Microsoft Purview · DLP',L('Visão geral simulada. Tudo que você mudar no terminal aparece aqui.','Simulated overview. Everything you change in the terminal shows up here.'),openTerm('purview'))+
+  '<div class="grid" style="margin-bottom:16px">'+kpi(l.length,L('Políticas de DLP','DLP policies'))+kpi(on,L('Ligadas (bloqueiam)','On (blocking)'))+kpi(tst,L('Em teste','In test'))+kpi(cs.length,L('Buscas de eDiscovery','eDiscovery searches'))+'</div>'+
+  '<div class="card" style="margin-bottom:16px"><h3 style="margin-top:0">'+L('Políticas de DLP','DLP policies')+'</h3>'+table([L('Política','Policy'),L('Modo','Mode'),L('Onde vale','Where it applies'),L('Regra','Rule')],l.map(x=>{const m=MODE[x.mode]||MODE.Disable;return '<tr><td>'+esc(x.n)+'</td><td>'+pill(m[0],m[1]())+'</td><td>'+esc(x.wl)+'</td><td>'+(x.r?esc(x.r)+(x.sit?' <span class="muted">· '+esc(x.sit)+(x.block?' · '+L('bloqueia','blocks'):'')+'</span>':''):'<span class="muted">'+L('(sem regra ainda)','(no rule yet)')+'</span>')+'</td></tr>'}),L('Nenhuma política.','No policies.'))+'</div>'+
+  '<div class="card" style="margin-bottom:16px"><h3 style="margin-top:0">'+L('Buscas de eDiscovery','eDiscovery searches')+'</h3>'+table([L('Busca','Search'),L('Estado','State'),L('Itens','Items'),L('Consulta','Query')],cs.map(x=>'<tr><td>'+esc(x.n)+'</td><td>'+(x.st==='Completed'?pill('ok',L('Concluída','Completed')):pill('mute',L('Não iniciada','Not started')))+'</td><td>'+x.items+'</td><td class="mono">'+esc(x.q)+'</td></tr>'),L('Nenhuma busca ainda.','No searches yet.'))+'</div>'+
+  '<div class="card"><h3 style="margin-top:0">'+L('Para treinar','To practice')+'</h3><p style="margin:0">'+L('Conecte com <code>Connect-IPPSSession</code>, crie uma política em modo de teste e uma regra que detecta CPF. Só depois de testar, ligue com <code>-Mode Enable</code>.','Connect with <code>Connect-IPPSSession</code>, create a policy in test mode and a rule that detects CPF. Only after testing, turn it on with <code>-Mode Enable</code>.')+'</p></div>';
+}
+const histPage=s=>ph(esc(SVCNAME[s])+' · '+L('Comandos (PowerShell)','Commands (PowerShell)'),L('Os comandos mais usados neste serviço, prontos para copiar ou abrir no terminal.','The most used commands for this service, ready to copy or open in the terminal.'),openTerm(PATH[s]))+catHtml(s);
+V.teams=function(sub){return sub==='terminal'?pageSvc():sub==='history'?histPage('teams'):teamsOverview()};
+V.purview=function(sub){return sub==='terminal'?pageSvc():sub==='history'?histPage('dlp'):purviewOverview()};
+/* Exchange e SharePoint: a página "Comandos (PowerShell)" mostra só o catálogo do próprio serviço */
+['exo','spo'].forEach(k=>{const o=V[k];V[k]=function(sub){const h=o.apply(this,arguments);return sub==='history'?h+catHtml(k):h}});
+/* Entra ID: terminal e comandos do Graph */
+window.V2X=window.V2X||{};window.V2X.terminal=()=>pageSvc();window.V2X.commands=()=>histPage('mg');
+
+/* seletor de portais, menu lateral, migalhas e título */
+const oSw=A.swToggle;
+A.swToggle=function(){
+  oSw.apply(this,arguments);
+  const sw=X('swm');if(!sw||sw.hidden||sw.querySelector('a[data-arg=teams]'))return;
+  const k=portKey();if(k)sw.querySelectorAll('a.on').forEach(a=>a.classList.remove('on'));
+  sw.insertAdjacentHTML('beforeend',Object.keys(PORT).map(id=>{const p=PORT[id];return '<a data-act="swGo" data-arg="'+id+'" class="'+(k===id?'on':'')+'" role="link" tabindex="0"><div class="ic" style="background:'+p.bg+'">'+p.ic+'</div><div><b>'+esc(p.name)+'</b><span>'+esc(L(p.desc[0],p.desc[1]))+'</span></div></a>'}).join(''));
+};
+const _r13=render;
+render=function(){
+  if(isTermHash())swapLines();
+  _r13.apply(this,arguments);
+  const k=portKey();if(!k)return;
+  const p=PORT[k],h=(location.hash||'#'+k).slice(1),seg=h.split('/');
+  X('nav').innerHTML=NAVP[k].map(n=>{const on=n[0]===k?h===k:(h===n[0]||h.indexOf(n[0]+'/')===0);return '<a href="#'+n[0]+'" class="'+(on?'on':'')+'" title="'+esc(n[2]())+'">'+IC[n[1]]+'<span>'+n[2]()+'</span></a>'}).join('');
+  X('sub').innerHTML='';X('sub').hidden=true;
+  const nm={history:L('Comandos (PowerShell)','Commands (PowerShell)'),terminal:L('Terminal PowerShell','PowerShell terminal')};
+  const c=[[k,p.name]];if(seg[1]&&nm[seg[1]])c.push([k+'/'+seg[1],nm[seg[1]]]);
+  X('crumb').innerHTML=crumbs(c);
+  X('ghTtl').innerHTML='Endpoint Lab <small>'+esc(p.name)+' · '+L('simulação','simulation')+' · '+VER+'</small>';X('ghTtl').setAttribute('href','#'+k);
+  document.title='Endpoint Lab '+VER+' — '+p.name+' · '+L('simulador de gestão de endpoints','endpoint management simulator');
+};
+if(/^#(teams|purview|exo|spo)(\/|$)|^#entra\/(terminal|commands)/.test(location.hash||'')){try{render()}catch(e){}}
+})();
 </script>
 </body>
 </html>
